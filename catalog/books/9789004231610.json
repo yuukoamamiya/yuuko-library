@@ -12,38 +12,38 @@
     "阶级斗争",
     "国家理论"
   ],
+  "categories": [
+    "politics-society"
+  ],
   "cover": "/covers/9789004231610/dc0927e791ea16dc946b6cb8f6e80c5c7edc4a969e046eb08f2777fea0e1d332.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "10f9c91d3e5068be60d5adf48e665dd09f3a5b0575f6c472c680df5db45ef745",
-    "bytes": 889818,
+    "sha256": "3c655caad9f5c645f9cb35a4c365fe70e4b250fd4e393259b784518650bbe271",
+    "bytes": 885464,
     "filename": "撒切尔主义攻势：新普兰查斯主义分析 - Alexander Gallas.epub"
   },
   "downloads": {
-    "r2Key": "books/book-7413423cb808/10f9c91d3e5068be60d5adf48e665dd09f3a5b0575f6c472c680df5db45ef745.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-7413423cb808/10f9c91d3e5068be60d5adf48e665dd09f3a5b0575f6c472c680df5db45ef745.epub",
+    "r2Key": "books/9789004231610/3c655caad9f5c645f9cb35a4c365fe70e4b250fd4e393259b784518650bbe271.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9789004231610/3c655caad9f5c645f9cb35a4c365fe70e4b250fd4e393259b784518650bbe271.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1BXxxrAixNjpjMytoEhFsiw",
-        "code": "27v9",
-        "fileSha256": "10f9c91d3e5068be60d5adf48e665dd09f3a5b0575f6c472c680df5db45ef745",
-        "verifiedAt": "2026-11-06T11:03:06.708Z",
+        "url": "https://pan.baidu.com/s/1fw3cpNEBYk-smL7ddPfiAQ",
+        "code": "i0l9",
+        "fileSha256": "3c655caad9f5c645f9cb35a4c365fe70e4b250fd4e393259b784518650bbe271",
+        "verifiedAt": "2026-11-15T23:31:48.705Z",
         "meta": {
-          "fsId": "7389821055858",
-          "shareId": "39148932166",
-          "path": "/yuuko-library/books/book-7413423cb808/10f9c91d3e5068be60d5adf48e665dd09f3a5b0575f6c472c680df5db45ef745/撒切尔主义攻势：新普兰查斯主义分析 - Alexander Gallas.epub",
+          "fsId": "1122408974982549",
+          "shareId": "18921852363",
+          "path": "/yuuko-library/books/9789004231610/3c655caad9f5c645f9cb35a4c365fe70e4b250fd4e393259b784518650bbe271/撒切尔主义攻势：新普兰查斯主义分析 - Alexander Gallas.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "politics-society"
-  ]
+  "updatedAt": "2026-11-15T23:29:42.153Z"
 }

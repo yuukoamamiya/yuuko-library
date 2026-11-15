@@ -12,38 +12,38 @@
     "康德",
     "欧陆哲学"
   ],
+  "categories": [
+    "philosophy"
+  ],
   "cover": "/covers/9780521662628/9b5ca8a0a7fab56ef6bca984626a4ce576804ff48eff238b1a7e00a67f95cacf.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "ad53d5b28395ee53b0c48512f5e6669130eb9186b15a12c740be32deb9660a16",
-    "bytes": 420070,
+    "sha256": "a5e05d2ad1c21d1cfb9e15ad2ef83e861a616c13ff68fe833429831178da9c58",
+    "bytes": 417410,
     "filename": "观念论的创新 - Rüdiger Bubner.epub"
   },
   "downloads": {
-    "r2Key": "books/book-305642b0bee6/ad53d5b28395ee53b0c48512f5e6669130eb9186b15a12c740be32deb9660a16.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-305642b0bee6/ad53d5b28395ee53b0c48512f5e6669130eb9186b15a12c740be32deb9660a16.epub",
+    "r2Key": "books/9780521662628/a5e05d2ad1c21d1cfb9e15ad2ef83e861a616c13ff68fe833429831178da9c58.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780521662628/a5e05d2ad1c21d1cfb9e15ad2ef83e861a616c13ff68fe833429831178da9c58.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1PXD_zj0aqEyOAriWEqdC8Q",
-        "code": "akv6",
-        "fileSha256": "ad53d5b28395ee53b0c48512f5e6669130eb9186b15a12c740be32deb9660a16",
-        "verifiedAt": "2026-11-06T10:41:20.179Z",
+        "url": "https://pan.baidu.com/s/1vblD7bfyQv2fOW9I1wlS6g",
+        "code": "knu7",
+        "fileSha256": "a5e05d2ad1c21d1cfb9e15ad2ef83e861a616c13ff68fe833429831178da9c58",
+        "verifiedAt": "2026-11-15T23:31:24.024Z",
         "meta": {
-          "fsId": "1077232027157823",
-          "shareId": "45060040721",
-          "path": "/yuuko-library/books/book-305642b0bee6/ad53d5b28395ee53b0c48512f5e6669130eb9186b15a12c740be32deb9660a16/观念论的创新 - Rüdiger Bubner.epub",
+          "fsId": "751769894080681",
+          "shareId": "28723729273",
+          "path": "/yuuko-library/books/9780521662628/a5e05d2ad1c21d1cfb9e15ad2ef83e861a616c13ff68fe833429831178da9c58/观念论的创新 - Rüdiger Bubner.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "philosophy"
-  ]
+  "updatedAt": "2026-11-15T23:29:42.153Z"
 }

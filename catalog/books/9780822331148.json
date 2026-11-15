@@ -12,39 +12,39 @@
     "崇高美学",
     "意识形态批判"
   ],
+  "categories": [
+    "philosophy",
+    "culture-media"
+  ],
   "cover": "/covers/9780822331148/aacbd9b64b1209859660a3d8874b798bd8083fad1252496ef8d0d3898b577048.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "ce96fc9001c92e6c2fefce01175a965bda80021b05f32242e10ddae9e2a0355f",
-    "bytes": 1036840,
+    "sha256": "f7b034e3b9b79b8472c0ad9c5caa09e1d35c933a7f9cd47d5d3f1993880ffabc",
+    "bytes": 1043841,
     "filename": "表象的深渊：马克思主义与后现代崇高 - George Hartley.epub"
   },
   "downloads": {
-    "r2Key": "books/book-2d5f91b80060/ce96fc9001c92e6c2fefce01175a965bda80021b05f32242e10ddae9e2a0355f.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-2d5f91b80060/ce96fc9001c92e6c2fefce01175a965bda80021b05f32242e10ddae9e2a0355f.epub",
+    "r2Key": "books/9780822331148/f7b034e3b9b79b8472c0ad9c5caa09e1d35c933a7f9cd47d5d3f1993880ffabc.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780822331148/f7b034e3b9b79b8472c0ad9c5caa09e1d35c933a7f9cd47d5d3f1993880ffabc.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1269OtsMs2L6zuWpl_Fbnfw",
-        "code": "xmhm",
-        "fileSha256": "ce96fc9001c92e6c2fefce01175a965bda80021b05f32242e10ddae9e2a0355f",
-        "verifiedAt": "2026-11-06T10:36:21.417Z",
+        "url": "https://pan.baidu.com/s/1Z-jbZirA3OrITRV5bu548A",
+        "code": "ng8n",
+        "fileSha256": "f7b034e3b9b79b8472c0ad9c5caa09e1d35c933a7f9cd47d5d3f1993880ffabc",
+        "verifiedAt": "2026-11-15T23:32:14.856Z",
         "meta": {
-          "fsId": "1060657781375504",
-          "shareId": "21496106708",
-          "path": "/yuuko-library/books/book-2d5f91b80060/ce96fc9001c92e6c2fefce01175a965bda80021b05f32242e10ddae9e2a0355f/表象的深渊：马克思主义与后现代崇高 - George Hartley.epub",
+          "fsId": "491771255720636",
+          "shareId": "37284720259",
+          "path": "/yuuko-library/books/9780822331148/f7b034e3b9b79b8472c0ad9c5caa09e1d35c933a7f9cd47d5d3f1993880ffabc/表象的深渊：马克思主义与后现代崇高 - George Hartley.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "philosophy",
-    "culture-media"
-  ]
+  "updatedAt": "2026-11-15T23:29:42.153Z"
 }
