@@ -22,29 +22,29 @@
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "c78422532793dd40b0a2c1e6f3772564453e17d0482566c26d195da4a2d40e2b",
-    "bytes": 856692,
+    "sha256": "8d64c043a862b586e7de89967496fddbd162b799dabd15084aa5b930b163130e",
+    "bytes": 854858,
     "filename": "逻辑空间的演化：论黑格尔非标准形而上学论文集 - Anton Friedrich Koch.epub"
   },
   "downloads": {
-    "r2Key": "books/9783161530111/c78422532793dd40b0a2c1e6f3772564453e17d0482566c26d195da4a2d40e2b.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/9783161530111/c78422532793dd40b0a2c1e6f3772564453e17d0482566c26d195da4a2d40e2b.epub",
+    "r2Key": "books/9783161530111/8d64c043a862b586e7de89967496fddbd162b799dabd15084aa5b930b163130e.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783161530111/8d64c043a862b586e7de89967496fddbd162b799dabd15084aa5b930b163130e.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/15pfsg6cQF2iIzFylFt_GDQ",
-        "code": "wogw",
-        "fileSha256": "c78422532793dd40b0a2c1e6f3772564453e17d0482566c26d195da4a2d40e2b",
-        "verifiedAt": "2026-11-12T10:18:23.027Z",
+        "url": "https://pan.baidu.com/s/1c74vq1RAHZ9_hYy7GXQYow",
+        "code": "547l",
+        "fileSha256": "8d64c043a862b586e7de89967496fddbd162b799dabd15084aa5b930b163130e",
+        "verifiedAt": "2026-11-15T23:17:51.970Z",
         "meta": {
-          "fsId": "732787097780735",
-          "shareId": "29979735674",
-          "path": "/yuuko-library/books/9783161530111/c78422532793dd40b0a2c1e6f3772564453e17d0482566c26d195da4a2d40e2b/逻辑空间的演化：论黑格尔非标准形而上学论文集 - Anton Friedrich Koch.epub",
+          "fsId": "360246079971740",
+          "shareId": "37270752440",
+          "path": "/yuuko-library/books/9783161530111/8d64c043a862b586e7de89967496fddbd162b799dabd15084aa5b930b163130e/逻辑空间的演化：论黑格尔非标准形而上学论文集 - Anton Friedrich Koch.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-12T10:14:55.321Z",
-  "updatedAt": "2026-11-12T10:14:55.321Z"
+  "updatedAt": "2026-11-15T23:13:31.471Z"
 }

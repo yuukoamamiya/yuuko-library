@@ -12,38 +12,38 @@
     "马克思主义政治经济学",
     "资本辩证法"
   ],
+  "categories": [
+    "political-economy"
+  ],
   "cover": "/covers/9780389207290/f20c6a52e171efd97000195c0114f08a482d7be31e1bfb1b58667651fd7bb1d4.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "356d28818581299c8dfad4f919fd80393c701b4b0001c25d184dc639ba161e6b",
-    "bytes": 1388751,
+    "sha256": "ddae8b0728b63e8d0ce8fc49a3f88b9c3f0269165378c1eab426747fff1ac296",
+    "bytes": 1388113,
     "filename": "资本主义的基础理论：资本主义经济的形式与实体 - Makoto Itoh.epub"
   },
   "downloads": {
-    "r2Key": "books/book-59da6273df7b/356d28818581299c8dfad4f919fd80393c701b4b0001c25d184dc639ba161e6b.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-59da6273df7b/356d28818581299c8dfad4f919fd80393c701b4b0001c25d184dc639ba161e6b.epub",
+    "r2Key": "books/9780389207290/ddae8b0728b63e8d0ce8fc49a3f88b9c3f0269165378c1eab426747fff1ac296.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780389207290/ddae8b0728b63e8d0ce8fc49a3f88b9c3f0269165378c1eab426747fff1ac296.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1R3aIArwFmVGhVJzwHBVr3g",
-        "code": "d0l0",
-        "fileSha256": "356d28818581299c8dfad4f919fd80393c701b4b0001c25d184dc639ba161e6b",
-        "verifiedAt": "2026-11-06T11:08:56.784Z",
+        "url": "https://pan.baidu.com/s/13fpQZZRvfzjF59p-WpNG7A",
+        "code": "f70n",
+        "fileSha256": "ddae8b0728b63e8d0ce8fc49a3f88b9c3f0269165378c1eab426747fff1ac296",
+        "verifiedAt": "2026-11-15T23:17:07.114Z",
         "meta": {
-          "fsId": "906519322755130",
-          "shareId": "2080053961",
-          "path": "/yuuko-library/books/book-59da6273df7b/356d28818581299c8dfad4f919fd80393c701b4b0001c25d184dc639ba161e6b/资本主义的基础理论：资本主义经济的形式与实体 - Makoto Itoh.epub",
+          "fsId": "127599490018048",
+          "shareId": "37072885145",
+          "path": "/yuuko-library/books/9780389207290/ddae8b0728b63e8d0ce8fc49a3f88b9c3f0269165378c1eab426747fff1ac296/资本主义的基础理论：资本主义经济的形式与实体 - Makoto Itoh.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "political-economy"
-  ]
+  "updatedAt": "2026-11-15T23:13:31.471Z"
 }

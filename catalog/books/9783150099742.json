@@ -22,29 +22,29 @@
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "dda2bd77a03b2a22118192c8d5d92d97ca3f6923835cab3a996c55078991da95",
-    "bytes": 161008,
+    "sha256": "f75c823b1f4ff4bd2acd6810758c392667b573df113ca34723d0dc57908f016d",
+    "bytes": 164814,
     "filename": "论辩证法的事情 - Rüdiger Bubner.epub"
   },
   "downloads": {
-    "r2Key": "books/9783150099742/dda2bd77a03b2a22118192c8d5d92d97ca3f6923835cab3a996c55078991da95.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/9783150099742/dda2bd77a03b2a22118192c8d5d92d97ca3f6923835cab3a996c55078991da95.epub",
+    "r2Key": "books/9783150099742/f75c823b1f4ff4bd2acd6810758c392667b573df113ca34723d0dc57908f016d.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783150099742/f75c823b1f4ff4bd2acd6810758c392667b573df113ca34723d0dc57908f016d.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1FRDAOSKYyYBy6wLM9T_VRQ",
-        "code": "uaad",
-        "fileSha256": "dda2bd77a03b2a22118192c8d5d92d97ca3f6923835cab3a996c55078991da95",
-        "verifiedAt": "2026-11-11T11:33:28.521Z",
+        "url": "https://pan.baidu.com/s/1Y3Cbi_Pf4TCQR2aqEVa53w",
+        "code": "ys6p",
+        "fileSha256": "f75c823b1f4ff4bd2acd6810758c392667b573df113ca34723d0dc57908f016d",
+        "verifiedAt": "2026-11-15T23:16:15.981Z",
         "meta": {
-          "fsId": "1117143243852247",
-          "shareId": "11864683207",
-          "path": "/yuuko-library/books/9783150099742/dda2bd77a03b2a22118192c8d5d92d97ca3f6923835cab3a996c55078991da95/论辩证法的事情 - Rüdiger Bubner.epub",
+          "fsId": "813917084378558",
+          "shareId": "31886928054",
+          "path": "/yuuko-library/books/9783150099742/f75c823b1f4ff4bd2acd6810758c392667b573df113ca34723d0dc57908f016d/论辩证法的事情 - Rüdiger Bubner.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-11T11:30:10.765Z",
-  "updatedAt": "2026-11-11T11:30:10.765Z"
+  "updatedAt": "2026-11-15T23:13:31.471Z"
 }

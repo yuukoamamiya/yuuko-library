@@ -12,38 +12,38 @@
     "语言哲学",
     "精神现象学"
   ],
+  "categories": [
+    "philosophy"
+  ],
   "cover": "/covers/9783958323391/9cac760f9d34ee746333f7254402731eb718850a9d491258f637b11fb9445b00.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "0c60447b3c6bd36d670a9c15af3b27fc1fdcf98ae3be8abe3459908c13388f4c",
-    "bytes": 714847,
+    "sha256": "34ab06650255b900c66bf811cf157e8c9943b50b9d02430c328a1bff34a60826",
+    "bytes": 708245,
     "filename": "精神现象学》的语言与呈现 - Simon Waskow.epub"
   },
   "downloads": {
-    "r2Key": "books/book-b58da23795d8/0c60447b3c6bd36d670a9c15af3b27fc1fdcf98ae3be8abe3459908c13388f4c.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-b58da23795d8/0c60447b3c6bd36d670a9c15af3b27fc1fdcf98ae3be8abe3459908c13388f4c.epub",
+    "r2Key": "books/9783958323391/34ab06650255b900c66bf811cf157e8c9943b50b9d02430c328a1bff34a60826.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783958323391/34ab06650255b900c66bf811cf157e8c9943b50b9d02430c328a1bff34a60826.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1n9djukVZkpWC7HY4bbVCqQ",
-        "code": "3vpe",
-        "fileSha256": "0c60447b3c6bd36d670a9c15af3b27fc1fdcf98ae3be8abe3459908c13388f4c",
-        "verifiedAt": "2026-11-06T10:34:55.024Z",
+        "url": "https://pan.baidu.com/s/15SiU1que48yA7BZAhLbhrw",
+        "code": "g8nh",
+        "fileSha256": "34ab06650255b900c66bf811cf157e8c9943b50b9d02430c328a1bff34a60826",
+        "verifiedAt": "2026-11-15T23:15:58.502Z",
         "meta": {
-          "fsId": "1043198591166442",
-          "shareId": "20873941536",
-          "path": "/yuuko-library/books/book-b58da23795d8/0c60447b3c6bd36d670a9c15af3b27fc1fdcf98ae3be8abe3459908c13388f4c/精神现象学》的语言与呈现 - Simon Waskow.epub",
+          "fsId": "567498515141383",
+          "shareId": "6972962790",
+          "path": "/yuuko-library/books/9783958323391/34ab06650255b900c66bf811cf157e8c9943b50b9d02430c328a1bff34a60826/精神现象学》的语言与呈现 - Simon Waskow.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "philosophy"
-  ]
+  "updatedAt": "2026-11-15T23:13:31.471Z"
 }

@@ -22,29 +22,29 @@
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "63a6fc2a4f9408b67144b72cf6388d1180005abbe65be55ae73475c20ad5b055",
-    "bytes": 399631,
+    "sha256": "9bf14fb73c00ffd03396fadc6400b339ad90d9b6b2ba8f027c64d40dc2e9d824",
+    "bytes": 398636,
     "filename": "语境中的黑格尔 - Dieter Henrich.epub"
   },
   "downloads": {
-    "r2Key": "books/9783518105108/63a6fc2a4f9408b67144b72cf6388d1180005abbe65be55ae73475c20ad5b055.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/9783518105108/63a6fc2a4f9408b67144b72cf6388d1180005abbe65be55ae73475c20ad5b055.epub",
+    "r2Key": "books/9783518105108/9bf14fb73c00ffd03396fadc6400b339ad90d9b6b2ba8f027c64d40dc2e9d824.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783518105108/9bf14fb73c00ffd03396fadc6400b339ad90d9b6b2ba8f027c64d40dc2e9d824.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/134NwkYZeV-yXglHGxZwVdw",
-        "code": "bd9j",
-        "fileSha256": "63a6fc2a4f9408b67144b72cf6388d1180005abbe65be55ae73475c20ad5b055",
-        "verifiedAt": "2026-11-11T11:33:54.018Z",
+        "url": "https://pan.baidu.com/s/1A90Nwt0FBFjgP4meMRCXMQ",
+        "code": "43xa",
+        "fileSha256": "9bf14fb73c00ffd03396fadc6400b339ad90d9b6b2ba8f027c64d40dc2e9d824",
+        "verifiedAt": "2026-11-15T23:16:34.463Z",
         "meta": {
-          "fsId": "940559569311408",
-          "shareId": "39138329857",
-          "path": "/yuuko-library/books/9783518105108/63a6fc2a4f9408b67144b72cf6388d1180005abbe65be55ae73475c20ad5b055/语境中的黑格尔 - Dieter Henrich.epub",
+          "fsId": "1058390472349017",
+          "shareId": "40088230871",
+          "path": "/yuuko-library/books/9783518105108/9bf14fb73c00ffd03396fadc6400b339ad90d9b6b2ba8f027c64d40dc2e9d824/语境中的黑格尔 - Dieter Henrich.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-11T11:30:10.765Z",
-  "updatedAt": "2026-11-11T11:30:10.765Z"
+  "updatedAt": "2026-11-15T23:13:31.471Z"
 }
