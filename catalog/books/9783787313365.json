@@ -22,29 +22,29 @@
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "cf3365d8e5fa7642e84ef26ba31ba91553f8276868ada00afeed22ad0deeab33",
-    "bytes": 1053127,
+    "sha256": "92f9b2fffa809a73abdb5cb689b18923a782458d77489e1ceb7d557f71ce24d6",
+    "bytes": 1053114,
     "filename": "黑格尔的体系：主观性的观念论与主体间性问题 - Vittorio Hösle.epub"
   },
   "downloads": {
-    "r2Key": "books/9783787313365/cf3365d8e5fa7642e84ef26ba31ba91553f8276868ada00afeed22ad0deeab33.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/9783787313365/cf3365d8e5fa7642e84ef26ba31ba91553f8276868ada00afeed22ad0deeab33.epub",
+    "r2Key": "books/9783787313365/92f9b2fffa809a73abdb5cb689b18923a782458d77489e1ceb7d557f71ce24d6.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783787313365/92f9b2fffa809a73abdb5cb689b18923a782458d77489e1ceb7d557f71ce24d6.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1SqoYojZomukY0441rO47Tg",
-        "code": "tyiv",
-        "fileSha256": "cf3365d8e5fa7642e84ef26ba31ba91553f8276868ada00afeed22ad0deeab33",
-        "verifiedAt": "2026-11-14T09:47:27.101Z",
+        "url": "https://pan.baidu.com/s/1KPquOJ656wlLhLlJZBW24A",
+        "code": "4pw3",
+        "fileSha256": "92f9b2fffa809a73abdb5cb689b18923a782458d77489e1ceb7d557f71ce24d6",
+        "verifiedAt": "2026-11-17T10:45:09.847Z",
         "meta": {
-          "fsId": "44963538487395",
-          "shareId": "22519789281",
-          "path": "/yuuko-library/books/9783787313365/cf3365d8e5fa7642e84ef26ba31ba91553f8276868ada00afeed22ad0deeab33/黑格尔的体系：主观性的观念论与主体间性问题 - Vittorio Hösle.epub",
+          "fsId": "716785093579862",
+          "shareId": "25133997867",
+          "path": "/yuuko-library/books/9783787313365/92f9b2fffa809a73abdb5cb689b18923a782458d77489e1ceb7d557f71ce24d6/黑格尔的体系：主观性的观念论与主体间性问题 - Vittorio Hösle.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-14T09:43:44.822Z",
-  "updatedAt": "2026-11-14T09:43:44.822Z"
+  "updatedAt": "2026-11-17T10:35:26.737Z"
 }

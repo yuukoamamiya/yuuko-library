@@ -12,38 +12,38 @@
     "价值形式",
     "资本论研究"
   ],
+  "categories": [
+    "political-economy"
+  ],
   "cover": "/covers/9783896914545/cffb9e449105df25440abfffcfc6b30fdf6b7fba4b7061ec822cd78fbb6945c5.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "641225515ee9c6595e2b9f9741fe095ce5ed8f4b336f1cedd5efe745b19504c2",
-    "bytes": 658994,
+    "sha256": "6ab3af040a89064a79f71c03b53424a6006bfe497d7f0d6b63cce2e36ebea42f",
+    "bytes": 642186,
     "filename": "价值的科学 - Michael Heinrich.epub"
   },
   "downloads": {
-    "r2Key": "books/book-2700d6883dec/641225515ee9c6595e2b9f9741fe095ce5ed8f4b336f1cedd5efe745b19504c2.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-2700d6883dec/641225515ee9c6595e2b9f9741fe095ce5ed8f4b336f1cedd5efe745b19504c2.epub",
+    "r2Key": "books/9783896914545/6ab3af040a89064a79f71c03b53424a6006bfe497d7f0d6b63cce2e36ebea42f.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783896914545/6ab3af040a89064a79f71c03b53424a6006bfe497d7f0d6b63cce2e36ebea42f.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/19Mec86yDSZn92N-2uh6kgA",
-        "code": "urs9",
-        "fileSha256": "641225515ee9c6595e2b9f9741fe095ce5ed8f4b336f1cedd5efe745b19504c2",
-        "verifiedAt": "2026-11-06T10:50:56.373Z",
+        "url": "https://pan.baidu.com/s/1Vyeu1Uc3_634o84jjHOtxA",
+        "code": "nuyb",
+        "fileSha256": "6ab3af040a89064a79f71c03b53424a6006bfe497d7f0d6b63cce2e36ebea42f",
+        "verifiedAt": "2026-11-17T10:39:26.894Z",
         "meta": {
-          "fsId": "650114997735480",
-          "shareId": "27963184714",
-          "path": "/yuuko-library/books/book-2700d6883dec/641225515ee9c6595e2b9f9741fe095ce5ed8f4b336f1cedd5efe745b19504c2/价值的科学 - Michael Heinrich.epub",
+          "fsId": "493424591526657",
+          "shareId": "59873306602",
+          "path": "/yuuko-library/books/9783896914545/6ab3af040a89064a79f71c03b53424a6006bfe497d7f0d6b63cce2e36ebea42f/价值的科学 - Michael Heinrich.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "political-economy"
-  ]
+  "updatedAt": "2026-11-17T10:35:26.737Z"
 }

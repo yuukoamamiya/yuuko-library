@@ -12,38 +12,38 @@
     "先验哲学",
     "德国启蒙哲学"
   ],
+  "categories": [
+    "philosophy"
+  ],
   "cover": "/covers/9783476026132/7321d76dc7c8258a5d6a1214c34f350de5550fc2b3a4d5af1725231ebbd62658.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.1 pro preview"
   },
   "file": {
-    "sha256": "e7f6e2ba86d67935c6ae5f57912213a9b3cb985387f244f6fa8cea18e533740f",
-    "bytes": 2147979,
+    "sha256": "b34ba5e00ea99d1e01da787ab1f46a4bcdcf287bffade3525083ed288e8235cc",
+    "bytes": 2147976,
     "filename": "康德手册：生平与著作 - Gerd Irrlitz.epub"
   },
   "downloads": {
-    "r2Key": "books/book-6d6ff83a4ad4/e7f6e2ba86d67935c6ae5f57912213a9b3cb985387f244f6fa8cea18e533740f.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-6d6ff83a4ad4/e7f6e2ba86d67935c6ae5f57912213a9b3cb985387f244f6fa8cea18e533740f.epub",
+    "r2Key": "books/9783476026132/b34ba5e00ea99d1e01da787ab1f46a4bcdcf287bffade3525083ed288e8235cc.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783476026132/b34ba5e00ea99d1e01da787ab1f46a4bcdcf287bffade3525083ed288e8235cc.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1DfFdkkhLZ2u7aA5mU-DMig",
-        "code": "8dt1",
-        "fileSha256": "e7f6e2ba86d67935c6ae5f57912213a9b3cb985387f244f6fa8cea18e533740f",
-        "verifiedAt": "2026-11-06T10:54:42.525Z",
+        "url": "https://pan.baidu.com/s/1vvtxwv3bsgn7tx-YyDDn0w",
+        "code": "wal1",
+        "fileSha256": "b34ba5e00ea99d1e01da787ab1f46a4bcdcf287bffade3525083ed288e8235cc",
+        "verifiedAt": "2026-11-17T10:42:11.104Z",
         "meta": {
-          "fsId": "372742859671394",
-          "shareId": "55916010229",
-          "path": "/yuuko-library/books/book-6d6ff83a4ad4/e7f6e2ba86d67935c6ae5f57912213a9b3cb985387f244f6fa8cea18e533740f/康德手册：生平与著作 - Gerd Irrlitz.epub",
+          "fsId": "26809949533857",
+          "shareId": "29573845394",
+          "path": "/yuuko-library/books/9783476026132/b34ba5e00ea99d1e01da787ab1f46a4bcdcf287bffade3525083ed288e8235cc/康德手册：生平与著作 - Gerd Irrlitz.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-07T01:06:41.119Z",
-  "categories": [
-    "philosophy"
-  ]
+  "updatedAt": "2026-11-17T10:35:26.737Z"
 }

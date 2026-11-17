@@ -22,29 +22,29 @@
     "model": null
   },
   "file": {
-    "sha256": "4f457880898566a5290786519f4f80f7769c2a59197e8cd1a5d93f40bde9e248",
-    "bytes": 378866,
+    "sha256": "ffb7998feb9bf365d59d999fc84d76197fcf3ae977da9dc4017247da0628ad1e",
+    "bytes": 387407,
     "filename": "主体性与自由：从康德到黑格尔的观念论 - 克劳斯·杜辛.epub"
   },
   "downloads": {
-    "r2Key": "books/9787300340173/4f457880898566a5290786519f4f80f7769c2a59197e8cd1a5d93f40bde9e248.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/9787300340173/4f457880898566a5290786519f4f80f7769c2a59197e8cd1a5d93f40bde9e248.epub",
+    "r2Key": "books/9787300340173/ffb7998feb9bf365d59d999fc84d76197fcf3ae977da9dc4017247da0628ad1e.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9787300340173/ffb7998feb9bf365d59d999fc84d76197fcf3ae977da9dc4017247da0628ad1e.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1Nms-OrKtZVko6o8okqxuxg",
-        "code": "eh16",
-        "fileSha256": "4f457880898566a5290786519f4f80f7769c2a59197e8cd1a5d93f40bde9e248",
-        "verifiedAt": "2026-11-09T05:35:16.832Z",
+        "url": "https://pan.baidu.com/s/1_p4iQ7MBGi6fPYEnzl6KUQ",
+        "code": "kidv",
+        "fileSha256": "ffb7998feb9bf365d59d999fc84d76197fcf3ae977da9dc4017247da0628ad1e",
+        "verifiedAt": "2026-11-17T10:38:12.748Z",
         "meta": {
-          "fsId": "5135728954826",
-          "shareId": "24727732391",
-          "path": "/yuuko-library/books/9787300340173/4f457880898566a5290786519f4f80f7769c2a59197e8cd1a5d93f40bde9e248/主体性与自由：从康德到黑格尔的观念论 - 克劳斯·杜辛.epub",
+          "fsId": "707801126377279",
+          "shareId": "40201856343",
+          "path": "/yuuko-library/books/9787300340173/ffb7998feb9bf365d59d999fc84d76197fcf3ae977da9dc4017247da0628ad1e/主体性与自由：从康德到黑格尔的观念论 - 克劳斯·杜辛.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-09T05:32:55.880Z",
-  "updatedAt": "2026-11-09T05:32:55.880Z"
+  "updatedAt": "2026-11-17T10:35:26.737Z"
 }

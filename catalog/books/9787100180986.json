@@ -22,29 +22,29 @@
     "model": null
   },
   "file": {
-    "sha256": "8602ad00b8cb61911443442bcada09a5645884843763fb3b8624528c652be6e9",
-    "bytes": 942244,
+    "sha256": "72d302622a7f5e627a9e39ba909619c8360c291d0d98b2655d480714afe92f2b",
+    "bytes": 940651,
     "filename": "在康德与黑格尔之间：德国观念论讲座 - 迪特·亨利希.epub"
   },
   "downloads": {
-    "r2Key": "books/between-kant-and-hegel/8602ad00b8cb61911443442bcada09a5645884843763fb3b8624528c652be6e9.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/between-kant-and-hegel/8602ad00b8cb61911443442bcada09a5645884843763fb3b8624528c652be6e9.epub",
+    "r2Key": "books/9787100180986/72d302622a7f5e627a9e39ba909619c8360c291d0d98b2655d480714afe92f2b.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9787100180986/72d302622a7f5e627a9e39ba909619c8360c291d0d98b2655d480714afe92f2b.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/13A-5KLn9YwUtdIHZLJsCiw",
-        "code": "5i8f",
-        "fileSha256": "8602ad00b8cb61911443442bcada09a5645884843763fb3b8624528c652be6e9",
-        "verifiedAt": "2026-11-07T01:00:28.968Z",
+        "url": "https://pan.baidu.com/s/13qcUmTgpJ3Q8krv4bvByIw",
+        "code": "n8z0",
+        "fileSha256": "72d302622a7f5e627a9e39ba909619c8360c291d0d98b2655d480714afe92f2b",
+        "verifiedAt": "2026-11-17T10:40:47.128Z",
         "meta": {
-          "fsId": "170466958070778",
-          "shareId": "256933402",
-          "path": "/yuuko-library/books/between-kant-and-hegel/8602ad00b8cb61911443442bcada09a5645884843763fb3b8624528c652be6e9/在康德与黑格尔之间：德国观念论讲座 - 迪特·亨利希.epub",
+          "fsId": "443204444322702",
+          "shareId": "13875703986",
+          "path": "/yuuko-library/books/9787100180986/72d302622a7f5e627a9e39ba909619c8360c291d0d98b2655d480714afe92f2b/在康德与黑格尔之间：德国观念论讲座 - 迪特·亨利希.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-07T00:59:14.659Z",
-  "updatedAt": "2026-11-07T00:59:14.659Z"
+  "updatedAt": "2026-11-17T10:35:26.737Z"
 }

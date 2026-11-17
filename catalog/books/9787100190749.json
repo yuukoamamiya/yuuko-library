@@ -12,39 +12,39 @@
     "法哲学",
     "黑格尔-法哲学"
   ],
+  "categories": [
+    "philosophy",
+    "politics-society"
+  ],
   "cover": "/covers/9787100190749/bdb20910ff381755aff2f15e0571a9993f8b0c5cf1a69f3ea17178eaf29a009b.jpg",
   "edition": {
     "kind": "transcription",
     "model": null
   },
   "file": {
-    "sha256": "f7482cd51861713ab359a53c53a614d5da097d545aa9b5b931e3fd775b0437d4",
-    "bytes": 645140,
+    "sha256": "04d3eb9fda002ce3f2f9a32db6cfa51e9162b4a7ec5e1ea453addd5a2b1a588c",
+    "bytes": 638353,
     "filename": "在传统与革命之间：黑格尔法哲学研究 - 曼弗雷德·里德尔.epub"
   },
   "downloads": {
-    "r2Key": "books/between-tradition-and-revolution/f7482cd51861713ab359a53c53a614d5da097d545aa9b5b931e3fd775b0437d4.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/between-tradition-and-revolution/f7482cd51861713ab359a53c53a614d5da097d545aa9b5b931e3fd775b0437d4.epub",
+    "r2Key": "books/9787100190749/04d3eb9fda002ce3f2f9a32db6cfa51e9162b4a7ec5e1ea453addd5a2b1a588c.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9787100190749/04d3eb9fda002ce3f2f9a32db6cfa51e9162b4a7ec5e1ea453addd5a2b1a588c.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1M2wzGRFXcx1yNgp9jde68A",
-        "code": "f5k9",
-        "fileSha256": "f7482cd51861713ab359a53c53a614d5da097d545aa9b5b931e3fd775b0437d4",
-        "verifiedAt": "2026-11-06T11:07:07.519Z",
+        "url": "https://pan.baidu.com/s/1X0Cg7whhGqQLHGghOjPeQw",
+        "code": "k93y",
+        "fileSha256": "04d3eb9fda002ce3f2f9a32db6cfa51e9162b4a7ec5e1ea453addd5a2b1a588c",
+        "verifiedAt": "2026-11-17T10:40:19.669Z",
         "meta": {
-          "fsId": "667093420440849",
-          "shareId": "17014178335",
-          "path": "/yuuko-library/books/between-tradition-and-revolution/f7482cd51861713ab359a53c53a614d5da097d545aa9b5b931e3fd775b0437d4/在传统与革命之间：黑格尔法哲学研究 - 曼弗雷德·里德尔.epub",
+          "fsId": "1011530951130038",
+          "shareId": "59556226317",
+          "path": "/yuuko-library/books/9787100190749/04d3eb9fda002ce3f2f9a32db6cfa51e9162b4a7ec5e1ea453addd5a2b1a588c/在传统与革命之间：黑格尔法哲学研究 - 曼弗雷德·里德尔.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "philosophy",
-    "politics-society"
-  ]
+  "updatedAt": "2026-11-17T10:35:26.737Z"
 }

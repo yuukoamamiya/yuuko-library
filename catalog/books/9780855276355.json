@@ -12,38 +12,38 @@
     "原理论",
     "资本论重构"
   ],
+  "categories": [
+    "political-economy"
+  ],
   "cover": "/covers/9780855276355/457a289299f3d8d9e60985779b400bd429d8a3ea599fe4ad2db1ded211e778e7.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "fed25c56dcdf8fcb68015d823fef611f122e94f6c948c816136f113d0e4404a4",
-    "bytes": 591689,
+    "sha256": "b0fb172dc86fa8de10b8448632358e0db375fdf92940b79e572e6251599ce843",
+    "bytes": 576391,
     "filename": "政治经济学原理：纯粹资本主义社会理论 - Kozo Uno.epub"
   },
   "downloads": {
-    "r2Key": "books/book-4d5d8a78c61d/fed25c56dcdf8fcb68015d823fef611f122e94f6c948c816136f113d0e4404a4.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-4d5d8a78c61d/fed25c56dcdf8fcb68015d823fef611f122e94f6c948c816136f113d0e4404a4.epub",
+    "r2Key": "books/9780855276355/b0fb172dc86fa8de10b8448632358e0db375fdf92940b79e572e6251599ce843.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780855276355/b0fb172dc86fa8de10b8448632358e0db375fdf92940b79e572e6251599ce843.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1DV2GMOCGFNdckcY3weaLOQ",
-        "code": "pecz",
-        "fileSha256": "fed25c56dcdf8fcb68015d823fef611f122e94f6c948c816136f113d0e4404a4",
-        "verifiedAt": "2026-11-06T11:08:03.978Z",
+        "url": "https://pan.baidu.com/s/1WadQZ78YnL1xFpSHa33_kQ",
+        "code": "60mj",
+        "fileSha256": "b0fb172dc86fa8de10b8448632358e0db375fdf92940b79e572e6251599ce843",
+        "verifiedAt": "2026-11-17T10:42:35.948Z",
         "meta": {
-          "fsId": "158535489584261",
-          "shareId": "50466680119",
-          "path": "/yuuko-library/books/book-4d5d8a78c61d/fed25c56dcdf8fcb68015d823fef611f122e94f6c948c816136f113d0e4404a4/政治经济学原理：纯粹资本主义社会理论 - Kozo Uno.epub",
+          "fsId": "750775822524091",
+          "shareId": "22272091827",
+          "path": "/yuuko-library/books/9780855276355/b0fb172dc86fa8de10b8448632358e0db375fdf92940b79e572e6251599ce843/政治经济学原理：纯粹资本主义社会理论 - Kozo Uno.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "political-economy"
-  ]
+  "updatedAt": "2026-11-17T10:35:26.737Z"
 }

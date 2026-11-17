@@ -12,39 +12,39 @@
     "文化工业",
     "媒介研究"
   ],
+  "categories": [
+    "political-economy",
+    "culture-media"
+  ],
   "cover": "/covers/9780252031328/668324d6b1282204e37e5ab958c93d93b7389d48daa709a201dccda7515cae98.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "ff9debfab3e61f796794265f76e73970fda3f245d43b07f3f614b5530913bbd4",
-    "bytes": 1925208,
+    "sha256": "0039ebb9f947077accc89b48ff31f81b21e5061d9170ffb9f7b4af3c0ef19a68",
+    "bytes": 1954401,
     "filename": "如何思考信息 - Dan Schiller.epub"
   },
   "downloads": {
-    "r2Key": "books/book-ceca00329ead/ff9debfab3e61f796794265f76e73970fda3f245d43b07f3f614b5530913bbd4.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-ceca00329ead/ff9debfab3e61f796794265f76e73970fda3f245d43b07f3f614b5530913bbd4.epub",
+    "r2Key": "books/9780252031328/0039ebb9f947077accc89b48ff31f81b21e5061d9170ffb9f7b4af3c0ef19a68.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780252031328/0039ebb9f947077accc89b48ff31f81b21e5061d9170ffb9f7b4af3c0ef19a68.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1bvw8Fx3_gx4dGIwRtyvGwA",
-        "code": "xpeg",
-        "fileSha256": "ff9debfab3e61f796794265f76e73970fda3f245d43b07f3f614b5530913bbd4",
-        "verifiedAt": "2026-11-06T11:02:11.496Z",
+        "url": "https://pan.baidu.com/s/1HqdXGnf9WzoDrhryiug8IA",
+        "code": "b4jt",
+        "fileSha256": "0039ebb9f947077accc89b48ff31f81b21e5061d9170ffb9f7b4af3c0ef19a68",
+        "verifiedAt": "2026-11-17T10:41:26.768Z",
         "meta": {
-          "fsId": "532084933970901",
-          "shareId": "15855948407",
-          "path": "/yuuko-library/books/book-ceca00329ead/ff9debfab3e61f796794265f76e73970fda3f245d43b07f3f614b5530913bbd4/如何思考信息 - Dan Schiller.epub",
+          "fsId": "404161191368340",
+          "shareId": "61860726480",
+          "path": "/yuuko-library/books/9780252031328/0039ebb9f947077accc89b48ff31f81b21e5061d9170ffb9f7b4af3c0ef19a68/如何思考信息 - Dan Schiller.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "political-economy",
-    "culture-media"
-  ]
+  "updatedAt": "2026-11-17T10:35:26.737Z"
 }

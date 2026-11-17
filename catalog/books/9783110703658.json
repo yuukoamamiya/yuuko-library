@@ -12,38 +12,38 @@
     "德国观念论",
     "真理理论"
   ],
+  "categories": [
+    "philosophy"
+  ],
   "cover": "/covers/9783110703658/75afb3f77da851ae6da6f2db7b71b8fabdd1c9b3a7a95316993de4d633cfa7d5.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "9f56e386896e48fb2d690a8007e5ba63840227ad462f00c74550e96954d32f08",
-    "bytes": 457908,
+    "sha256": "290f254506813e353b6ceb0576e923bbe1668bebab1f6407499dfb3643f03ab3",
+    "bytes": 463661,
     "filename": "真理的形式：黑格尔的哲学逻辑 - Elena Ficara.epub"
   },
   "downloads": {
-    "r2Key": "books/book-ad5f39b0398f/9f56e386896e48fb2d690a8007e5ba63840227ad462f00c74550e96954d32f08.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-ad5f39b0398f/9f56e386896e48fb2d690a8007e5ba63840227ad462f00c74550e96954d32f08.epub",
+    "r2Key": "books/9783110703658/290f254506813e353b6ceb0576e923bbe1668bebab1f6407499dfb3643f03ab3.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783110703658/290f254506813e353b6ceb0576e923bbe1668bebab1f6407499dfb3643f03ab3.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1Bm25Zytkl9FaDd5looVurA",
-        "code": "nte2",
-        "fileSha256": "9f56e386896e48fb2d690a8007e5ba63840227ad462f00c74550e96954d32f08",
-        "verifiedAt": "2026-11-06T11:07:24.637Z",
+        "url": "https://pan.baidu.com/s/1hw-Q1k-TZH_OLmnpiyrT0g",
+        "code": "3zzp",
+        "fileSha256": "290f254506813e353b6ceb0576e923bbe1668bebab1f6407499dfb3643f03ab3",
+        "verifiedAt": "2026-11-17T10:43:27.876Z",
         "meta": {
-          "fsId": "187162511486603",
-          "shareId": "44659853901",
-          "path": "/yuuko-library/books/book-ad5f39b0398f/9f56e386896e48fb2d690a8007e5ba63840227ad462f00c74550e96954d32f08/真理的形式：黑格尔的哲学逻辑 - Elena Ficara.epub",
+          "fsId": "264354587807340",
+          "shareId": "45991398468",
+          "path": "/yuuko-library/books/9783110703658/290f254506813e353b6ceb0576e923bbe1668bebab1f6407499dfb3643f03ab3/真理的形式：黑格尔的哲学逻辑 - Elena Ficara.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "philosophy"
-  ]
+  "updatedAt": "2026-11-17T10:35:26.737Z"
 }

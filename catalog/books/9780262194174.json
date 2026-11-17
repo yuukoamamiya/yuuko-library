@@ -12,39 +12,39 @@
     "批判传播学",
     "新自由主义"
   ],
+  "categories": [
+    "political-economy",
+    "culture-media"
+  ],
   "cover": "/covers/9780262194174/6dcdd9760ba97a1d39e296f79ff9be8d8b8c3b0c5eac300d88aafcef9149b0b0.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "2f97f78cbe73606a7ef40b04e9bd2d894a96cb4feffc1109337a7dade78f953c",
-    "bytes": 913913,
+    "sha256": "6567290cf9db838f2c82a776fe90facec91eae5436eed36a8a6cee3bf32d642a",
+    "bytes": 945291,
     "filename": "数字资本主义 - Dan Schiller.epub"
   },
   "downloads": {
-    "r2Key": "books/book-8f9c2860611c/2f97f78cbe73606a7ef40b04e9bd2d894a96cb4feffc1109337a7dade78f953c.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-8f9c2860611c/2f97f78cbe73606a7ef40b04e9bd2d894a96cb4feffc1109337a7dade78f953c.epub",
+    "r2Key": "books/9780262194174/6567290cf9db838f2c82a776fe90facec91eae5436eed36a8a6cee3bf32d642a.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780262194174/6567290cf9db838f2c82a776fe90facec91eae5436eed36a8a6cee3bf32d642a.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1e8t1amM8fAPYG8c3kymjtQ",
-        "code": "lxlq",
-        "fileSha256": "2f97f78cbe73606a7ef40b04e9bd2d894a96cb4feffc1109337a7dade78f953c",
-        "verifiedAt": "2026-11-06T11:04:35.518Z",
+        "url": "https://pan.baidu.com/s/1qHqErb3ekvI9wEHRarKJDA",
+        "code": "tl5x",
+        "fileSha256": "6567290cf9db838f2c82a776fe90facec91eae5436eed36a8a6cee3bf32d642a",
+        "verifiedAt": "2026-11-17T10:43:04.761Z",
         "meta": {
-          "fsId": "865596164586779",
-          "shareId": "58018623127",
-          "path": "/yuuko-library/books/book-8f9c2860611c/2f97f78cbe73606a7ef40b04e9bd2d894a96cb4feffc1109337a7dade78f953c/数字资本主义 - Dan Schiller.epub",
+          "fsId": "724410078606268",
+          "shareId": "33124309445",
+          "path": "/yuuko-library/books/9780262194174/6567290cf9db838f2c82a776fe90facec91eae5436eed36a8a6cee3bf32d642a/数字资本主义 - Dan Schiller.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "political-economy",
-    "culture-media"
-  ]
+  "updatedAt": "2026-11-17T10:35:26.737Z"
 }

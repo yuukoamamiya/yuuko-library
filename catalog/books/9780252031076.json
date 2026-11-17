@@ -12,38 +12,38 @@
     "法兰克福学派",
     "思想史"
   ],
+  "categories": [
+    "political-economy"
+  ],
   "cover": "/covers/9780252031076/aa42403da4359103643c942c842780df37268eccf0e235d6793148540c955aad.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.1 pro preview"
   },
   "file": {
-    "sha256": "f4cf427627dd08a3c2c463c73e77df9fdd464c5e4807265acfa61034452f71d3",
-    "bytes": 2697029,
+    "sha256": "823937ca83a06e32ef8c06b2fe65368035418bba73d38467443366a1dcf084ce",
+    "bytes": 2735781,
     "filename": "亨里克·格罗斯曼与马克思主义的复兴 - Rick Kuhn.epub"
   },
   "downloads": {
-    "r2Key": "books/book-c7938c059828/f4cf427627dd08a3c2c463c73e77df9fdd464c5e4807265acfa61034452f71d3.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-c7938c059828/f4cf427627dd08a3c2c463c73e77df9fdd464c5e4807265acfa61034452f71d3.epub",
+    "r2Key": "books/9780252031076/823937ca83a06e32ef8c06b2fe65368035418bba73d38467443366a1dcf084ce.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780252031076/823937ca83a06e32ef8c06b2fe65368035418bba73d38467443366a1dcf084ce.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1cLIAmP8VPBU46BW2rF-3oQ",
-        "code": "hafi",
-        "fileSha256": "f4cf427627dd08a3c2c463c73e77df9fdd464c5e4807265acfa61034452f71d3",
-        "verifiedAt": "2026-11-06T10:49:43.795Z",
+        "url": "https://pan.baidu.com/s/16zy9r0VSU2EdS6-AC5TeiA",
+        "code": "xsy1",
+        "fileSha256": "823937ca83a06e32ef8c06b2fe65368035418bba73d38467443366a1dcf084ce",
+        "verifiedAt": "2026-11-17T10:39:03.439Z",
         "meta": {
-          "fsId": "169266372442811",
-          "shareId": "11224873600",
-          "path": "/yuuko-library/books/book-c7938c059828/f4cf427627dd08a3c2c463c73e77df9fdd464c5e4807265acfa61034452f71d3/亨里克·格罗斯曼与马克思主义的复兴 - Rick Kuhn.epub",
+          "fsId": "507199654788221",
+          "shareId": "29553168749",
+          "path": "/yuuko-library/books/9780252031076/823937ca83a06e32ef8c06b2fe65368035418bba73d38467443366a1dcf084ce/亨里克·格罗斯曼与马克思主义的复兴 - Rick Kuhn.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T13:48:10.000Z",
-  "categories": [
-    "political-economy"
-  ]
+  "updatedAt": "2026-11-17T10:35:26.737Z"
 }

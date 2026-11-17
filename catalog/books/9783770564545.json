@@ -12,38 +12,38 @@
     "形而上学",
     "思辨逻辑学"
   ],
+  "categories": [
+    "philosophy"
+  ],
   "cover": "/covers/9783770564545/242b1b6e0e3b60b7fa87f5ced5148b00dbb4028920a92acccd86b52f0d03e19f.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "6d37629443682bb3d22b86e5cc9dfe618ac9cdc77bc0881da5a47c6ff130cee0",
-    "bytes": 503839,
+    "sha256": "61a6b99b612067e8bda30ff0663df30bfda3d16633771c32e91fd4584d8dcd6f",
+    "bytes": 504307,
     "filename": "黑格尔的“真正形而上学”概念 - Zhili Xiong.epub"
   },
   "downloads": {
-    "r2Key": "books/book-ce94469d5224/6d37629443682bb3d22b86e5cc9dfe618ac9cdc77bc0881da5a47c6ff130cee0.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-ce94469d5224/6d37629443682bb3d22b86e5cc9dfe618ac9cdc77bc0881da5a47c6ff130cee0.epub",
+    "r2Key": "books/9783770564545/61a6b99b612067e8bda30ff0663df30bfda3d16633771c32e91fd4584d8dcd6f.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783770564545/61a6b99b612067e8bda30ff0663df30bfda3d16633771c32e91fd4584d8dcd6f.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1TXnDUP3x1klIjJwbRdG-fg",
-        "code": "wqjh",
-        "fileSha256": "6d37629443682bb3d22b86e5cc9dfe618ac9cdc77bc0881da5a47c6ff130cee0",
-        "verifiedAt": "2026-11-06T10:43:23.528Z",
+        "url": "https://pan.baidu.com/s/1Ws25XAkk7Zj7qJYb66NEsQ",
+        "code": "ycj5",
+        "fileSha256": "61a6b99b612067e8bda30ff0663df30bfda3d16633771c32e91fd4584d8dcd6f",
+        "verifiedAt": "2026-11-17T10:44:38.942Z",
         "meta": {
-          "fsId": "834019602833766",
-          "shareId": "10568297407",
-          "path": "/yuuko-library/books/book-ce94469d5224/6d37629443682bb3d22b86e5cc9dfe618ac9cdc77bc0881da5a47c6ff130cee0/黑格尔的“真正形而上学”概念 - Zhili Xiong.epub",
+          "fsId": "1079987059823055",
+          "shareId": "17762599652",
+          "path": "/yuuko-library/books/9783770564545/61a6b99b612067e8bda30ff0663df30bfda3d16633771c32e91fd4584d8dcd6f/黑格尔的“真正形而上学”概念 - Zhili Xiong.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "philosophy"
-  ]
+  "updatedAt": "2026-11-17T10:35:26.737Z"
 }

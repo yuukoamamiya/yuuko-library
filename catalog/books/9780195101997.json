@@ -12,38 +12,38 @@
     "劳动与传播",
     "社会理论"
   ],
+  "categories": [
+    "culture-media"
+  ],
   "cover": "/covers/9780195101997/0abd57ca0e2787f9ea5dd2c0ed866cfb4637d2c7d5ba5bb34d9e055570e7cd20.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "c5d416159ecac3f1fdd71655d00f867ade5e58ae4f597a4df6caa9810c84b6e7",
-    "bytes": 1206691,
+    "sha256": "dbef8a465b2d5de0e3fbb6103d9a0405814a9152f40e80ef623aa3a577391065",
+    "bytes": 1157860,
     "filename": "传播的理论化：一部历史 - Dan Schiller.epub"
   },
   "downloads": {
-    "r2Key": "books/book-05f0a564425d/c5d416159ecac3f1fdd71655d00f867ade5e58ae4f597a4df6caa9810c84b6e7.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-05f0a564425d/c5d416159ecac3f1fdd71655d00f867ade5e58ae4f597a4df6caa9810c84b6e7.epub",
+    "r2Key": "books/9780195101997/dbef8a465b2d5de0e3fbb6103d9a0405814a9152f40e80ef623aa3a577391065.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780195101997/dbef8a465b2d5de0e3fbb6103d9a0405814a9152f40e80ef623aa3a577391065.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1Unr6FOSK_0tRsFEN5EEbdg",
-        "code": "eppe",
-        "fileSha256": "c5d416159ecac3f1fdd71655d00f867ade5e58ae4f597a4df6caa9810c84b6e7",
-        "verifiedAt": "2026-11-06T10:39:49.197Z",
+        "url": "https://pan.baidu.com/s/1gRyj8-9QgilRH6HRBlodNw",
+        "code": "l056",
+        "fileSha256": "dbef8a465b2d5de0e3fbb6103d9a0405814a9152f40e80ef623aa3a577391065",
+        "verifiedAt": "2026-11-17T10:39:56.227Z",
         "meta": {
-          "fsId": "851453770128121",
-          "shareId": "53164938858",
-          "path": "/yuuko-library/books/book-05f0a564425d/c5d416159ecac3f1fdd71655d00f867ade5e58ae4f597a4df6caa9810c84b6e7/传播的理论化：一部历史 - Dan Schiller.epub",
+          "fsId": "835321811736781",
+          "shareId": "55721755097",
+          "path": "/yuuko-library/books/9780195101997/dbef8a465b2d5de0e3fbb6103d9a0405814a9152f40e80ef623aa3a577391065/传播的理论化：一部历史 - Dan Schiller.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-07T01:13:00.564Z",
-  "categories": [
-    "culture-media"
-  ]
+  "updatedAt": "2026-11-17T10:35:26.737Z"
 }

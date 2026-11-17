@@ -13,38 +13,38 @@
     "伊藤诚",
     "金融危机"
   ],
+  "categories": [
+    "political-economy"
+  ],
   "cover": "/covers/9780333665213/4940439cc908b50ec5c8bddeea474da50974f9c5e3f2d4eccebaf09c3ca59a3a.jpg",
   "edition": {
     "kind": "ai-translation",
     "model": "gemini 3.8 flash"
   },
   "file": {
-    "sha256": "0be4ca6c2dab2e8d7ed6f39e2c9c2bdc3a9025056a57da93dbc35d71d83c884e",
-    "bytes": 2363952,
+    "sha256": "251f45eee628cc833e15c840605d4480c640872a3a4237ca746b39017fa42bd5",
+    "bytes": 2373212,
     "filename": "货币与金融政治经济学 - Makoto Itoh & Costas Lapavitsas.epub"
   },
   "downloads": {
-    "r2Key": "books/book-66524c50c46d/0be4ca6c2dab2e8d7ed6f39e2c9c2bdc3a9025056a57da93dbc35d71d83c884e.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-66524c50c46d/0be4ca6c2dab2e8d7ed6f39e2c9c2bdc3a9025056a57da93dbc35d71d83c884e.epub",
+    "r2Key": "books/9780333665213/251f45eee628cc833e15c840605d4480c640872a3a4237ca746b39017fa42bd5.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780333665213/251f45eee628cc833e15c840605d4480c640872a3a4237ca746b39017fa42bd5.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1Qw3uGyUHgERI2koaXhO1qQ",
-        "code": "zmzb",
-        "fileSha256": "0be4ca6c2dab2e8d7ed6f39e2c9c2bdc3a9025056a57da93dbc35d71d83c884e",
-        "verifiedAt": "2026-11-06T10:50:24.532Z",
+        "url": "https://pan.baidu.com/s/1AD5RNJ593q4CQB3O2DvIsw",
+        "code": "11vx",
+        "fileSha256": "251f45eee628cc833e15c840605d4480c640872a3a4237ca746b39017fa42bd5",
+        "verifiedAt": "2026-11-17T10:44:15.352Z",
         "meta": {
-          "fsId": "374449203180884",
-          "shareId": "22231140201",
-          "path": "/yuuko-library/books/book-66524c50c46d/0be4ca6c2dab2e8d7ed6f39e2c9c2bdc3a9025056a57da93dbc35d71d83c884e/货币与金融政治经济学 - Makoto Itoh & Costas Lapavitsas.epub",
+          "fsId": "593973516806531",
+          "shareId": "27931859047",
+          "path": "/yuuko-library/books/9780333665213/251f45eee628cc833e15c840605d4480c640872a3a4237ca746b39017fa42bd5/货币与金融政治经济学 - Makoto Itoh & Costas Lapavitsas.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "political-economy"
-  ]
+  "updatedAt": "2026-11-17T10:35:26.737Z"
 }
