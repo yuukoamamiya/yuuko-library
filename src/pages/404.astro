@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE_TITLE } from '../lib/site';
+---
+<Layout title={`页面不存在 · ${SITE_TITLE}`} noindex>
+  <main class="about-main" id="main">
+    <a class="back-link" href="/"><span aria-hidden="true">←</span> 返回书架</a>
+    <article class="about-article">
+      <p class="eyebrow">AMAMIYA YUUKO LIBRARY / 404</p>
+      <h1>页面不存在</h1>
+      <div class="about-body">
+        <p>你要找的页面不存在或已被移动。</p>
+      </div>
+    </article>
+  </main>
+</Layout>

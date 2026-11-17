@@ -59,6 +59,8 @@ npm run book -- status --plan PLAN
 
 `/rss.xml` 由 `src/pages/rss.xml.ts` 从正式书目生成，按首次上架时间倒序列出书名、详情链接、作者、简介与上架时间，未发布记录不会进入 feed。新书完成 Pages 发布后自动出现在 feed；`public/_headers` 对 `/rss.xml` 使用 `max-age=0, must-revalidate`，避免边缘缓存延迟。页面 `<head>` 和页脚提供订阅入口。
 
+`/sitemap-index.xml` 由 `@astrojs/sitemap` 在构建时生成，书籍详情页带 `lastmod`；`/robots.txt` 由 `src/pages/robots.txt.ts` 生成并声明该 sitemap，`src/pages/404.astro` 提供真正的 404 页面。部署后在 Google Search Console 提交 `sitemap-index.xml`。
+
 ## 封面与缓存
 
 正式封面的原件在 `public/covers/<ID>/<SHA>.<ext>`，由书目中的 `cover` 字段引用；文件名带内容哈希，同名文件不得覆盖，更换封面只新增文件。构建时会按正式书目自动在 `dist` 生成 `<SHA>-180`、`<SHA>-360`、`<SHA>-540` 三档 WebP 和 AVIF 变体，不写入 Git；书架卡片和详情页通过 `<picture>` 依次尝试 AVIF、WebP，最后回退原图。书架卡片还会内联一张 24px 的高斯模糊 WebP 占位图（构建时由原图生成，不落盘），真实封面使用原生 `loading="lazy"`，未加载时显示模糊占位，加载完成后覆盖。缩略图生成逻辑在 `astro.config.mjs`，占位图在 `src/lib/cover-variants.ts`，均依赖 `sharp`。

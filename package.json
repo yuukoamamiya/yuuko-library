@@ -20,6 +20,7 @@
     "verify": "tsx tools/maintenance/cli.ts verify"
   },
   "dependencies": {
+    "@astrojs/sitemap": "3.7.5",
     "@aws-sdk/client-s3": "3.1163.0",
     "astro": "7.4.7",
     "fast-xml-parser": "5.12.0",

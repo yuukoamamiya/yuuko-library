@@ -1,8 +1,12 @@
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 import { mkdir, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+
+const siteRoot = path.dirname(fileURLToPath(import.meta.url));
+const { siteUrl } = JSON.parse(await readFile(path.join(siteRoot, 'site.config.json'), 'utf8'));
 
 const COVER_WIDTHS = [
   { width: 180, quality: 78 },
@@ -22,6 +26,22 @@ async function catalogCovers(siteRoot) {
   }
   return covers;
 }
+
+async function catalogLastmods(root) {
+  const lastmods = new Map();
+  let entries;
+  try { entries = await readdir(path.join(root, 'catalog/books'), { withFileTypes: true }); }
+  catch { return lastmods; }
+  for (const entry of entries) {
+    if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
+    const book = JSON.parse(await readFile(path.join(root, 'catalog/books', entry.name), 'utf8'));
+    const lastmod = book.updatedAt ?? book.publishedAt;
+    if (typeof book.id === 'string' && typeof lastmod === 'string') lastmods.set(`/books/${book.id}/`, lastmod);
+  }
+  return lastmods;
+}
+
+const bookLastmods = await catalogLastmods(siteRoot);
 
 const coverVariants = {
   name: 'cover-variants',
@@ -48,8 +68,22 @@ const coverVariants = {
 };
 
 export default defineConfig({
+  site: siteUrl,
   output: 'static',
   trailingSlash: 'always',
   server: { host: '127.0.0.1', port: 4321 },
-  integrations: [coverVariants],
+  integrations: [
+    sitemap({
+      filter: (page) => {
+        const pathname = new URL(page).pathname;
+        return pathname !== '/rss.xml' && pathname !== '/rss.xml/' && pathname !== '/search-index.json' && pathname !== '/search-index.json/';
+      },
+      serialize: (item) => {
+        const lastmod = bookLastmods.get(new URL(item.url).pathname);
+        if (lastmod) item.lastmod = new Date(lastmod);
+        return item;
+      },
+    }),
+    coverVariants,
+  ],
 });

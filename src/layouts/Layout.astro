@@ -1,9 +1,11 @@
 ---
 import '../styles/global.css';
 import '../styles/identity.css';
+import config from '../../site.config.json';
 import { SITE_TITLE, SITE_NOTICE } from '../lib/site';
-interface Props { title?: string; description?: string; preview?: boolean; nav?: 'library' | 'about' }
-const { title = SITE_TITLE, description = SITE_NOTICE, preview = false, nav = 'library' } = Astro.props;
+interface Props { title?: string; description?: string; preview?: boolean; noindex?: boolean; nav?: 'library' | 'about' }
+const { title = SITE_TITLE, description = SITE_NOTICE, preview = false, noindex = false, nav = 'library' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? new URL(config.siteUrl)).href;
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -11,7 +13,8 @@ const { title = SITE_TITLE, description = SITE_NOTICE, preview = false, nav = 'l
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    {preview && <meta name="robots" content="noindex, nofollow" />}
+    {(preview || noindex) && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#f7f3ec" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE_TITLE} · 新书订阅`} href="/rss.xml" />
