@@ -5,8 +5,12 @@ import { fileURLToPath } from 'node:url';
 import { type Input, type Plan, planDir, readPlan, readPlanStatus } from './plan.ts';
 import { prepareBooks, validatePlan, servePreview } from './workflow.ts';
 import { CliError } from './errors.ts';
+import { assertSingleCommand, parsePort } from '../cli-args.ts';
+import { exitCodeOf } from '../errors.ts';
 
-const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const ROOT = process.env.BOOK_SITE_ROOT
+  ? path.resolve(process.env.BOOK_SITE_ROOT)
+  : fileURLToPath(new URL('../../', import.meta.url));
 const jsonRead = async (file: string) => JSON.parse(await readFile(file, 'utf8'));
 const HELP = `本地上架工具（尚未实现云发布）
   prepare --id ISBN13 --epub FILE --model MODEL [--category ID] [--update]
@@ -27,9 +31,8 @@ async function main() {
     port: { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean' },
     category: { type: 'string', multiple: true },
   } });
-  const command = positionals[0];
-  if (values.help || !command) { console.log(HELP); return; }
-  if (positionals.length !== 1) throw new CliError('只允许一个子命令');
+  if (values.help || !positionals.length) { console.log(HELP); return; }
+  const command = assertSingleCommand(positionals);
   let data: unknown; let plan: Plan | undefined; let status = 'ok';
   let outputPlanId: string | null = null;
   let outputWarnings: string[] = [];
@@ -74,8 +77,7 @@ async function main() {
       outputPlanId = plan.id;
       outputWarnings = plan.changes.flatMap(change => change.warnings.map(warning => `${change.id}: ${warning}`));
       if (command === 'preview') {
-        const port = Number(values.port ?? 4321);
-        if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new CliError('port 必须在 1024–65535 之间');
+        const port = parsePort(values.port, 4321);
         data = { url: await servePreview(ROOT, plan, port), books: plan.books.length, planId: plan.id };
         status = 'previewing';
       } else {
@@ -89,7 +91,7 @@ async function main() {
   else console.log(JSON.stringify({ status, ...data as object }, null, 2));
 }
 main().catch(error => {
-  const code = error instanceof CliError ? error.exitCode : 4;
+  const code = exitCodeOf(error, 4);
   const message = (error as Error).message;
   if (process.argv.includes('--json')) console.log(JSON.stringify({ schemaVersion: 1, command: process.argv[2],
     planId: null, status: 'failed', data: null, warnings: [], error: { code, message } }));

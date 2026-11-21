@@ -1,7 +1,16 @@
 import { createHash } from 'node:crypto';
 import type { Book } from '../../src/lib/books.ts';
+import { ToolError } from '../errors.ts';
+import { sha256Hex } from '../hash.ts';
+import { fetchWithRetry } from '../net.ts';
+import { assertHttpsOrigin } from '../site-config.ts';
 
-export class TransferError extends Error {}
+export class TransferError extends ToolError {
+  constructor(message: string, options: { code?: string; retryable?: boolean; cause?: unknown } = {}) {
+    super(message, { code: options.code ?? 'r2.transfer', exitCode: 5, retryable: options.retryable, cause: options.cause });
+    this.name = 'TransferError';
+  }
+}
 export interface ObjectHeaders {
   bytes: number;
   sha256: string;
@@ -19,12 +28,8 @@ export interface Verification {
 }
 export function downloadOrigin(value: unknown): string {
   if (typeof value !== 'string') throw new TransferError('请先配置公开下载域名 downloadsUrl');
-  let url: URL;
-  try { url = new URL(value); } catch { throw new TransferError('公开下载域名格式无效'); }
-  if (url.protocol !== 'https:' || url.username || url.password || url.port || url.pathname !== '/' || url.search || url.hash) {
-    throw new TransferError('downloadsUrl 必须为不带路径或凭据的 HTTPS 域名');
-  }
-  return url.origin;
+  try { return assertHttpsOrigin(value, 'downloadsUrl').origin; }
+  catch (error) { throw new TransferError((error as Error).message); }
 }
 export function disposition(id: string, filename: string): string {
   const encoded = encodeURIComponent(filename).replace(/[!'()*]/gu, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`);
@@ -36,6 +41,11 @@ export function assertHeaders(actual: ObjectHeaders, expected: ObjectHeaders) {
     throw new TransferError('远端对象的大小、哈希元数据或下载响应头不匹配；未覆盖该对象');
   }
 }
+/** Public GETs need their own bounded retries; the S3 client only retries signed API calls. */
+const publicFetcher: typeof fetch = (input, init) => fetchWithRetry(input, {
+  ...init, timeoutMs: 120000, retries: 2, retryOn: [429, 500, 502, 503, 504],
+});
+
 export async function transferBook(options: {
   book: Book; bytes: Buffer; origin: string; store: ObjectStore;
   readOnly?: boolean; fetcher?: typeof fetch;
@@ -46,7 +56,7 @@ export async function transferBook(options: {
   }
   const key = `books/${book.id}/${book.file.sha256}.epub`;
   if (book.downloads.r2Key !== key || bytes.length !== book.file.bytes
-    || createHash('sha256').update(bytes).digest('hex') !== book.file.sha256) {
+    || sha256Hex(bytes) !== book.file.sha256) {
     throw new TransferError('输入快照与书目文件哈希、大小或对象键不一致');
   }
   const origin = downloadOrigin(options.origin); const url = `${origin}/${key}`;
@@ -69,7 +79,7 @@ export async function transferBook(options: {
     assertHeaders(remote, expected);
   }
   // Do not probe public URLs before upload: a cached 404 could mask a new object.
-  const response = await (options.fetcher ?? fetch)(url, { method: 'GET', redirect: 'error',
+  const response = await (options.fetcher ?? publicFetcher)(url, { method: 'GET', redirect: 'error',
     headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(120000) });
   const contentType = response.headers.get('content-type')?.split(';')[0].trim();
   const contentDisposition = response.headers.get('content-disposition') ?? '';

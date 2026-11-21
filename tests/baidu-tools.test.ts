@@ -234,3 +234,42 @@ test('unavailable record with unchanged catalog is skipped and excluded from com
     assert.deepEqual(JSON.parse(await readFile(catalog, 'utf8')).downloads.mirrors, {});
   } finally { await t.cleanup(); }
 });
+
+test('schema1 migration tolerates an existing .bak and records the migration once', async () => {
+  const t = await setup();
+  try {
+    const file = path.join(t.root, '.local/baidu/journal.json'); await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, JSON.stringify({ schemaVersion: 1, updatedAt: '2026-01-01T00:00:00.000Z', entries: {} }));
+    await writeFile(`${file}.schema1.bak`, 'previous backup');
+    const { persistSchema1Migration } = await import('../tools/baidu/journal.ts');
+    const journal = { schemaVersion: 1 as const, updatedAt: '2026-01-01T00:00:00.000Z' };
+    let saves = 0;
+    await persistSchema1Migration(file, journal, async (target, value) => {
+      saves++; await writeFile(target, JSON.stringify({ ...value, schemaVersion: 2 }));
+    });
+    assert.equal(saves, 1); assert.equal(await readFile(`${file}.schema1.bak`, 'utf8'), 'previous backup');
+    const migration = JSON.parse(await readFile(`${file}.migration.json`, 'utf8'));
+    assert.equal(migration.from, 1); assert.equal(migration.to, 2);
+  } finally { await t.cleanup(); }
+});
+
+test('importPilot verifies the saved pilot against remote meta and the exact share row', async () => {
+  const t = await setup('endnotes-2'); let shareSets = 0;
+  try {
+    const remotePath = `/yuuko-library/books/endnotes-2/${sha}/书.epub`;
+    const baidu = { url: 'https://pan.baidu.com/s/Pilot_12', code: 'a1b2', fileSha256: sha, fsId: '123456', shareId: '987654',
+      path: remotePath, expiresAt: null, verifiedAt: '2026-11-06T12:00:00.000Z' } as const;
+    await mkdir(path.join(t.root, '.local/baidu'), { recursive: true });
+    await writeFile(path.join(t.root, '.local/baidu/pilot-verified.json'), JSON.stringify({ bookId: 'endnotes-2', bytes: bytes.length, baidu }));
+    const runner: Runner = async args => {
+      if (args[0] === 'meta') return { code: 0, stdout: `类型       文件\n文件路径   ${remotePath}\n文件大小   ${bytes.length}, 0.02KB\nfs_id      ${baidu.fsId}`, stderr: '' };
+      if (args[0] === 'share' && args[1] === 'list') return { code: 0, stdout: `# SHAREID 分享链接 提取密码 特征目录 特征路径 过期时间 浏览次数\n0 ${baidu.shareId} ${baidu.url} ${baidu.code} /yuuko-library/books/endnotes-2/${sha} ${remotePath} 永久 2`, stderr: '' };
+      if (args[0] === 'share' && args[1] === 'set') { shareSets++; throw new Error('pilot import must not create a share'); }
+      throw new Error(`unexpected command: ${args.join(' ')}`);
+    };
+    const { importPilot } = await import('../tools/baidu/transfer.ts');
+    const imported = await importPilot(t.root, runner);
+    assert.ok(imported); assert.equal(imported.book.id, 'endnotes-2');
+    assert.equal(imported.baidu.shareId, baidu.shareId); assert.equal(shareSets, 0);
+  } finally { await t.cleanup(); }
+});

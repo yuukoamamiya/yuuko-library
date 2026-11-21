@@ -1,11 +1,11 @@
 ---
 import '../styles/global.css';
 import '../styles/identity.css';
-import config from '../../site.config.json';
-import { SITE_TITLE, SITE_NOTICE } from '../lib/site';
-interface Props { title?: string; description?: string; preview?: boolean; noindex?: boolean; nav?: 'library' | 'about' }
-const { title = SITE_TITLE, description = SITE_NOTICE, preview = false, noindex = false, nav = 'library' } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? new URL(config.siteUrl)).href;
+import { SITE_TITLE, SITE_NOTICE, SITE_URL } from '../lib/site';
+interface Props { title?: string; description?: string; preview?: boolean; noindex?: boolean; nav?: 'library' | 'about'; image?: string }
+const { title = SITE_TITLE, description = SITE_NOTICE, preview = false, noindex = false, nav = 'library', image } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const ogImage = image ? new URL(image, SITE_URL).href : undefined;
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -15,7 +15,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? new URL(config.siteU
     <meta name="description" content={description} />
     {(preview || noindex) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_TITLE} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     <meta name="theme-color" content="#f7f3ec" />
+    <link rel="preconnect" href="https://utteranc.es" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE_TITLE} · 新书订阅`} href="/rss.xml" />
     <title>{title}</title>

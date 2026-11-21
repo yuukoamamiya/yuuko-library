@@ -1,9 +1,10 @@
 import { readFile, writeFile, readdir, mkdir, copyFile, cp } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { extractEpub, sha256 } from './epub.ts';
+import { extractEpub } from './epub.ts';
+import { sha256Hex } from '../hash.ts';
+import { buildSite } from '../astro-build.ts';
 import type { Book } from '../../src/lib/books.ts';
 import { validateCategories, categoryLabel } from '../../src/lib/categories.ts';
 import { type Input, type Plan, SOURCE_PATHS, planDir, inventory, exists, sourceFingerprint, inspectPlan } from './plan.ts';
@@ -31,21 +32,18 @@ function checkInput(input: Input) {
   if (input.kind === 'transcription' ? input.model !== undefined : !input.model?.trim()) {
     throw new CliError('AI 译本必须填写 model；中文出版物转录不得填写 model');
   }
+  if (!input.update && (!Array.isArray(input.categories) || input.categories.length === 0)) {
+    throw new CliError('新增必须指定 --category');
+  }
   if (!input.update || input.categories !== undefined) {
     try { validateCategories(input.categories); }
     catch (error) { throw new CliError((error as Error).message); }
   }
 }
-function buildSite(root: string, dir: string) {
+function buildCheckedSite(root: string, dir: string) {
   const site = path.join(dir, 'site');
-  const result = spawnSync(process.execPath, [path.join(root, 'node_modules/astro/bin/astro.mjs'), 'build', '--root', site], {
-    cwd: root,
-    env: { ...process.env, BOOK_SITE_ROOT: site, ASTRO_TELEMETRY_DISABLED: '1' },
-    stdio: ['ignore', 2, 2],
-  });
-  if (result.error || result.status !== 0) {
-    throw new CliError(`构建失败：${result.error?.message ?? result.status}`, 4);
-  }
+  try { buildSite(site, root); }
+  catch (error) { throw new CliError((error as Error).message, 4); }
 }
 export async function prepareBooks(root:string,inputs:Input[],onProgress:(message:string)=>void=message=>process.stderr.write(message+'\n')): Promise<Plan> {
 
@@ -82,17 +80,19 @@ export async function prepareBooks(root:string,inputs:Input[],onProgress:(messag
       const metadata = await extractEpub(frozen);
       let cover: string | null = null;
       if (metadata.cover) {
-        cover = `/covers/${input.id}/${sha256(metadata.cover.bytes)}.${metadata.cover.extension}`;
+        cover = `/covers/${input.id}/${sha256Hex(metadata.cover.bytes)}.${metadata.cover.extension}`;
         const destination = path.join(site, 'public', cover.slice(1));
         await mkdir(path.dirname(destination), { recursive: true });
         await writeFile(destination, metadata.cover.bytes);
       }
       const previous = previousBooks.get(input.id) ?? null;
+      const categories = input.categories ?? previous?.categories;
+      if (!categories?.length) throw new CliError('新增必须指定 --category');
       const r2Key = `books/${input.id}/${metadata.sha256}.epub`;
       const sameFile = Boolean(previous && previous.file.sha256 === metadata.sha256 && previous.file.bytes === metadata.bytes);
       const book: Book = { schemaVersion: 1, id: input.id,
         title: metadata.title, authors: metadata.authors, description: metadata.description, subjects: metadata.subjects,
-        categories: input.categories ?? previous!.categories,
+        categories,
         cover, edition: input.kind === 'transcription' ? { kind: 'transcription', model: null }
           : { kind: 'ai-translation', model: input.model!.trim() },
         file: { sha256: metadata.sha256, bytes: metadata.bytes,
@@ -114,11 +114,11 @@ export async function prepareBooks(root:string,inputs:Input[],onProgress:(messag
     }
     if (await sourceFingerprint(root) !== baseFingerprint) throw new CliError('准备期间工作区发生变化，请重新准备', 3);
     await jsonWrite(path.join(site, 'catalog/preview.json'), { planId: id, bookIds: books.map(book => book.id) });
-    buildSite(root, dir);
+    buildCheckedSite(root, dir);
     const files = await inventory(dir, ['inputs', 'site']);
     const plan: Plan = { schemaVersion: 1, id, status: 'prepared', createdAt: new Date().toISOString(),
       baseFingerprint, reviewHash: '', inventory: files, books, changes };
-    plan.reviewHash = sha256(JSON.stringify({ baseFingerprint, inventory: files, books, changes }));
+    plan.reviewHash = sha256Hex(JSON.stringify({ baseFingerprint, inventory: files, books, changes }));
     await jsonWrite(path.join(dir, 'plan.json'), plan);
     await writeFile(path.join(dir, 'report.md'), [
       `# 本地上架预览 ${id}`, '', `审核摘要：${plan.reviewHash}`, '',
@@ -145,7 +145,7 @@ export async function validatePlan(root:string,plan:Plan) {
     const record = await jsonRead(path.join(site, 'catalog/books', `${book.id}.json`));
     if (JSON.stringify(record) !== JSON.stringify(book)) throw new CliError('书目与计划记录不一致', 4);
   }
-  buildSite(root, dir);
+  buildCheckedSite(root, dir);
   const dist = path.join(site, 'dist');
   const index: { id: string }[] = await jsonRead(path.join(dist, 'search-index.json'));
   for (const book of plan.books) {
@@ -171,13 +171,22 @@ export async function validatePlan(root:string,plan:Plan) {
   }
   await checkArtifacts(dist);
   const afterBuild = await inspectPlan(root,plan);
+  if (afterBuild.length) {
+    const actual = await inventory(planDir(root, plan.id), ['inputs', 'site']);
+    const keys = new Set([...Object.keys(actual), ...Object.keys(plan.inventory)]);
+    const differences = [...keys].filter(key => plan.inventory[key] !== actual[key]).map(key => [key, plan.inventory[key] ?? null, actual[key] ?? null]);
+    console.error('INVENTORY_DIFF ' + JSON.stringify(differences));
+  }
   if (afterBuild.length) throw new CliError(`重新构建与审核内容不一致：${afterBuild.join('；')}`, 3);
   return { valid: true, books: plan.books.length, reviewHash: plan.reviewHash };
 }
-export async function servePreview(root:string,plan:Plan,port:number) {
-  const errors = await inspectPlan(root,plan);
-  if (errors.length) throw new CliError(errors.join('；'), 3);
-  const distRoot = path.join(planDir(root,plan.id), 'site/dist');
+export async function servePreview(root:string,plan:Plan,port:number,
+  options: { distRoot?: string; onReady?: (server: import('node:http').Server) => void } = {}) {
+  if (!options.distRoot) {
+    const errors = await inspectPlan(root,plan);
+    if (errors.length) throw new CliError(errors.join('；'), 3);
+  }
+  const distRoot = options.distRoot ?? path.join(planDir(root,plan.id), 'site/dist');
   if (!(await exists(path.join(distRoot, 'index.html')))) throw new CliError('预览构建不存在，请运行 validate', 4);
   const mime: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -191,12 +200,13 @@ export async function servePreview(root:string,plan:Plan,port:number) {
       if (!filename.startsWith(distRoot + path.sep) || /\.epub$/iu.test(filename)) { response.writeHead(404).end(); return; }
       const bytes = await readFile(filename);
       response.writeHead(200, { 'Content-Type': mime[path.extname(filename)] ?? 'application/octet-stream',
-        'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+        'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Length': String(bytes.length) });
       response.end(request.method === 'HEAD' ? undefined : bytes);
     } catch { response.writeHead(404).end('Not found'); }
   });
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject); server.listen(port, '127.0.0.1', resolve);
   });
+  options.onReady?.(server);
   return `http://127.0.0.1:${port}/`;
 }

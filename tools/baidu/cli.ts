@@ -14,10 +14,12 @@ const help = `百度网盘维护工具（无 WSL）
   npm run baidu -- publish --id ID|--all [--password CODE]  显式执行上传、回读、永久分享与书目更新
   npm run baidu -- recover --id ID [--share-id ID --code CODE]  显式认领已确认的未知分享，不创建新分享
   npm run baidu -- recover --manifest FILE --share-id ID --code CODE  恢复指定 RAR 版本的未知分享
-  npm run baidu -- prepare-archive --id ID --name NAME.rar [--archive-password CODE]  本地生成并核验隐藏文件名的 RAR
+  npm run baidu -- prepare-archive --id ID --name NAME.rar --archive-password CODE  本地生成并核验隐藏文件名的 RAR
   npm run baidu -- publish-archive --manifest FILE  显式核验、上传或导入指定 RAR 记录
 
 publish --all 是显式批量云写；状态未知时停止，不盲目重复分享。RAR 命令完成不代替匿名链接可用性检查。
+--archive-password 必填；RAR 密码是公开提取码，会写入书目与 manifest。WinRAR 以 -hp 参数接收密码，
+本机进程列表可能短暂可见；不要把账号凭据用作 RAR 密码。
 提取码随分享记录写入本地 journal 与公开书目；账号登录凭据始终留在仓库外。`;
 function createBaiduRunner() {
   const app = process.env.LOCALAPPDATA;
@@ -41,10 +43,12 @@ async function main() {
   if (!command || values.help) { console.log(help); return; }
   if (positionals.length !== 1 || !['status', 'prepare', 'publish', 'recover', 'prepare-archive', 'publish-archive'].includes(command)) throw new Error('命令无效；运行 npm run baidu -- --help');
   if (command === 'prepare-archive') {
-    if (!values.id || values.all || !values.name || values.manifest || values.password) throw new Error('prepare-archive 需要 --id 和 --name，不能指定 --all 或分享密码');
+    if (!values.id || values.all || !values.name || values.manifest || values.password || !values['archive-password']) {
+      throw new Error('prepare-archive 需要 --id、--name 和必填的 --archive-password，不能指定 --all 或分享密码');
+    }
     const books = await readCatalog(root); const book = books.find(item => item.id === values.id);
     if (!book) throw new Error(`找不到正式书目 ID：${values.id}`);
-    const result = await prepareArchive(root, book, values.name, values['archive-password'] ?? '114514', await createCheckedRarRunner());
+    const result = await prepareArchive(root, book, values.name, values['archive-password'], await createCheckedRarRunner());
     console.log(JSON.stringify({ status: 'prepared', manifest: result.manifestPath,
       bookId: result.manifest.bookId, sourceSha256: result.manifest.sourceSha256, archive: result.manifest.archive })); return;
   }
@@ -72,7 +76,7 @@ async function main() {
     if (!entry || entry.state !== 'uncertain') throw new BaiduError('当前版本没有待恢复的未知分享记录');
     if (!values['share-id']) {
       console.log(JSON.stringify({ mode: 'read-only', id: book.id, sha256: sourceSha,
-        remotePath: entry.remotePath, fsId: entry.fsId ?? null, attemptedCodeSaved: Boolean(entry.sharePassword),
+        remotePath: entry.remotePath, fsId: entry.fsId ?? null, attemptedCodeSaved: Boolean(entry.shareId),
         next: '请在百度 share list 中人工核对后，以 --share-id 和 --code 精确认领；不会自动重新 share set' }, null, 2)); return;
     }
     const result = await recoverUnknownShare(root, book, createBaiduRunner(), values['share-id'], values.code!, { sourceSha256: sourceSha });

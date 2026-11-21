@@ -5,6 +5,8 @@ import { convert } from 'html-to-text';
 import type { Book } from '../../src/lib/book.ts';
 import { mirrorLabel } from '../../src/lib/mirrors.ts';
 import { canonical, catalogDigest, digest } from '../catalog.ts';
+import { assertHttpsOrigin } from '../site-config.ts';
+import { fetchWithRetry } from '../net.ts';
 import { MIRROR_HEALTH } from './mirror-health.ts';
 
 type Failure = { check: string; target: string; reason: string };
@@ -39,11 +41,12 @@ export async function runHealth(root: string, selectedBooks: Book[], suppliedUrl
   const statsFor = (provider: string) => mirrors[provider] ??= { checked: 0, passed: 0, unavailable: 0, unconfirmed: 0, notConfigured: 0 };
   const fail = (check: string, target: string, reason: string) => failures.push({ check, target, reason });
   const config = JSON.parse(await readFile(path.join(root, 'site.config.json'), 'utf8')) as { siteUrl: string; downloadsUrl: string; title: string };
-  const site = new URL(suppliedUrl ?? config.siteUrl);
-  if (site.protocol !== 'https:' || site.username || site.password || site.search || site.hash) throw new Error('站点 URL 必须为安全的 HTTPS URL');
-  const origin = new URL(config.downloadsUrl);
-  if (origin.protocol !== 'https:' || origin.username || origin.password || origin.port || origin.pathname !== '/' || origin.search || origin.hash) throw new Error('downloadsUrl 必须为不带路径或凭据的 HTTPS 域名');
-  const fetcher = async (url: URL, method: 'GET' | 'HEAD' = 'GET') => { checks++; return request(url, { method, redirect: 'error', signal: AbortSignal.timeout(timeout) }); };
+  const site = assertHttpsOrigin(suppliedUrl ?? config.siteUrl, '站点 URL');
+  const origin = assertHttpsOrigin(config.downloadsUrl, 'downloadsUrl');
+  const fetcher = async (url: URL, method: 'GET' | 'HEAD' = 'GET') => {
+    checks++;
+    return fetchWithRetry(url, { method, redirect: 'error', timeoutMs: timeout, fetcher: request, retries: 2 });
+  };
   const home = await fetcher(site).catch(e => { fail('homepage', site.origin, safeReason(e)); return null; });
   if (home) try {
     if (home.status !== 200) fail('homepage', site.origin, `HTTP ${home.status}`);

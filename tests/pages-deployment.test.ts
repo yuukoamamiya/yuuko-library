@@ -32,3 +32,22 @@ test('成功部署不重复提交；进行中和未知状态停止；确认失�
   assert.equal(matchingDeployments({ id: 'release', branch: 'main' } as Release,
     [remote, { ...remote, branch: 'other' }, { ...remote, message: 'Other release' }]).length, 1);
 });
+
+test('remoteDeployments paginates and retries a 429 rate limit before continuing', async () => {
+  const { remoteDeployments } = await import('../tools/pages/deployment.ts');
+  const firstPage = Array.from({ length: 25 }, (_, index) => ({ id: `d-${index}`, url: `https://example.com/${index}`, latest_stage: { status: 'success' },
+    deployment_trigger: { metadata: { branch: 'main', commit_message: `Publish r-${index}` } } }));
+  const secondPage = [{ id: 'd-25', url: 'https://example.com/25', latest_stage: { status: 'failure' },
+    deployment_trigger: { metadata: { branch: 'main', commit_message: 'Publish r-25' } } }];
+  let calls = 0;
+  const fetcher = (async (input: URL | RequestInfo) => {
+    calls++;
+    const page = new URL(String(input)).searchParams.get('page');
+    if (calls === 1) return new Response(JSON.stringify({ success: false, errors: [{ code: 10000 }] }), { status: 429 });
+    return new Response(JSON.stringify({ success: true, result: page === '1' ? firstPage : secondPage }), { status: 200 });
+  }) as typeof fetch;
+  const records = await remoteDeployments(process.cwd(), 'a'.repeat(32), 'library', { token: 'test-token', fetcher });
+  assert.equal(records.length, 26);
+  assert.equal(records[0].id, 'd-0'); assert.equal(records.at(-1)?.status, 'failure');
+  assert.equal(calls, 3, '429 is retried, then both pages are read');
+});

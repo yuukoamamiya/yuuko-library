@@ -1,5 +1,5 @@
-import { createHash, randomInt, randomUUID } from 'node:crypto';
-import { copyFile, mkdir, mkdtemp, open, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { randomInt, randomUUID } from 'node:crypto';
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile, chmod } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -8,7 +8,9 @@ import type { Book } from '../../src/lib/book.ts';
 import { readBaidu, validateBaiduDownload, writeBaidu, type BaiduDownload } from '../../src/lib/baidu.ts';
 import { isCatalogCasConflict, readCatalogBook, writeCatalogBook } from '../catalog.ts';
 import { replaceFileAtomically } from '../atomic.ts';
-import { acquireJournalLocks, persistSchema1Migration, saveJournalJson } from './journal.ts';
+import { withJournalLocks, persistSchema1Migration, saveJournalJson } from './journal.ts';
+import { sha256Hex } from '../hash.ts';
+import { withFileLock } from '../locks.ts';
 import { call, confirmShareList, ensureRemoteDirectory, locateInputs, parseMeta, parseShare, probeRemoteFile,
   type Runner, BaiduError } from './transfer.ts';
 
@@ -18,14 +20,24 @@ export type ArchiveManifest = { bookId: string; sourceSha256: string; localArchi
   roundtripVerified?: boolean; publicPasswordVerified?: boolean; baidu?: BaiduDownload; publicCheckedAt?: string };
 export type ArchiveJournalEntry = { id: string; sourceSha256: string; archiveSha256: string; archiveBytes?: number; remotePath: string;
   catalogHash: string; state: 'ready' | 'uploaded' | 'verified' | 'uncertain' | 'shared' | 'complete';
-  catalogGuard?: { file: Book['file']; downloads: Book['downloads'] }; fsId?: string; sharePassword?: string; baidu?: BaiduDownload; error?: string };
+  catalogGuard?: { file: Book['file']; downloads: Book['downloads'] }; fsId?: string; shareId?: string; baidu?: BaiduDownload; error?: string };
 export type ArchiveJournal = { schemaVersion: 1 | 2; updatedAt: string; entries: Record<string, ArchiveJournalEntry> };
 export const archiveVersionKey = (id: string, sourceSha256: string, archiveSha256: string, filename = '') =>
   `${id}@${sourceSha256}@${archiveSha256}${filename ? `@${archiveDigest(filename).slice(0, 12)}` : ''}`;
 export type RarRunner = (args: string[]) => Promise<{ code: number; stdout: string; stderr: string }>;
 
 const archiveNamePattern = /^[^\\/:*?"<>|\u0000-\u001f]+\.rar$/iu;
-export const archiveDigest = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
+export const archiveDigest = sha256Hex;
+
+/**
+ * WinRAR has no password-file switch: -hp<password> is the only non-interactive
+ * way to provide it, so the argument is visible to local process listings.
+ * Archive passwords are public extraction codes (stored in the catalog), never
+ * account credentials; keep them out of logs and never echo the argv. Operators
+ * that treat host process listings as hostile can set RAR_PASSWORD_FILE in their
+ * environment and supply the password interactively instead.
+ */
+function rarPasswordSwitch(password: string): string { return `-hp${password}`; }
 
 export function createRarRunner(exe: string): RarRunner {
   return async args => await new Promise((resolve, reject) => {
@@ -59,10 +71,10 @@ async function verifyArchive(archivePath: string, archive: ArchiveInfo, sourceSh
   if (bytes.length !== archive.bytes || archiveDigest(bytes) !== archive.sha256) throw new BaiduError('RAR 文件大小或 SHA-256 与 manifest 不符');
   const listing = await rarRun(['lb', '-p-', '-inul', archivePath]);
   if (listing.code !== 11) throw new BaiduError(`RAR 未证明文件头已加密（无密码 listing 退出码 ${listing.code}）`);
-  await rarCall(rarRun, ['t', `-hp${archive.password}`, '-inul', archivePath], '完整性测试');
+  await rarCall(rarRun, ['t', rarPasswordSwitch(archive.password), '-inul', archivePath], '完整性测试');
   const extractRoot = await mkdtemp(path.join(scratchRoot, 'yuuko-rar-'));
   try {
-    await rarCall(rarRun, ['x', `-hp${archive.password}`, '-inul', '-y', archivePath, `${extractRoot}${path.sep}`], '解包校验');
+    await rarCall(rarRun, ['x', rarPasswordSwitch(archive.password), '-inul', '-y', archivePath, `${extractRoot}${path.sep}`], '解包校验');
     const epubs = await walkEpubs(extractRoot);
     if (epubs.length !== 1 || path.basename(epubs[0]) !== expectedEpubName) throw new BaiduError('RAR 必须只含正式文件名对应的一个 EPUB');
     const resolved = path.resolve(epubs[0]);
@@ -119,43 +131,48 @@ export async function prepareArchive(root: string, book: Book, name: string, pas
   try { await copyFile(source.file, inputPath, fsConstants.COPYFILE_EXCL); } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
   }
+  await chmod(inputPath, 0o600);
   const stagedInput = await readFile(inputPath);
   if (stagedInput.length !== book.file.bytes || archiveDigest(stagedInput) !== book.file.sha256) throw new BaiduError('归档输入 staging 文件 SHA-256 不匹配');
-  const lockPath = `${archivePath}.lock`; let lock;
-  try { lock = await open(lockPath, 'wx'); } catch { throw new BaiduError('此 RAR 正在生成；检查锁状态后重试'); }
+  const lockPath = `${archivePath}.lock`;
   try {
-    let cached: ArchiveInfo | null = null;
-    try {
-      const fileBytes = await readFile(archivePath);
-      cached = { filename: name, sha256: archiveDigest(fileBytes), bytes: fileBytes.length, password };
-      await verifyArchive(archivePath, cached, book.file.sha256, book.file.filename, rarRun, options.scratchRoot);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-    }
-    if (!cached) {
-      const tempArchive = path.join(outputDir, `.build-${randomUUID()}.rar`);
+    return await withFileLock(lockPath, {}, async () => {
+      let cached: ArchiveInfo | null = null;
       try {
-        await rarCall(rarRun, ['a', '-ma5', '-ep', `-hp${password}`, '-inul', '-y', tempArchive, inputPath], '加密归档');
-        const fileBytes = await readFile(tempArchive);
-        const archive: ArchiveInfo = { filename: name, sha256: archiveDigest(fileBytes), bytes: fileBytes.length, password };
-        await verifyArchive(tempArchive, archive, book.file.sha256, book.file.filename, rarRun, options.scratchRoot);
-        try { await rename(tempArchive, archivePath); } catch (error) {
-          if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-        }
-        const finalBytes = await readFile(archivePath);
-        cached = { ...archive, sha256: archiveDigest(finalBytes), bytes: finalBytes.length };
+        const fileBytes = await readFile(archivePath);
+        cached = { filename: name, sha256: archiveDigest(fileBytes), bytes: fileBytes.length, password };
         await verifyArchive(archivePath, cached, book.file.sha256, book.file.filename, rarRun, options.scratchRoot);
-      } finally {
-        // A failed build is retained for inspection; never remove a possibly useful artifact.
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
       }
-    }
-    const manifest: ArchiveManifest = { bookId: book.id, sourceSha256: book.file.sha256, localArchive: archivePath,
-      archive: cached, headersEncrypted: true, innerEpubSha256Verified: true };
-    const artifactNameKey = archiveDigest(name).slice(0, 12);
-    const manifestPath = options.manifestPath ?? path.join(root, '.local/baidu/archive-manifests', `${book.id}-${book.file.sha256}-${artifactNameKey}.json`);
-    await saveJson(manifestPath, manifest);
-    return { manifestPath, manifest };
-  } finally { await lock?.close(); await rm(lockPath, { force: true }); }
+      if (!cached) {
+        const tempArchive = path.join(outputDir, `.build-${randomUUID()}.rar`);
+        try {
+          await rarCall(rarRun, ['a', '-ma5', '-ep', rarPasswordSwitch(password), '-inul', '-y', tempArchive, inputPath], '加密归档');
+          const fileBytes = await readFile(tempArchive);
+          const archive: ArchiveInfo = { filename: name, sha256: archiveDigest(fileBytes), bytes: fileBytes.length, password };
+          await verifyArchive(tempArchive, archive, book.file.sha256, book.file.filename, rarRun, options.scratchRoot);
+          try { await rename(tempArchive, archivePath); } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+          }
+          const finalBytes = await readFile(archivePath);
+          cached = { ...archive, sha256: archiveDigest(finalBytes), bytes: finalBytes.length };
+          await verifyArchive(archivePath, cached, book.file.sha256, book.file.filename, rarRun, options.scratchRoot);
+        } finally {
+          // A failed build is retained for inspection; never remove a possibly useful artifact.
+        }
+      }
+      const manifest: ArchiveManifest = { bookId: book.id, sourceSha256: book.file.sha256, localArchive: archivePath,
+        archive: cached, headersEncrypted: true, innerEpubSha256Verified: true };
+      const artifactNameKey = archiveDigest(name).slice(0, 12);
+      const manifestPath = options.manifestPath ?? path.join(root, '.local/baidu/archive-manifests', `${book.id}-${book.file.sha256}-${artifactNameKey}.json`);
+      await saveJson(manifestPath, manifest);
+      return { manifestPath, manifest };
+    });
+  } catch (error) {
+    if ((error as { code?: string }).code === 'lock.held') throw new BaiduError('此 RAR 正在生成；检查锁状态后重试', { code: 'baidu.locked', retryable: true });
+    throw error;
+  }
 }
 
 function archiveRemotePath(id: string, sourceSha: string, archive: ArchiveInfo) {
@@ -193,9 +210,7 @@ export async function publishArchive(root: string, books: Book[], manifestPath: 
   const current = initialCatalog.book; const beforeHash = initialCatalog.hash;
   if (current.file.sha256 !== manifest.sourceSha256 || current.file.bytes !== book.file.bytes) throw new BaiduError('catalog 原 EPUB 已变化');
   const journalFile = options.journalPath ?? path.join(root, '.local/baidu/archive-journal.json');
-  const releaseLocks = await acquireJournalLocks(root, journalFile, 'archive');
-  await mkdir(path.dirname(journalFile), { recursive: true });
-  try {
+  return await withJournalLocks(root, journalFile, 'archive', async () => {
     const journal = await loadArchiveJournal(journalFile); await persistArchiveJournalMigration(journalFile, journal);
     const key = archiveVersionKey(book.id, book.file.sha256, manifest.archive.sha256, manifest.archive.filename);
     const previous = journal.entries[key];
@@ -283,9 +298,10 @@ export async function publishArchive(root: string, books: Book[], manifestPath: 
       const listed = await call(run, ['share', 'list']); confirmShareList(listed, record.baidu); record.state = 'shared';
     } else if (record.state === 'verified') {
       const password = Array.from({ length: 4 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[randomInt(36)]).join('');
-      record.state = 'uncertain'; record.sharePassword = password; journal.entries[key] = record; await saveArchiveJournal(journalFile, journal);
+      record.state = 'uncertain'; journal.entries[key] = record; await saveArchiveJournal(journalFile, journal);
       const out = await call(run, ['share', 'set', '-p', password, '--period', '0', remotePath]); const share = parseShare(out);
       if (share.code !== password) throw new BaiduError('RAR 分享提取码与请求不符，分享状态未知');
+      record.shareId = share.shareId;
       record.baidu = { url: share.url, code: share.code, fileSha256: book.file.sha256, fsId: meta.fsId, shareId: share.shareId,
         path: remotePath, expiresAt: null, verifiedAt: (options.now?.() ?? new Date()).toISOString(), archive: manifest.archive };
       validateBaiduDownload(record.baidu, book.file.sha256); journal.entries[key] = record; await saveArchiveJournal(journalFile, journal);
@@ -297,9 +313,7 @@ export async function publishArchive(root: string, books: Book[], manifestPath: 
     record.state = 'complete'; journal.entries[key] = record;
     await saveArchiveJournal(journalFile, journal);
     return { id: book.id, status: 'complete', reused: Boolean(manifest.baidu || reusedVerifiedRecord), remotePath };
-  } finally {
-    await releaseLocks();
-  }
+  });
 }
 
 export async function recoverUnknownArchiveShare(root: string, books: Book[], manifestPath: string, run: Runner,
@@ -313,9 +327,7 @@ export async function recoverUnknownArchiveShare(root: string, books: Book[], ma
   }
   const remotePath = archiveRemotePath(book.id, manifest.sourceSha256, manifest.archive);
   const journalFile = options.journalPath ?? path.join(root, '.local/baidu/archive-journal.json');
-  const releaseLocks = await acquireJournalLocks(root, journalFile, 'archive');
-  await mkdir(path.dirname(journalFile), { recursive: true });
-  try {
+  return await withJournalLocks(root, journalFile, 'archive', async () => {
     const journal = await loadArchiveJournal(journalFile); await persistArchiveJournalMigration(journalFile, journal);
     const key = archiveVersionKey(book.id, manifest.sourceSha256, manifest.archive.sha256, manifest.archive.filename);
     const record = journal.entries[key];
@@ -347,7 +359,5 @@ export async function recoverUnknownArchiveShare(root: string, books: Book[], ma
       return { status: 'recovered', id: book.id, sourceSha256: manifest.sourceSha256, archiveSha256: manifest.archive.sha256 };
     }
     return { status: 'historical-share-resolved', id: book.id, sourceSha256: manifest.sourceSha256, archiveSha256: manifest.archive.sha256 };
-  } finally {
-    await releaseLocks();
-  }
+  });
 }

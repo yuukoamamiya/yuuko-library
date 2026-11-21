@@ -43,13 +43,22 @@ const { mirrors, preview = false } = Astro.props;
   document.querySelectorAll<HTMLElement>('.mirror-download').forEach((root) => {
     const dialog = root.querySelector<HTMLDialogElement>('[data-mirror-dialog]');
     const opener = root.querySelector<HTMLButtonElement>('[data-mirror-dialog-open]');
-    const closer = root.querySelector<HTMLButtonElement>('[data-mirror-close]');
     const status = root.querySelector<HTMLElement>('[data-mirror-status]');
-    if (!dialog || !opener || !closer || !status) return;
-    opener.addEventListener('click', () => dialog.showModal());
-    closer.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-    dialog.addEventListener('close', () => opener.focus());
+    if (!opener || !status) return;
+    const openFallback = () => {
+      const url = root.querySelector<HTMLAnchorElement>('[data-mirror-open]')?.href;
+      if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    };
+    if (dialog && typeof dialog.showModal === 'function') {
+      const closer = root.querySelector<HTMLButtonElement>('[data-mirror-close]');
+      opener.addEventListener('click', () => dialog.showModal());
+      closer?.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+      dialog.addEventListener('close', () => opener.focus());
+    } else {
+      // Browsers without <dialog>: send the visitor to the first mirror instead.
+      opener.addEventListener('click', openFallback);
+    }
     root.querySelectorAll<HTMLButtonElement>('[data-mirror-copy]').forEach((button) => {
       button.addEventListener('click', async () => {
         const entry = button.closest('.mirror-entry');

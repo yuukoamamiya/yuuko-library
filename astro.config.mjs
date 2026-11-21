@@ -1,67 +1,94 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { mkdir, readFile, readdir } from 'node:fs/promises';
+import { mkdir, readFile, readdir, stat } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { AVIF_QUALITY, COVER_WIDTHS, coverVariantName } from './src/lib/cover-variants.ts';
 
 const siteRoot = path.dirname(fileURLToPath(import.meta.url));
 const { siteUrl } = JSON.parse(await readFile(path.join(siteRoot, 'site.config.json'), 'utf8'));
+const COVER_CONCURRENCY = Math.min(8, os.cpus().length || 1);
 
-const COVER_WIDTHS = [
-  { width: 180, quality: 78 },
-  { width: 360, quality: 82 },
-  { width: 540, quality: 80 },
-];
-const AVIF_QUALITY = 50;
-const variantName = (name, width, extension) => name.replace(/\.[^.]+$/u, `-${width}.${extension}`);
+/** Read catalog/books once; both the sitemap lastmods and the cover hook share this scan. */
+let catalogScan;
+const scanCatalog = () => catalogScan ??= readCatalogBooks(siteRoot);
 
-async function catalogCovers(siteRoot) {
-  const directory = path.join(siteRoot, 'catalog/books');
-  const covers = [];
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
-    const book = JSON.parse(await readFile(path.join(directory, entry.name), 'utf8'));
-    if (typeof book.cover === 'string' && book.cover.startsWith('/covers/')) covers.push(book.cover.slice(1));
-  }
-  return covers;
-}
-
-async function catalogLastmods(root) {
-  const lastmods = new Map();
+async function readCatalogBooks(root) {
+  const directory = path.join(root, 'catalog/books');
   let entries;
-  try { entries = await readdir(path.join(root, 'catalog/books'), { withFileTypes: true }); }
-  catch { return lastmods; }
+  try { entries = await readdir(directory, { withFileTypes: true }); }
+  catch (error) { if (error.code === 'ENOENT') return []; throw error; }
+  const books = [];
   for (const entry of entries) {
     if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
-    const book = JSON.parse(await readFile(path.join(root, 'catalog/books', entry.name), 'utf8'));
+    books.push(JSON.parse(await readFile(path.join(directory, entry.name), 'utf8')));
+  }
+  return books;
+}
+
+let lastmodScan;
+const bookLastmods = () => lastmodScan ??= buildLastmods();
+
+async function buildLastmods() {
+  const lastmods = new Map();
+  for (const book of await scanCatalog()) {
     const lastmod = book.updatedAt ?? book.publishedAt;
     if (typeof book.id === 'string' && typeof lastmod === 'string') lastmods.set(`/books/${book.id}/`, lastmod);
   }
   return lastmods;
 }
 
-const bookLastmods = await catalogLastmods(siteRoot);
+async function catalogCovers() {
+  return (await scanCatalog())
+    .filter(book => typeof book.cover === 'string' && book.cover.startsWith('/covers/'))
+    .map(book => book.cover.slice(1));
+}
 
 const coverVariants = {
   name: 'cover-variants',
   hooks: {
     'astro:build:done': async ({ dir, logger }) => {
       const dist = fileURLToPath(dir);
-      let covers;
-      try { covers = await catalogCovers(path.join(dist, '..')); } catch { return; }
+      const covers = await catalogCovers();
       let generated = 0;
-      for (const relative of covers) {
+      let cursor = 0;
+
+      const processCover = async (relative) => {
         const source = path.join(dist, relative);
-        for (const { width, quality } of COVER_WIDTHS) {
-          const webp = path.join(dist, variantName(relative, width, 'webp'));
-          await mkdir(path.dirname(webp), { recursive: true });
-          await sharp(source).resize({ width }).webp({ quality }).toFile(webp);
-          const avif = path.join(dist, variantName(relative, width, 'avif'));
-          await sharp(source).resize({ width }).avif({ quality: AVIF_QUALITY, effort: 4 }).toFile(avif);
-          generated += 2;
+        const sourceInfo = await stat(source).catch(() => null);
+        if (!sourceInfo) { logger.warn(`cover source missing: ${relative}`); return; }
+        const outputs = COVER_WIDTHS.flatMap(({ width, quality }) => [
+          { file: path.join(dist, coverVariantName(relative, width, 'webp')), width, format: 'webp', quality },
+          { file: path.join(dist, coverVariantName(relative, width, 'avif')), width, format: 'avif', quality: AVIF_QUALITY },
+        ]);
+        await mkdir(path.dirname(outputs[0].file), { recursive: true });
+        const stale = [];
+        for (const output of outputs) {
+          const target = await stat(output.file).catch(() => null);
+          if (!target || target.mtimeMs < sourceInfo.mtimeMs) stale.push(output);
         }
-      }
+        if (stale.length === 0) return;
+        const bytes = await readFile(source);
+        const base = sharp(bytes);
+        for (const output of stale) {
+          const image = base.clone().resize({ width: output.width });
+          if (output.format === 'webp') await image.webp({ quality: output.quality }).toFile(output.file);
+          else await image.avif({ quality: output.quality, effort: 4 }).toFile(output.file);
+          generated += 1;
+        }
+      };
+
+      const worker = async () => {
+        for (;;) {
+          const index = cursor++;
+          if (index >= covers.length) return;
+          try { await processCover(covers[index]); }
+          catch (error) { logger.warn(`cover variant failed for ${covers[index]}: ${error.message}`); }
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(COVER_CONCURRENCY, covers.length) }, worker));
       logger.info(`generated ${generated} cover variants`);
     },
   },
@@ -78,8 +105,8 @@ export default defineConfig({
         const pathname = new URL(page).pathname;
         return pathname !== '/rss.xml' && pathname !== '/rss.xml/' && pathname !== '/search-index.json' && pathname !== '/search-index.json/';
       },
-      serialize: (item) => {
-        const lastmod = bookLastmods.get(new URL(item.url).pathname);
+      serialize: async (item) => {
+        const lastmod = (await bookLastmods()).get(new URL(item.url).pathname);
         if (lastmod) item.lastmod = new Date(lastmod);
         return item;
       },

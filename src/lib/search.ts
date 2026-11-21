@@ -8,17 +8,40 @@ export interface SearchEntry {
   publishedAt?: string | null;
 }
 
+/** An entry with a precomputed normalized haystack, prepared once before filtering. */
+export interface IndexedEntry extends SearchEntry {
+  haystack: string;
+}
+
+export interface PreparedQuery {
+  words: string[];
+}
+
 export function compareByUploadDate(a: Pick<SearchEntry, 'id' | 'title' | 'publishedAt'>,
   b: Pick<SearchEntry, 'id' | 'title' | 'publishedAt'>): number {
   return (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')
     || a.title.localeCompare(b.title, 'zh-CN') || a.id.localeCompare(b.id);
 }
 
-export const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase();
-export function matches(entry: SearchEntry, query: string, subject = '', category = ''): boolean {
-  const subjects = entry.subjects;
+export const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase('en');
+
+export function normalizeQuery(query: string): PreparedQuery {
+  return { words: normalize(query).trim().split(/\s+/u).filter(Boolean) };
+}
+
+export function buildHaystack(entry: SearchEntry): string {
+  return normalize([entry.title, ...entry.authors, entry.description, ...entry.subjects].join(' '));
+}
+
+export function indexEntry(entry: SearchEntry): IndexedEntry {
+  return { ...entry, haystack: buildHaystack(entry) };
+}
+
+export function matches(entry: SearchEntry & { haystack?: string }, query: string | PreparedQuery,
+  subject = '', category = ''): boolean {
   if (category && !entry.categories.includes(category)) return false;
-  if (subject && !subjects.includes(subject)) return false;
-  const haystack = normalize([entry.title, ...entry.authors, entry.description, ...subjects].join(' '));
-  return normalize(query).trim().split(/\s+/u).filter(Boolean).every(word => haystack.includes(word));
+  if (subject && !entry.subjects.some(item => normalize(item) === normalize(subject))) return false;
+  const haystack = entry.haystack ?? buildHaystack(entry);
+  const words = typeof query === 'string' ? normalizeQuery(query).words : query.words;
+  return words.every(word => haystack.includes(word));
 }

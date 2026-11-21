@@ -15,8 +15,8 @@ test('transient Windows rename locks retry and then replace the target', async (
       attempts++;
       if (attempts < 3) { const error = new Error('transient') as NodeJS.ErrnoException; error.code = 'EPERM'; throw error; }
       await rename(from, to);
-    }, async ms => { waits.push(ms); });
-    assert.equal(attempts, 3); assert.deepEqual(waits, [150, 150]);
+    }, async ms => { waits.push(ms); }, 10, 150, () => 0);
+    assert.equal(attempts, 3); assert.deepEqual(waits, [150, 300]);
     assert.equal(await readFile(target, 'utf8'), 'new');
     await assert.rejects(readFile(source));
   } finally { await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); }

@@ -1,11 +1,11 @@
 import { readFile, stat } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
 import path from 'node:path';
 import yauzl, { type Entry, type ZipFile } from 'yauzl';
 import { XMLParser } from 'fast-xml-parser';
 import { SyntaxValidator } from 'fast-xml-validator';
 import { convert } from 'html-to-text';
 import { extractIsbns } from './id.ts';
+import { sha256Hex } from '../hash.ts';
 
 const XML_LIMIT = 4 * 1024 * 1024;
 const COVER_LIMIT = 20 * 1024 * 1024;
@@ -21,7 +21,7 @@ const xml = (buffer: Buffer) => {
   return parser.parse(value);
 };
 
-export const sha256 = (value: Buffer | string) => createHash('sha256').update(value).digest('hex');
+export const sha256 = sha256Hex;
 
 function openZip(buffer: Buffer): Promise<ZipFile> {
   return new Promise((resolve, reject) => yauzl.fromBuffer(buffer,

@@ -1,3 +1,4 @@
+import { MAX_BOOK_ID } from './catalog.server';
 import { validateCategories } from './categories';
 
 export interface MirrorArchive { filename: string; sha256: string; bytes: number; password: string }
@@ -21,49 +22,74 @@ export interface Book {
   publishedAt: string | null; updatedAt: string | null;
 }
 
+export const SHA256_HEX = /^[a-f\d]{64}$/iu;
+export const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/u;
+export const ISO_Z_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/u;
+
 const object = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const string = (v: unknown) => typeof v === 'string';
 const nullableString = (v: unknown) => v === null || string(v);
-const sha = /^[a-f\d]{64}$/iu;
 const providerKey = /^[a-z0-9][a-z0-9-]*$/u;
-const isoDateTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/u;
 function validDate(v: unknown) {
   if (v === undefined || v === null) return true;
   if (string(v) && /^\d{4}-\d{2}-\d{2}$/u.test(v)) {
     const date = new Date(`${v}T00:00:00Z`);
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === v;
   }
-  if (!string(v) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/u.test(v)) return false;
+  if (!string(v) || !ISO_Z_TIMESTAMP.test(v)) return false;
   const date = new Date(v);
   return Number.isFinite(date.getTime()) && date.toISOString().replace(/\.000Z$/u, 'Z') === v.replace(/\.0+Z$/u, 'Z');
 }
-const validTimestamp = (v: unknown) => string(v) && isoDateTime.test(v) && Number.isFinite(Date.parse(v));
+const validTimestamp = (v: unknown) => string(v) && ISO_TIMESTAMP.test(v) && Number.isFinite(Date.parse(v));
 const validMeta = (v: unknown) => object(v) && Object.values(v).every(item => item === null || string(item));
 
-function validateArchive(value: unknown) {
-  if (!object(value)) throw new Error('网盘 RAR 压缩包记录无效');
-  if (!string(value.filename) || value.filename.length === 0) throw new Error('网盘 RAR 文件名无效');
-  if (!string(value.sha256) || !sha.test(value.sha256)) throw new Error('网盘 RAR 文件 SHA-256 无效');
-  if (!Number.isSafeInteger(value.bytes) || (value.bytes as number) <= 0) throw new Error('网盘 RAR 文件大小无效');
-  if (!string(value.password)) throw new Error('网盘 RAR 解压密码无效');
+function invalid(field: string): never {
+  throw new Error(`书目字段无效：${field}`);
 }
 
-/** Validate the fields needed by the site; provider-specific payloads are validated only at use/write boundaries. */
+function validateArchive(value: unknown) {
+  if (!object(value)) invalid('downloads.mirrors.archive');
+  if (!string(value.filename) || value.filename.length === 0) invalid('downloads.mirrors.archive.filename');
+  if (!string(value.sha256) || !SHA256_HEX.test(value.sha256)) invalid('downloads.mirrors.archive.sha256');
+  if (!Number.isSafeInteger(value.bytes) || (value.bytes as number) <= 0) invalid('downloads.mirrors.archive.bytes');
+  if (!string(value.password)) invalid('downloads.mirrors.archive.password');
+}
+
+/**
+ * Validate the fields the site renders. Renderers may trust an already validated `Book` as-is;
+ * writers must call this again at the write boundary. Date re-validation is kept here because
+ * `publishedAt`/`updatedAt` drive ordering and sorting.
+ */
 export function validateBookCore(value: unknown): asserts value is Book {
-  if (!object(value) || value.schemaVersion !== 1 || !string(value.id) || value.id.length > 80 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(value.id)
-    || !string(value.title) || !Array.isArray(value.authors) || !value.authors.every(string)
-    || !string(value.description) || !Array.isArray(value.subjects) || !value.subjects.every(string)
-    || !nullableString(value.cover) || !object(value.edition)
-    || !((value.edition.kind === 'ai-translation' && string(value.edition.model) && value.edition.model.length > 0)
-      || (value.edition.kind === 'transcription' && value.edition.model === null))
-    || !object(value.file) || !string(value.file.sha256) || !sha.test(value.file.sha256)
-    || !Number.isSafeInteger(value.file.bytes) || (value.file.bytes as number) <= 0 || !string(value.file.filename)
-    || !object(value.downloads) || !string(value.downloads.r2Key) || !nullableString(value.downloads.r2Url)
-    || !object(value.downloads.mirrors)
-    || !validDate(value.publishedAt) || !validDate(value.updatedAt)) throw new Error('书目核心字段无效');
+  if (!object(value)) invalid('book');
+  if (value.schemaVersion !== 1) invalid('schemaVersion');
+  if (!string(value.id)) invalid('id');
+  if (value.id.length > MAX_BOOK_ID || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(value.id)) invalid('id');
+  if (!string(value.title)) invalid('title');
+  if (!Array.isArray(value.authors) || !value.authors.every(string)) invalid('authors');
+  if (!string(value.description)) invalid('description');
+  if (!Array.isArray(value.subjects) || !value.subjects.every(string)) invalid('subjects');
+  if (!nullableString(value.cover)) invalid('cover');
+  if (!object(value.edition)) invalid('edition');
+  if (!string(value.edition.kind)) invalid('edition.kind');
+  if (value.edition.kind === 'ai-translation') {
+    if (!string(value.edition.model) || value.edition.model.length === 0) invalid('edition.model');
+  } else if (value.edition.kind === 'transcription') {
+    if (value.edition.model !== null) invalid('edition.model');
+  } else invalid('edition.kind');
+  if (!object(value.file)) invalid('file');
+  if (!string(value.file.sha256) || !SHA256_HEX.test(value.file.sha256)) invalid('file.sha256');
+  if (!Number.isSafeInteger(value.file.bytes) || (value.file.bytes as number) <= 0) invalid('file.bytes');
+  if (!string(value.file.filename)) invalid('file.filename');
+  if (!object(value.downloads)) invalid('downloads');
+  if (!string(value.downloads.r2Key)) invalid('downloads.r2Key');
+  if (!nullableString(value.downloads.r2Url)) invalid('downloads.r2Url');
+  if (!object(value.downloads.mirrors)) invalid('downloads.mirrors');
+  if (!validDate(value.publishedAt)) invalid('publishedAt');
+  if (!validDate(value.updatedAt)) invalid('updatedAt');
   for (const [provider, mirror] of Object.entries(value.downloads.mirrors)) {
     if (!providerKey.test(provider) || !object(mirror) || mirror.provider !== provider
-      || !string(mirror.url) || !string(mirror.code) || !string(mirror.fileSha256) || !sha.test(mirror.fileSha256)
+      || !string(mirror.url) || !string(mirror.code) || !string(mirror.fileSha256) || !SHA256_HEX.test(mirror.fileSha256)
       || !validTimestamp(mirror.verifiedAt)) throw new Error(`书目下载镜像无效：${provider}`);
     if (mirror.archive !== undefined) validateArchive(mirror.archive);
     if (mirror.meta !== undefined && !validMeta(mirror.meta)) throw new Error(`书目下载镜像 meta 无效：${provider}`);

@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MIRROR_CLI } from './registry.ts';
+import { ToolError } from '../errors.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const usage = `网盘镜像入口
@@ -21,7 +22,7 @@ for (let index = 0; index < argv.length; index++) {
 
 const providerCli = Object.prototype.hasOwnProperty.call(MIRROR_CLI, provider) ? MIRROR_CLI[provider as keyof typeof MIRROR_CLI] : null;
 if (!providerCli) {
-  console.error(`未知镜像 provider：${provider || '(空)'}；已注册：${Object.keys(MIRROR_CLI).join('、')}`);
+  console.error(new ToolError(`未知镜像 provider：${provider || '(空)'}；已注册：${Object.keys(MIRROR_CLI).join('、')}`).message);
   process.exitCode = 1;
 } else if (!rest.length) {
   console.log(usage);

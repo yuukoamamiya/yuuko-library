@@ -1,5 +1,9 @@
-import { compareByUploadDate, matches, type SearchEntry } from '../lib/search';
+import { buildHaystack, compareByUploadDate, matches, normalizeQuery, type IndexedEntry, type SearchEntry } from '../lib/search';
 import { categoryLabel } from '../lib/categories';
+
+type SortValue = 'uploaded' | 'default' | 'title' | 'author';
+const SORT_VALUES: SortValue[] = ['uploaded', 'default', 'title', 'author'];
+
 async function init() {
   const search = document.querySelector<HTMLInputElement>('#book-search')!;
   const select = document.querySelector<HTMLSelectElement>('#category-select')!;
@@ -11,50 +15,94 @@ async function init() {
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-category]');
   const count = document.querySelector<HTMLElement>('#result-count')!;
   const reset = document.querySelector<HTMLButtonElement>('#reset-filters')!;
-  let entries: SearchEntry[];
+  let entries: IndexedEntry[] = [];
+  let originalOrder = new Map<string, number>();
+  let ordered: IndexedEntry[] | null = null;
+  let orderedBy: SortValue | null = null;
+  let inputTimer: number | undefined;
+  let lastUrl = `${location.pathname}${location.search}`;
   fromUrl(true);
   try {
     const response = await fetch('/search-index.json');
     if (!response.ok) throw new Error('索引加载失败');
-    entries = await response.json();
+    const index = await response.json() as SearchEntry[];
+    entries = index.map(entry => ({ ...entry, haystack: buildHaystack(entry) }));
+    originalOrder = new Map(entries.map((entry, position) => [entry.id, position]));
   } catch { count.textContent = '搜索暂不可用，仍可浏览全部书籍。'; return; }
+
   function fromUrl(preserveTypedInput = false) {
     const params = new URLSearchParams(location.search);
     search.value = params.get('q') ?? (preserveTypedInput ? search.value : '');
     select.value = params.get('category') ?? '';
     tag.value = params.get('subject') ?? '';
-    sort.value = ['default', 'title', 'author'].includes(params.get('sort') ?? '') ? params.get('sort')! : 'uploaded';
+    const requested = params.get('sort') ?? '';
+    sort.value = SORT_VALUES.includes(requested as SortValue) ? requested : 'uploaded';
   }
+
+  function sortValue(): SortValue {
+    return SORT_VALUES.includes(sort.value as SortValue) ? sort.value as SortValue : 'uploaded';
+  }
+
+  function orderedEntries(): IndexedEntry[] {
+    const value = sortValue();
+    if (ordered && orderedBy === value) return ordered;
+    const comparator: (a: SearchEntry, b: SearchEntry) => number = value === 'uploaded' ? compareByUploadDate
+      : value === 'title' ? (a, b) => a.title.localeCompare(b.title, 'zh-CN')
+        : value === 'author' ? (a, b) => a.authors.join(' ').localeCompare(b.authors.join(' '), 'zh-CN')
+          : (a, b) => (originalOrder.get(a.id) ?? 0) - (originalOrder.get(b.id) ?? 0);
+    ordered = [...entries].sort(comparator);
+    orderedBy = value;
+    return ordered;
+  }
+
+  function syncUrl() {
+    const url = new URL(location.href);
+    for (const [key, value] of [['q', search.value], ['subject', tag.value.trim()], ['category', select.value], ['sort', sortValue() === 'uploaded' ? '' : sortValue()]]) {
+      if (value) url.searchParams.set(key, value); else url.searchParams.delete(key);
+    }
+    const next = `${url.pathname}${url.search}`;
+    if (next === lastUrl) return;
+    history.replaceState(null, '', url);
+    lastUrl = next;
+  }
+
   function render(updateUrl = true) {
-    const query = search.value; const subject = tag.value.trim(); const category = select.value;
-    const ordered = [...entries];
-    if (sort.value === 'uploaded') ordered.sort(compareByUploadDate);
-    else if (sort.value === 'title' || sort.value === 'author') ordered.sort((a, b) => (sort.value === 'title' ? a.title : a.authors.join(' ')).localeCompare(sort.value === 'title' ? b.title : b.authors.join(' '), 'zh-CN'));
+    const query = normalizeQuery(search.value);
+    const subject = tag.value.trim();
+    const category = select.value;
+    const previousOrder = orderedBy;
+    const list = orderedEntries();
+    if (previousOrder !== orderedBy) {
+      // Sorting is the only reason to move nodes; filtering just toggles hidden.
+      for (const entry of list) { const card = cards.get(entry.id); if (card) grid.append(card); }
+    }
     let total = 0;
-    ordered.forEach(entry => {
-      const card = cards.get(entry.id); if (!card) return;
+    for (const entry of list) {
+      const card = cards.get(entry.id); if (!card) continue;
       const visible = matches(entry, query, subject, category);
       card.hidden = !visible; if (visible) total++;
-      grid.append(card);
-    });
-    count.textContent = query.trim() || subject || category ? `找到 ${total} 本书籍${category ? ` · ${categoryLabel(category)}` : ''}${subject ? ` · ${subject}` : ''}` : `共 ${total} 本书籍`;
+    }
+    count.textContent = search.value.trim() || subject || category ? `找到 ${total} 本书籍${category ? ` · ${categoryLabel(category)}` : ''}${subject ? ` · ${subject}` : ''}` : `共 ${total} 本书籍`;
     document.querySelector<HTMLElement>('#empty-state')!.hidden = total !== 0 || entries.length === 0;
-    reset.hidden = !query && !subject && !category && sort.value === 'uploaded';
+    reset.hidden = !search.value.trim() && !subject && !category && sortValue() === 'uploaded';
     buttons.forEach(button => { const active = button.dataset.category === category;
       button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
-    if (updateUrl) {
-      const url = new URL(location.href);
-      for (const [key, value] of [['q', query], ['subject', subject], ['category', category], ['sort', sort.value === 'uploaded' ? '' : sort.value]]) {
-        if (value) url.searchParams.set(key, value); else url.searchParams.delete(key);
-      }
-      history.replaceState(null, '', url);
-    }
+    if (updateUrl) syncUrl();
   }
-  function clear() { search.value = ''; select.value = ''; tag.value = ''; sort.value = 'uploaded'; render(); }
-  search.addEventListener('input', () => render());
-  tag.addEventListener('input', () => render());
+
+  function clear() {
+    window.clearTimeout(inputTimer);
+    search.value = ''; select.value = ''; tag.value = ''; sort.value = 'uploaded'; render();
+  }
+
+  const scheduleRender = () => {
+    window.clearTimeout(inputTimer);
+    inputTimer = window.setTimeout(() => { inputTimer = undefined; render(); }, 120);
+  };
+  search.addEventListener('input', scheduleRender);
+  tag.addEventListener('input', scheduleRender);
   select.addEventListener('change', () => render()); sort.addEventListener('change', () => render());
-  form.addEventListener('submit', event => { event.preventDefault(); render(); });
+  form.addEventListener('submit', event => { event.preventDefault(); window.clearTimeout(inputTimer); render(); });
   buttons.forEach(button => button.addEventListener('click', () => { select.value = button.dataset.category!; render(); }));
   reset.addEventListener('click', clear); document.querySelector('#empty-reset')!.addEventListener('click', clear);
   window.addEventListener('popstate', () => { fromUrl(); render(false); });

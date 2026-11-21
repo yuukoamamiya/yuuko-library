@@ -3,16 +3,18 @@ import { rename } from 'node:fs/promises';
 const RETRYABLE_RENAME_ERRORS = new Set(['EPERM', 'EACCES', 'EBUSY']);
 export type RenameOperation = (source: string, target: string) => Promise<void>;
 export type PauseOperation = (milliseconds: number) => Promise<void>;
+export type RandomOperation = () => number;
 const pause: PauseOperation = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
 /** Retry only transient local rename failures; leave both paths intact on exhaustion. */
 export async function replaceFileAtomically(source: string, target: string, renameFile: RenameOperation = rename,
-  wait: PauseOperation = pause, attempts = 10, delayMs = 150): Promise<void> {
+  wait: PauseOperation = pause, attempts = 10, delayMs = 150, random: RandomOperation = Math.random): Promise<void> {
   for (let attempt = 1; ; attempt++) {
     try { await renameFile(source, target); return; } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       if (!code || !RETRYABLE_RENAME_ERRORS.has(code) || attempt >= attempts) throw error;
-      await wait(delayMs);
+      // Exponential backoff with jitter: 150, 300, 600... plus 0–50 ms.
+      await wait(delayMs * 2 ** (attempt - 1) + Math.floor(random() * 51));
     }
   }
 }

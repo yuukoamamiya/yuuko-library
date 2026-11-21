@@ -1,21 +1,28 @@
-import { createHash, randomInt, randomUUID } from 'node:crypto';
-import { readFile, readdir, stat, mkdir, copyFile } from 'node:fs/promises';
+import { randomInt, randomUUID } from 'node:crypto';
+import { readFile, readdir, stat, mkdir, copyFile, chmod } from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { constants as fsConstants } from 'node:fs';
 import type { Book } from '../../src/lib/book.ts';
 import { readBaidu, validateBaiduDownload, writeBaidu, type BaiduDownload } from '../../src/lib/baidu.ts';
 import { isCatalogCasConflict, readCatalogBook, writeCatalogBook } from '../catalog.ts';
-import { acquireJournalLocks, persistSchema1Migration, saveJournalJson } from './journal.ts';
+import { withJournalLocks, persistSchema1Migration, saveJournalJson } from './journal.ts';
+import { sha256Hex } from '../hash.ts';
+import { ToolError } from '../errors.ts';
 
 export type Runner = (args: string[]) => Promise<{ code: number; stdout: string; stderr: string }>;
 export type JournalEntry = { id: string; sha256: string; bytes: number; source: string; catalogHash: string; remotePath: string;
-  state: 'ready' | 'uploaded' | 'verified' | 'shared' | 'complete' | 'uncertain' | 'unavailable'; fsId?: string; shareId?: string; sharePassword?: string;
+  state: 'ready' | 'uploaded' | 'verified' | 'shared' | 'complete' | 'uncertain' | 'unavailable'; fsId?: string; shareId?: string;
   catalogGuard?: { file: Book['file']; downloads: Book['downloads'] }; baidu?: BaiduDownload; error?: string };
 export type Journal = { schemaVersion: 1 | 2; updatedAt: string; entries: Record<string, JournalEntry> };
 const versionKey = (id: string, sha256: string) => `${id}@${sha256}`;
-export const digest = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
-export class BaiduError extends Error {}
+export const digest = sha256Hex;
+export class BaiduError extends ToolError {
+  constructor(message: string, options: { code?: string; retryable?: boolean; cause?: unknown } = {}) {
+    super(message, { code: options.code ?? 'baidu', exitCode: 1, retryable: options.retryable, cause: options.cause });
+    this.name = 'BaiduError';
+  }
+}
 
 export function createRunner(exe: string, configDir: string): Runner {
   return async args => {
@@ -148,9 +155,7 @@ export async function importPilot(root: string, runner: Runner) {
 }
 export async function runPublish(root: string, selected: Book[], run: Runner, options: { password?: string; journalPath?: string; roundtripRoot?: string; now?: () => Date } = {}) {
   const journalFile = options.journalPath ?? path.join(root, '.local/baidu/journal.json');
-  const releaseLocks = await acquireJournalLocks(root, journalFile);
-  await mkdir(path.dirname(journalFile), { recursive: true });
-  try {
+  return await withJournalLocks(root, journalFile, 'Baidu', async () => {
     const journal = await loadJournal(journalFile); await persistJournalMigration(journalFile, journal); const inputs = new Map<string, { file: string; bytes: number }>();
     let pilot: Awaited<ReturnType<typeof importPilot>> = false;
     let archiveHistory: { entries?: Record<string, { id?: string; state?: string }> } = {};
@@ -249,6 +254,7 @@ export async function runPublish(root: string, selected: Book[], run: Runner, op
           try { await copyFile(input.file, staging, fsConstants.COPYFILE_EXCL); } catch (error) {
             if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
           }
+          await chmod(staging, 0o600);
           const staged = await readFile(staging);
           if (staged.length !== book.file.bytes || digest(staged) !== book.file.sha256) throw new BaiduError(`${book.id}: staging 副本校验失败`);
           await call(run, ['upload', '--policy', 'skip', '--retry', '0', '-p', '1', staging, path.posix.dirname(remotePath)], out => /上传文件成功|上传成功|成功上传|跳过|upload(?:ed)? successfully/iu.test(out));
@@ -280,7 +286,7 @@ export async function runPublish(root: string, selected: Book[], run: Runner, op
       }
       if (record.state === 'verified') {
         const password = options.password ?? Array.from({ length: 4 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[randomInt(36)]).join('');
-        record.state = 'uncertain'; record.sharePassword = password; journal.entries[key] = record; await saveJournal(journalFile, journal);
+        record.state = 'uncertain'; journal.entries[key] = record; await saveJournal(journalFile, journal);
         const out = await call(run, ['share', 'set', '-p', password, '--period', '0', remotePath]);
         const share = parseShare(out);
         if (share.code !== password) throw new BaiduError(`${book.id}: share set 提取码与所设密码不符，分享状态未知`);
@@ -303,18 +309,14 @@ export async function runPublish(root: string, selected: Book[], run: Runner, op
       completed++;
     }
     return { selected: selected.length, completed, unavailable, unavailableCount: unavailable.length, journalFile };
-  } finally {
-    await releaseLocks();
-  }
+  });
 }
 
 export async function recoverUnknownShare(root: string, book: Book, run: Runner, shareId: string, code: string,
   options: { journalPath?: string; roundtripRoot?: string; now?: () => Date; sourceSha256?: string } = {}) {
   if (!/^\d+$/u.test(shareId) || !/^[a-z\d]{4}$/iu.test(code)) throw new BaiduError('恢复需要精确的 share ID 和 4 位提取码');
   const journalFile = options.journalPath ?? path.join(root, '.local/baidu/journal.json');
-  const releaseLocks = await acquireJournalLocks(root, journalFile);
-  await mkdir(path.dirname(journalFile), { recursive: true });
-  try {
+  return await withJournalLocks(root, journalFile, 'Baidu', async () => {
     const sourceSha256 = options.sourceSha256 ?? book.file.sha256;
     if (!/^[a-f\d]{64}$/iu.test(sourceSha256)) throw new BaiduError('source SHA-256 格式无效');
     const journal = await loadJournal(journalFile); await persistJournalMigration(journalFile, journal);
@@ -353,7 +355,5 @@ export async function recoverUnknownShare(root: string, book: Book, run: Runner,
       record.state = 'complete'; journal.entries[key] = record; await saveJournal(journalFile, journal);
     }
     return { status: activeVersion ? 'recovered' : 'historical-share-resolved', id: book.id, sha256: sourceSha256, shareId };
-  } finally {
-    await releaseLocks();
-  }
+  });
 }

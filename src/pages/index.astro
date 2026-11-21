@@ -1,19 +1,22 @@
 ---
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import Layout from '../layouts/Layout.astro';
 import BookCard from '../components/BookCard.astro';
-import { loadBooks, subjectsOf } from '../lib/books';
-import { compareByUploadDate } from '../lib/search';
+import { loadBooks } from '../lib/books';
 import { SITE_TITLE, SITE_NOTICE } from '../lib/site';
 import { CATEGORIES } from '../lib/categories';
-const books = (await loadBooks()).sort(compareByUploadDate);
-const counts = new Map<string, number>();
-books.forEach(book => subjectsOf(book).forEach(subject => counts.set(subject, (counts.get(subject) ?? 0) + 1)));
-const categoryCounts = new Map(CATEGORIES.map(category => [category.id, books.filter(book => book.categories.includes(category.id)).length]));
-const subjects = [...counts.keys()].sort((a, b) => a.localeCompare(b, 'zh-CN'));
-const models = new Set(books.filter(book => book.edition.kind === 'ai-translation').map(book => book.edition.model));
-const preview = await readFile(path.resolve(process.env.BOOK_SITE_ROOT ?? process.cwd(), 'catalog/preview.json'), 'utf8').then(() => true).catch(() => false);
+import { isPreviewRoot } from '../lib/preview';
+// loadBooks already returns books in updatedAt order; do not sort again here.
+const books = await loadBooks();
+const subjectCounts = new Map<string, number>();
+const categoryCounts = new Map(CATEGORIES.map(category => [category.id, 0]));
+const models = new Set<string>();
+for (const book of books) {
+  for (const subject of book.subjects) subjectCounts.set(subject, (subjectCounts.get(subject) ?? 0) + 1);
+  for (const category of book.categories) categoryCounts.set(category, (categoryCounts.get(category) ?? 0) + 1);
+  if (book.edition.kind === 'ai-translation') models.add(book.edition.model);
+}
+const subjects = [...subjectCounts.keys()].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+const preview = isPreviewRoot();
 ---
 <Layout preview={preview}>
   <main id="main">
@@ -41,7 +44,7 @@ const preview = await readFile(path.resolve(process.env.BOOK_SITE_ROOT ?? proces
           <select id="category-select" aria-label="选择分类"><option value="">全部分类</option>{CATEGORIES.map(category => <option value={category.id}>{category.label} ({categoryCounts.get(category.id)})</option>)}</select>
           <label class="tag-label" for="tag-filter">标签 · {subjects.length}</label>
           <input type="search" id="tag-filter" list="tag-options" placeholder="搜索或选择标签" autocomplete="off" />
-          <datalist id="tag-options">{subjects.map(subject => <option value={subject}>{subject} ({counts.get(subject)})</option>)}</datalist>
+          <datalist id="tag-options">{subjects.map(subject => <option value={subject}>{subject} ({subjectCounts.get(subject)})</option>)}</datalist>
         </aside>
         <div class="books-area">
           <form class="search-toolbar" role="search" action="/" method="get">
