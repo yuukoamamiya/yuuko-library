@@ -28,4 +28,13 @@ test('Cloudflare POST timeout and 5xx stop without retry and hide credentials', 
   }
 });
 
+test('Cloudflare malformed write response is uncertain while malformed GET stays a response error', async () => {
+  const { requestCloudflare } = await import('../tools/pages/cloudflare-api.ts');
+  const invalidJson = (async () => new Response('{invalid', { status: 200 })) as typeof fetch;
+  await assert.rejects(requestCloudflare('zones', 'secret-test', { method: 'POST', fetcher: invalidJson }),
+    (error: Error & { code?: string }) => { assert.equal(error.code, 'cloudflare.write.uncertain'); assert.match(error.message, /先查询远端状态/u); assert.doesNotMatch(error.message, /secret-test/u); return true; });
+  await assert.rejects(requestCloudflare('zones', 'secret-test', { fetcher: invalidJson }),
+    (error: Error & { code?: string }) => { assert.equal(error.code, 'cloudflare.response'); assert.doesNotMatch(error.message, /secret-test/u); return true; });
+});
+
 test('Pages config rejects non-string project fields before coercion', () => assert.throws(() => validatePagesConfig({ ...base, pagesProject: 123 }), /非空字符串/u));

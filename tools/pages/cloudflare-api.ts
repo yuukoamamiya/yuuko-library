@@ -25,7 +25,10 @@ export async function requestCloudflare<T>(endpoint: string, token: string, opti
     if (readOnly) throw new ToolError('Cloudflare API 请求失败', { code: 'cloudflare.request' });
     throw new ToolError('Cloudflare 写操作结果未知；先查询远端状态，确认后再决定是否重试', { code: 'cloudflare.write.uncertain' });
   }
-  let data: any; try { data = await response.json(); } catch { throw new ToolError(`Cloudflare API HTTP ${response.status}，响应无效`, { code: 'cloudflare.response' }); }
+  let data: any; try { data = await response.json(); } catch {
+    if (!readOnly) throw new ToolError(`Cloudflare API HTTP ${response.status}，写操作响应无效且结果未知；先查询远端状态再决定是否重试`, { code: 'cloudflare.write.uncertain' });
+    throw new ToolError(`Cloudflare API HTTP ${response.status}，响应无效`, { code: 'cloudflare.response' });
+  }
   if (!response.ok || !data.success) {
     const uncertainWrite = !readOnly && response.status >= 500;
     const message = `Cloudflare API HTTP ${response.status}，错误码 ${data.errors?.map((error: { code: number }) => error.code).join(',') ?? 'unknown'}`;
