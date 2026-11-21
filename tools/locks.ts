@@ -1,18 +1,19 @@
-import { mkdir, open, readFile, rm, stat } from 'node:fs/promises';
+import { mkdir, open, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { ToolError } from './errors.ts';
 
 export interface FileLockOptions {
-  /** A lock older than this is stale even when its PID still exists. */
+  /** Retained for API compatibility; live locks are never taken over based on age. */
   ttlMs?: number;
   now?: () => number;
   /** Warning sink; defaults to console.warn. */
   warn?: (message: string) => void;
-  /** Maximum stale-lock takeovers before giving up. */
+  /** Retained for API compatibility; stale locks require manual inspection. */
   takeovers?: number;
 }
 
-type LockRecord = { pid: number; startedAt: string };
+type LockRecord = { pid: number; startedAt: string; token: string };
 
 function processAlive(pid: number): boolean {
   if (!Number.isSafeInteger(pid) || pid <= 0) return false;
@@ -26,52 +27,52 @@ function processAlive(pid: number): boolean {
 async function readRecord(lockPath: string): Promise<LockRecord | null> {
   try {
     const value = JSON.parse(await readFile(lockPath, 'utf8')) as Partial<LockRecord>;
-    return typeof value.pid === 'number' && typeof value.startedAt === 'string' ? { pid: value.pid, startedAt: value.startedAt } : null;
+    return Number.isSafeInteger(value.pid) && typeof value.startedAt === 'string' && typeof value.token === 'string'
+      ? { pid: value.pid!, startedAt: value.startedAt, token: value.token }
+      : null;
   } catch { return null; }
 }
 
 /**
  * Cross-process mutex backed by an exclusively-created JSON lock file.
- * The lock records `{pid, startedAt}`; a held lock is taken over only when its
- * PID is gone or the file is older than the TTL.
+ * Unknown and stale locks are left in place for manual inspection. In
+ * particular, age is not proof that a live process has stopped working.
  */
 export async function withFileLock<T>(lockPath: string, options: FileLockOptions, run: () => Promise<T>): Promise<T>;
 export async function withFileLock<T>(lockPath: string, run: () => Promise<T>): Promise<T>;
 export async function withFileLock<T>(lockPath: string, optionsOrRun: FileLockOptions | (() => Promise<T>), maybeRun?: () => Promise<T>): Promise<T> {
   const options = typeof optionsOrRun === 'function' ? {} : optionsOrRun;
   const run = typeof optionsOrRun === 'function' ? optionsOrRun : maybeRun!;
-  const ttlMs = options.ttlMs ?? 30000;
   const now = options.now ?? Date.now;
-  const warn = options.warn ?? (message => console.warn(message));
-  const maxTakeovers = options.takeovers ?? 3;
   await mkdir(path.dirname(lockPath), { recursive: true });
 
+  const token = randomUUID();
+  const record: LockRecord = { pid: process.pid, startedAt: new Date(now()).toISOString(), token };
   let handle;
-  for (let takeover = 0; ; takeover++) {
-    try {
-      handle = await open(lockPath, 'wx', 0o600);
-      await handle.writeFile(JSON.stringify({ pid: process.pid, startedAt: new Date(now()).toISOString() } satisfies LockRecord));
-      break;
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-      const record = await readRecord(lockPath);
-      const age = now() - (await stat(lockPath)).mtimeMs;
-      const stale = !record || !processAlive(record.pid) || age > ttlMs;
-      if (!stale) {
-        throw new ToolError(`${path.basename(lockPath)} 正在被更新（pid ${record?.pid ?? '未知'}, startedAt ${record?.startedAt ?? '未知'}）`,
-          { code: 'lock.held', retryable: true });
-      }
-      if (takeover >= maxTakeovers) {
-        throw new ToolError(`${path.basename(lockPath)} 的过期锁无法接管；请人工检查`, { code: 'lock.stale' });
-      }
-      warn(`接管过期锁 ${lockPath}（pid ${record?.pid ?? '未知'}, startedAt ${record?.startedAt ?? '未知'}）`);
-      await rm(lockPath, { force: true });
+  try {
+    handle = await open(lockPath, 'wx', 0o600);
+    // A competing reader may observe an empty or partial file here. Such a
+    // record is treated as unknown/held, never as permission to unlink it.
+    await handle.writeFile(JSON.stringify(record));
+    await handle.sync();
+  } catch (error) {
+    await handle?.close().catch(() => undefined);
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+
+    const existing = await readRecord(lockPath);
+    const owner = existing ? `pid ${existing.pid}, startedAt ${existing.startedAt}` : '未知';
+    if (!existing || processAlive(existing.pid)) {
+      throw new ToolError(`${path.basename(lockPath)} 正在被更新（${owner}）`, { code: 'lock.held', retryable: true });
     }
+    throw new ToolError(`${path.basename(lockPath)} 的锁记录显示进程已退出（${owner}）；请人工检查后清除`, { code: 'lock.stale' });
   }
 
   try { return await run(); }
   finally {
     await handle.close().catch(() => undefined);
-    await rm(lockPath, { force: true }).catch(() => undefined);
+    // Only the creator may remove its lock. If the path was replaced, leave
+    // the replacement untouched. No automatic stale-lock takeover occurs.
+    const current = await readRecord(lockPath);
+    if (current?.token === token) await rm(lockPath, { force: true }).catch(() => undefined);
   }
 }
