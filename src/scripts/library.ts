@@ -1,5 +1,6 @@
 import { buildHaystack, compareByUploadDate, matches, normalizeQuery, type IndexedEntry, type SearchEntry } from '../lib/search';
 import { categoryLabel } from '../lib/categories';
+import { loadSearchIndex } from '../lib/search-index';
 
 type SortValue = 'uploaded' | 'default' | 'title' | 'author';
 const SORT_VALUES: SortValue[] = ['uploaded', 'default', 'title', 'author'];
@@ -21,14 +22,12 @@ async function init() {
   let orderedBy: SortValue | null = null;
   let inputTimer: number | undefined;
   let lastUrl = `${location.pathname}${location.search}`;
+  let loaded = false;
+  const retry = document.createElement('button');
+  retry.type = 'button'; retry.textContent = '重试'; retry.hidden = true;
+  retry.addEventListener('click', () => { void loadIndex(); });
+  count.after(retry);
   fromUrl(true);
-  try {
-    const response = await fetch('/search-index.json');
-    if (!response.ok) throw new Error('索引加载失败');
-    const index = await response.json() as SearchEntry[];
-    entries = index.map(entry => ({ ...entry, haystack: buildHaystack(entry) }));
-    originalOrder = new Map(entries.map((entry, position) => [entry.id, position]));
-  } catch { count.textContent = '搜索暂不可用，仍可浏览全部书籍。'; return; }
 
   function fromUrl(preserveTypedInput = false) {
     const params = new URLSearchParams(location.search);
@@ -67,6 +66,7 @@ async function init() {
   }
 
   function render(updateUrl = true) {
+    if (!loaded) return;
     const query = normalizeQuery(search.value);
     const subject = tag.value.trim();
     const category = select.value;
@@ -111,6 +111,24 @@ async function init() {
       event.preventDefault(); search.focus();
     }
   });
-  render(false);
+  async function loadIndex() {
+    retry.hidden = true;
+    count.textContent = '正在加载搜索索引…';
+    select.disabled = true; tag.disabled = true; sort.disabled = true; reset.disabled = true;
+    buttons.forEach(button => { button.disabled = true; });
+    try {
+      const index = await loadSearchIndex();
+      entries = index.map(entry => ({ ...entry, haystack: buildHaystack(entry) }));
+      originalOrder = new Map(entries.map((entry, position) => [entry.id, position]));
+      loaded = true;
+      select.disabled = false; tag.disabled = false; sort.disabled = false; reset.disabled = false;
+      buttons.forEach(button => { button.disabled = false; });
+      render();
+    } catch {
+      count.textContent = '搜索暂不可用，仍可浏览全部书籍。';
+      retry.hidden = false;
+    }
+  }
+  void loadIndex();
 }
 init();

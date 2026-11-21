@@ -6,8 +6,26 @@ import path from 'node:path';
 import { loadBooks, type Book } from '../src/lib/books.ts';
 import { compareByUploadDate, matches } from '../src/lib/search.ts';
 import { validateCategories } from '../src/lib/categories.ts';
+import { loadSearchIndex } from '../src/lib/search-index.ts';
 
 const entry = { id: 'example', title: '资本主义的起源：长远视角', authors: ['Ellen Meiksins Wood'], description: '历史与社会关系。', subjects: ['政治经济学'], categories: ['political-economy', 'history'] };
+test('search index loading times out during the request and response body', async () => {
+  await assert.rejects(loadSearchIndex(() => new Promise<Response>(() => {}), 10), /超时/u);
+  const bodyResponse = { ok: true, json: () => new Promise<unknown>(() => {}) } as Response;
+  await assert.rejects(loadSearchIndex(async () => bodyResponse, 10), /超时/u);
+});
+test('search index loading reports bad responses and malformed indexes, then can retry', async () => {
+  await assert.rejects(loadSearchIndex(async () => new Response('', { status: 503 }), 100), /索引加载失败/u);
+  await assert.rejects(loadSearchIndex(async () => new Response('null'), 100), /索引格式无效/u);
+  let attempts = 0;
+  const fetcher: typeof fetch = async () => {
+    attempts++;
+    if (attempts === 1) return new Promise<Response>(() => {});
+    return new Response('[]');
+  };
+  await assert.rejects(loadSearchIndex(fetcher, 10), /超时/u);
+  assert.deepEqual(await loadSearchIndex(fetcher, 100), []);
+});
 test('中文、作者、多词交集和分类组合搜索', () => {
   assert.equal(matches(entry, '资本 起源'), true);
   assert.equal(matches(entry, 'ＥＬＬＥＮ wood'), true);
