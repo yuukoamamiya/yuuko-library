@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, rename, unlink } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { loadEnvFile } from 'node:process';
 import path from 'node:path';
 import { HeadBucketCommand, HeadObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
@@ -65,6 +65,7 @@ export interface R2Hooks {
   plan?: { plan: Plan; dir: string };
   reportDir?: string;
   fetcher?: typeof fetch;
+  writeReport?: (reportPath: string, value: string) => Promise<void>;
 }
 
 export async function executeR2(root: string, command: string, planId?: string, bookId?: string,
@@ -101,11 +102,16 @@ export async function executeR2(root: string, command: string, planId?: string, 
       bucket: context.settings.bucket, origin,
       startedAt: new Date().toISOString(), finishedAt: null, status: 'running', expected: books.length, verified: [], failures: [] };
     let queue = Promise.resolve();
+    let reportWriteFailed = false;
     function checkpoint() {
       const value = JSON.stringify(report, null, 2) + '\n';
-      queue = queue.then(async () => { await writeFile(reportPath + '.tmp', value, 'utf8'); await rename(reportPath + '.tmp', reportPath); })
+      queue = queue.then(async () => {
+        if (hooks.writeReport) await hooks.writeReport(reportPath, value);
+        else { await writeFile(reportPath + '.tmp', value, 'utf8'); await rename(reportPath + '.tmp', reportPath); }
+      })
         .catch(error => {
-          // A report write failure must not abort the batch or poison the queue.
+          // Preserve transfer facts, but never report success when persistence failed.
+          reportWriteFailed = true;
           report.failures.push({ id: 'report', ...failureRecord(error) });
           onProgress(`上传报告写入失败：${safeMessage(error)}`);
         });
@@ -137,6 +143,7 @@ export async function executeR2(root: string, command: string, planId?: string, 
         }
         report.status = report.failures.length || report.verified.length !== books.length ? 'failed' : 'verified';
         report.finishedAt = new Date().toISOString(); await checkpoint();
+        if (reportWriteFailed) report.status = 'failed';
         return { status: report.status, planId: plan.id, bucket: context.settings.bucket, expected: books.length, verified: report.verified.length,
           uploaded: report.verified.filter(item => item.action === 'uploaded').length,
           reused: report.verified.filter(item => item.action === 'reused').length,

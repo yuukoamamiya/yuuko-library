@@ -129,6 +129,31 @@ test('executeR2 records a report-write failure without aborting the batch', asyn
   } finally { await t.cleanup(); }
 });
 
+test('executeR2 reports failure when only the final checkpoint fails and keeps verified upload facts', async () => {
+  const t = await workflowFixture(1);
+  try {
+    const reportDir = path.join(t.root, 'reports');
+    let writes = 0;
+    const result: any = await (await import('../tools/r2/workflow.ts')).executeR2(t.root, 'upload', t.plan.id, undefined, () => {},
+      { config: { downloadsUrl: origin }, settings: { endpoint: 'https://account.r2.cloudflarestorage.com', bucket: 'books', credentials: { accessKeyId: 'a', secretAccessKey: 'b' } },
+        store: memoryStore().store, plan: { plan: t.plan, dir: t.dir },
+        fetcher: okFetcher(t.books[0], await readFile(path.join(t.dir, 'inputs', `${t.books[0].id}.epub`))), reportDir,
+        writeReport: async (reportPath, value) => {
+          writes++;
+          if (writes === 3) throw new Error('disk full');
+          await writeFile(reportPath, value, 'utf8');
+        } });
+    assert.equal(writes, 3, 'initial, per-book, and final checkpoint');
+    assert.equal(result.status, 'failed');
+    assert.equal(result.verified, 1);
+    assert.equal(result.uploaded, 1);
+    assert.ok(result.failures.some((item: { id: string }) => item.id === 'report'));
+    const persisted = JSON.parse(await readFile(path.join(reportDir, `${t.plan.id}-upload.json`), 'utf8'));
+    assert.equal(persisted.verified.length, 1, 'the earlier durable checkpoint retains the remote upload fact');
+    assert.equal(persisted.verified[0].id, t.books[0].id);
+  } finally { await t.cleanup(); }
+});
+
 test('executeR2 refuses to run while another live process holds the bucket lock', async () => {
   const t = await workflowFixture(1);
   try {
