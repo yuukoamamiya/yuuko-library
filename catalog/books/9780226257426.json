@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "9780226257426",
+  "title": "黑格尔的精神现象学构想",
+  "authors": [
+    "Michael N. Forster"
+  ],
+  "description": "本书围绕《精神现象学》的整体构想及其在黑格尔哲学体系中的地位展开研究。福斯特将这部著作置于黑格尔思想发展的脉络中，分析其引导意识进入哲学科学的任务，以及教育、认识论与形而上学层面的目标。全书进一步考察意识形态的历史性、历史主义与意义和真理问题，梳理原初写作计划的调整、《精神现象学》与逻辑学的关系，以及黑格尔晚年对该书的重新定位。通过贯通文本结构与体系背景，作者提出一种强调全书连贯性的解释，为理解黑格尔对现代文化与怀疑论的回应提供线索。",
+  "subjects": [
+    "德国观念论",
+    "黑格尔",
+    "精神现象学",
+    "怀疑论",
+    "历史主义"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9780226257426/85d2330c48911146cee0612116e29ad316347cf5b4a06f5b78f12b614a96f44d.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "18d60aea6e016352349a9ea29536ad6b9abfaafb75d5b97ce79ec12ccb69d3ed",
+    "bytes": 1183040,
+    "filename": "黑格尔的精神现象学构想 - Michael N. Forster.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9780226257426/18d60aea6e016352349a9ea29536ad6b9abfaafb75d5b97ce79ec12ccb69d3ed.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780226257426/18d60aea6e016352349a9ea29536ad6b9abfaafb75d5b97ce79ec12ccb69d3ed.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/18L3eezaO_rNiZrzasMmruA",
+        "code": "20hq",
+        "fileSha256": "18d60aea6e016352349a9ea29536ad6b9abfaafb75d5b97ce79ec12ccb69d3ed",
+        "verifiedAt": "2026-11-22T15:08:11.440Z",
+        "meta": {
+          "fsId": "208696950597906",
+          "shareId": "42367487499",
+          "path": "/yuuko-library/books/9780226257426/18d60aea6e016352349a9ea29536ad6b9abfaafb75d5b97ce79ec12ccb69d3ed/黑格尔的精神现象学构想 - Michael N. Forster.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-11-22T15:05:32.879Z",
+  "updatedAt": "2026-11-22T15:05:32.879Z"
+}
