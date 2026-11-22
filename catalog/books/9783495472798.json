@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "9783495472798",
+  "title": "黑格尔的精神现象学理念",
+  "authors": [
+    "Otto Pöggeler"
+  ],
+  "description": "本书是奥托·珀格勒关于黑格尔《精神现象学》理念的论文集，部分文章首次刊行。作者从青年黑格尔与法国大革命的交锋、黑格尔对希腊悲剧的持续回想、耶拿时期的体系构想入手，进而讨论《精神现象学》的阐释进路与困境、自我意识现象学、哲学与历史的关系，以及黑格尔与马克思那里“哲学的实现”问题，勾勒《精神现象学》在黑格尔思想与哲学传统中的位置。",
+  "subjects": [
+    "黑格尔",
+    "德国观念论",
+    "精神现象学",
+    "诠释学",
+    "马克思主义"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9783495472798/61ef85e88250105bec48cb53ef8856cd14aa987e10ff025ed69e6b706a8beb18.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "deb63172c8292077df111e406d7a79452a3c976d8e4a3fc5f9c41de353076ee1",
+    "bytes": 346466,
+    "filename": "黑格尔的精神现象学理念 - Otto Pöggeler.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783495472798/deb63172c8292077df111e406d7a79452a3c976d8e4a3fc5f9c41de353076ee1.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783495472798/deb63172c8292077df111e406d7a79452a3c976d8e4a3fc5f9c41de353076ee1.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1r7zR8iMh3xtx03pe2vRtlg",
+        "code": "af67",
+        "fileSha256": "deb63172c8292077df111e406d7a79452a3c976d8e4a3fc5f9c41de353076ee1",
+        "verifiedAt": "2026-11-22T02:09:33.344Z",
+        "meta": {
+          "fsId": "906251569711871",
+          "shareId": "52540915866",
+          "path": "/yuuko-library/books/9783495472798/deb63172c8292077df111e406d7a79452a3c976d8e4a3fc5f9c41de353076ee1/黑格尔的精神现象学理念 - Otto Pöggeler.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-11-22T02:05:57.633Z",
+  "updatedAt": "2026-11-22T02:05:57.633Z"
+}

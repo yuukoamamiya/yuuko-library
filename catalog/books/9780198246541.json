@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "9780198246541",
+  "title": "黑格尔的发展：夜之沉思（耶拿 1801—1806）",
+  "authors": [
+    "H. S. Harris"
+  ],
+  "description": "本书是 H. S. 哈里斯《黑格尔的发展》第二卷，接续第一卷，考察黑格尔 1801—1806 年耶拿时期的思想发展。作者围绕逻辑学与形而上学、自然哲学、精神哲学及《精神现象学》的酝酿，分析黑格尔从谢林式的同一哲学走向自己的体系，重点讨论反思与思辨、理智直观、承认与伦理、绝对精神等主题，并附有罗森克兰茨报告与手稿图表等文献附录。",
+  "subjects": [
+    "黑格尔",
+    "德国观念论",
+    "精神现象学",
+    "逻辑学",
+    "自然哲学"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9780198246541/0dcd803f91bfb4eb34915567468efb9d24d95e3b6006ac06ee07912ade92d2b4.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "be02959547a4f7db0bc7cdd37796dfb2ffd7e9a9fd21f81a6100e15cfbb9eede",
+    "bytes": 2018441,
+    "filename": "黑格尔的发展：夜之沉思（耶拿 1801—1806） - H. S. Harris.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9780198246541/be02959547a4f7db0bc7cdd37796dfb2ffd7e9a9fd21f81a6100e15cfbb9eede.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780198246541/be02959547a4f7db0bc7cdd37796dfb2ffd7e9a9fd21f81a6100e15cfbb9eede.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1dj8_9D85LPQF_mm6Qaj4bg",
+        "code": "0xl6",
+        "fileSha256": "be02959547a4f7db0bc7cdd37796dfb2ffd7e9a9fd21f81a6100e15cfbb9eede",
+        "verifiedAt": "2026-11-22T02:09:10.078Z",
+        "meta": {
+          "fsId": "1085002173846696",
+          "shareId": "31394507846",
+          "path": "/yuuko-library/books/9780198246541/be02959547a4f7db0bc7cdd37796dfb2ffd7e9a9fd21f81a6100e15cfbb9eede/黑格尔的发展：夜之沉思（耶拿 1801—1806） - H. S. Harris.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-11-22T02:05:57.633Z",
+  "updatedAt": "2026-11-22T02:05:57.633Z"
+}

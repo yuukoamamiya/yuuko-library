@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "9780198243588",
+  "title": "黑格尔的发展：向着日光（1770—1801）",
+  "authors": [
+    "H. S. Harris"
+  ],
+  "description": "本书是 H. S. 哈里斯《黑格尔的发展》第一卷，考察黑格尔 1770—1801 年的思想成长。作者按斯图加特、图宾根、伯尔尼、法兰克福与耶拿—法兰克福几个阶段，细读日记、摘录、中学论文、神学与政治手稿及书信，追踪黑格尔从正统神学教育走向“人民宗教”、理性与自由、爱与命运等主题的过程，并附有早期文本的编年索引与译文说明。",
+  "subjects": [
+    "黑格尔",
+    "德国观念论",
+    "德国古典哲学",
+    "哲学史",
+    "青年黑格尔"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9780198243588/dc0686c4b71b565de91accb14d5776567e766d5bf79d2cdcbbf1be92a04b6256.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "1f8358c5dee25ac6cdd67be64b7b6d9c1bdd87141fbc3f4d038042cc5546ea6a",
+    "bytes": 1036205,
+    "filename": "黑格尔的发展：向着日光（1770—1801） - H. S. Harris.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9780198243588/1f8358c5dee25ac6cdd67be64b7b6d9c1bdd87141fbc3f4d038042cc5546ea6a.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780198243588/1f8358c5dee25ac6cdd67be64b7b6d9c1bdd87141fbc3f4d038042cc5546ea6a.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1umZCRa7SihO7hNd-foFztw",
+        "code": "hea8",
+        "fileSha256": "1f8358c5dee25ac6cdd67be64b7b6d9c1bdd87141fbc3f4d038042cc5546ea6a",
+        "verifiedAt": "2026-11-22T02:07:40.997Z",
+        "meta": {
+          "fsId": "377228069870140",
+          "shareId": "24081469001",
+          "path": "/yuuko-library/books/9780198243588/1f8358c5dee25ac6cdd67be64b7b6d9c1bdd87141fbc3f4d038042cc5546ea6a/黑格尔的发展：向着日光（1770—1801） - H. S. Harris.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-11-22T02:05:57.633Z",
+  "updatedAt": "2026-11-22T02:05:57.633Z"
+}
