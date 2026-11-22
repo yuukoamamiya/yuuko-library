@@ -10,6 +10,8 @@
 - 图书 ID 使用 ISBN-13（13 位数字且校验位有效）；无 ISBN 的条目先在 `catalog/no-isbn.json` 登记原文标题，再使用原文标题的 slug。不得根据中文书名自拟描述性 ID。同名不同作者不合并；更新现有图书显式使用 `--update`。
 - AI 译本用 `edition.kind=ai-translation` 和维护者提供的模型名；中文出版物转录用 `transcription`，模型为 null。不得补写或擅自改正来源信息。
 - 一书只记录一个当前 EPUB。不得让旧 R2/网盘下载地址指向新文件。
+- 更新既有书必须用 `--update`；更新时保留原 `edition` 模型/类型和 `categories`，只有维护者明确要求才改。新书模型名只采用维护者提供的值。
+- 批量源目录清理只删除 SHA-256 与当前正式书目完全一致的旧文件；其余文件一律保留。删除前列出精确清单。
 - 电子书原件由维护者手动保存在 Calibre；本仓库不集成 Calibre。
 - 正式书目写入统一经 `tools/catalog.ts` 的 CAS writer；plan 校验与 inventory 复用 `tools/book/plan.ts` API，不在 CLI 或业务服务中另行实现。
 
@@ -20,6 +22,9 @@
 - `book` prepare/preview/validate/status 是本地步骤；R2 upload 会公开文件；Pages deploy 会发布网页。每个阶段分别验证，不以本地成功代替线上完成。
 - 正常上架从 EPUB metadata 生成页面，依次完成 R2 上传与公开文件完整校验，再经 Pages 发布与线上验证；常规流程不包含网盘镜像。镜像通过 `downloads.mirrors` 的 provider 记录，百度只是已注册 provider 之一；镜像发布仅在用户另行授权时执行，发布后统一重建一次站点（`pages prepare --site-only`、deploy、verify）。书籍 ID、版本类型、模型和分类依据 metadata 与既有规则确定；信息不足时向维护者确认，不捏造。
 - R2 上传后核对公开 GET 的完整 SHA-256、大小、MIME 和文件名；multipart ETag 不是 SHA-256。
+- 替换 EPUB 时，先让新 R2 对象和新百度分享 `verified`，再删除旧对象；旧 R2 key、share ID 和网盘路径从旧正式书目读取，不根据新文件名猜。
+- 百度原生 CLI 的 POSIX 路径在 Git Bash 会被转换成 Windows 路径；用 Python `subprocess` 传参数，或加 `MSYS_NO_PATHCONV=1`。
+- 百度进程中断后先检查锁内 PID 确实已退出，再删除 `.local/baidu/project.lock` 和 `journal.json.lock`；进程仍存在时不得删锁。
 - plan 可能因源码、依赖、配置、书目或冻结输入变化而 stale；重新 prepare，不绕过校验。未知的云端/远端状态先查 status、日志和远端事实，不能盲目重试。
 - `.env.local`、Wrangler/网盘凭据、EPUB、`.local/` 和构建产物不进 Git；不得输出原始凭据、签名请求或密钥。
 - 百度等 Windows 原生镜像流程使用原生工具，不使用或安装 WSL。前端只用可能预装的字体，不安装字体包或外部字体服务。
@@ -35,4 +40,5 @@
 
 ## 待办
 
+- [ ] 修复 `maintenance health` 的 `detail-cover-reference` 检查：详情页已只输出 AVIF/WebP 封面变体，检查仍在找原始 `.jpg`，当前会对所有书误报。
 - [ ] 人工核查 `.local` 旧快照的未知状态和依赖。核实前不清理；若后续需要清理，先列出精确目标并另行取得授权。旧 EPUB 与远端 R2 对象清理不在现有只读预览范围。

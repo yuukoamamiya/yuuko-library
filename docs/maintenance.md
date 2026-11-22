@@ -2,6 +2,19 @@
 
 本指南集中记录上架、下载、部署与恢复的常用步骤。每个命令的完整选项以对应 CLI 的 `--help` 和实现为准。
 
+## 交接速查（批量新增/更新）
+
+1. 读取 EPUB OPF 的 ISBN，与 `catalog/books/` 比对：不存在为新增，存在为更新。
+2. 源目录若混有旧文件，用 SHA-256 与正式书目比对，只删除完全匹配的旧文件；新文件和未确认文件保留。
+3. 写 `.local/manifests/<date>-<batch>.json`：更新条目用 `update: true`；AI 译本填维护者给的模型，中文出版物转录用 `kind: "transcription"`；更新省略 `categories` 以保留原分类。
+4. `book prepare --manifest` → `book validate --plan`。
+5. `r2 check` → 单本样本 `r2 upload --book` → 整批 `r2 upload --plan`；报告必须 `verified`。
+6. `pages prepare --plan --report` → deploy → verify。这一步先把新书目同步到正式书目，此时网盘镜像为空。
+7. 百度：`baidu status` / `prepare` → `publish`。确认新分享存在后，再删除旧分享和旧文件；旧 R2 对象也在新对象验证后删除。
+8. 提交 `catalog/` 和 `public/covers/`；用户要求 push 时先 `pages prepare --site-only` 并核对快照，push 后 deploy、verify。最后按书抽查 `maintenance health`。
+
+批量替换的关键是顺序：**新对象先验证，旧对象后删除；先同步正式书目，再写网盘镜像；最后重建一次站点。**
+
 ## 环境与本地验收
 
 需要 Node.js 24+、npm 和 Git。Windows 日常命令使用 Git Bash；结构化数据处理优先 Python。百度等 Windows 原生工具的镜像流程不使用 WSL。
@@ -55,6 +68,74 @@ npm run book -- status --plan PLAN
 
 首页默认按首次上架时间排序（最新上传）；切换到“最近更新”后按最近一次内容更新时间排序，更新旧书的元数据不会改变其首次上架位置。
 
+## 批量新增、更新与替换
+
+### 判定新增、更新与旧文件
+
+- 从 EPUB OPF 的 `dc:identifier` 取 ISBN，与 `catalog/books/` 比对：不存在是新增，存在是更新；更新条目必须 `update: true`。
+- 源目录可能同时放有已上传的旧文件和新文件。用完整 SHA-256 与正式书目 `file.sha256` 比对：完全相同的才是已上传旧文件，可以清理；其余一律保留。不要按文件名、大小或修改时间猜。
+- 旧 R2 key、百度 share ID 和网盘路径从**旧正式书目**读取；删除的是旧记录指向的对象，不要根据新文件名或书籍 ID 拼路径。
+- 中文出版社、中文 ISBN、CIP、译者序通常是中文出版物转录（`kind: transcription`，模型 null）；外文出版社、机翻痕迹或占位符通常是 AI 译本。模型名只采用维护者提供的值；更新既有 AI 译本默认沿用原 `edition.model`，不要统一改成新批次模型。
+
+### 清单、上传与两阶段发布
+
+更新条目省略 `categories` 会保留原分类；新增条目必须选择 1–2 个分类。建议 manifest 放在 `.local/manifests/<date>-<batch>.json`，不要提交。
+
+```bash
+npm run book -- prepare --manifest .local/manifests/2026-01-01-batch.json
+npm run book -- validate --plan PLAN
+```
+
+第一阶段（R2 与正式书目同步）：
+
+```bash
+npm run r2 -- check
+npm run r2 -- upload --plan PLAN --book SAMPLE_ID
+npm run r2 -- upload --plan PLAN
+npm run pages -- prepare --plan PLAN --report .local/uploads/PLAN-upload.json
+# deploy / verify 该 RELEASE
+```
+
+第二阶段（网盘、清理、最终站点）：
+
+```bash
+npm run baidu -- status --id ID
+npm run baidu -- prepare --id ID
+npm run baidu -- publish --id ID
+# 确认新分享可用后，删除旧分享和旧文件（见下）
+# 提交 catalog 与 covers
+npm run pages -- prepare --site-only
+# deploy / verify 新的 RELEASE
+```
+
+含网盘更新的批次通常会有两次部署：第一次 deploy/verify 是为了让 `pages verify` 把新书目同步到仓库，百度 publish 才能读到匹配的当前 SHA；百度写入 `downloads.mirrors` 后必须提交书目并再部署一次。两次部署之间不要跳过 verify。
+
+### 删除旧 R2 与百度对象
+
+先确认新对象、新分享已 `verified`，正式书目已指向新 SHA，再删除旧对象。删除前列出旧书目中的 `downloads.r2Key`、`downloads.mirrors.baidu.meta.shareId` 和 `meta.path`，逐本核对。
+
+百度原生 CLI 的 POSIX 路径在 Git Bash 下会被转换成 Windows 路径；用 Python `subprocess` 传参数，或在单条命令前加 `MSYS_NO_PATHCONV=1`：
+
+```bash
+APP="$LOCALAPPDATA/YuukoLibrary/tools/BaiduPCS-Go-v4.0.2/BaiduPCS-Go.exe"
+CONFIG="$LOCALAPPDATA/YuukoLibrary/credentials/baidupcs-config"
+MSYS_NO_PATHCONV=1 BAIDUPCS_GO_CONFIG_DIR="$CONFIG" "$APP" share cancel SHARE_ID
+MSYS_NO_PATHCONV=1 BAIDUPCS_GO_CONFIG_DIR="$CONFIG" "$APP" rm "/yuuko-library/books/..."
+```
+
+删除后检查 `share list` 不再包含旧 share ID，`meta` 旧路径返回“文件或目录不存在”。旧 R2 对象没有 CLI 删除命令；用 `@aws-sdk/client-s3` 的 `DeleteObjectCommand`，凭据与 endpoint 复用 `tools/r2/config.ts`，再用 `HeadObjectCommand` 确认返回 `NotFound`。不要用 ETag 代替 SHA-256。
+
+### 标签重打（例外）
+
+只有维护者指出标签口径不符时才重打。先备份原 EPUB 到 `.local/backups/`，再改 OPF 的 `dc:subject`，保持 3–5 个与库内同系列书一致的中文规范词，重打包 zip 后重新 `prepare`。不要为了凑数添加宽泛标签，也不要顺手改简介、作者或出版信息。
+
+### 中断、锁与已知误报
+
+- 换对话窗口或 agent 续跑前，先看本地状态：计划在 `.local/plans/<PLAN>/`，R2 报告在 `.local/uploads/`，发布快照在 `.local/releases/`，百度进度在 `.local/baidu/journal.json`。按已有状态续跑，不重复上传或重复创建分享。
+- 百度进程被中断后可能残留 `.local/baidu/project.lock` 和 `journal.json.lock`。先读锁内 PID，用 `tasklist /FI "PID eq PID"` 或 `ps -p PID` 确认进程已退出，再删除这两个锁文件；进程仍存在时不要删。
+- 百度 publish 中断时先看 `status`：`uploaded` 会续跑上传回读，`uncertain` 必须人工核对 `share list` 后再 `recover`，不能盲目重发。
+- 当前 `maintenance health` 的 `detail-cover-reference` 可能对所有书误报：详情页已改为只输出 AVIF/WebP 变体，检查仍在找原始 `.jpg`。只出现这一项时不要判定上传失败；应核对详情页是否包含 `<封面SHA>-*` 变体且返回 200。该检查需要后续修复。
+
 ## RSS 订阅
 
 `/rss.xml` 由 `src/pages/rss.xml.ts` 从正式书目生成，按首次上架时间倒序列出书名、详情链接、作者、简介与上架时间，未发布记录不会进入 feed。新书完成 Pages 发布后自动出现在 feed；`public/_headers` 对 `/rss.xml` 使用 `max-age=0, must-revalidate`，避免边缘缓存延迟。页面 `<head>` 和页脚提供订阅入口。
@@ -78,7 +159,7 @@ npm run r2 -- upload --plan PLAN
 npm run r2 -- verify --plan PLAN
 ```
 
-`check` 只读。上传前先做单本样本；上传/验证报告保存在 `.local/uploads/`。只有报告 `status=verified`、`verified=expected` 且 `failures` 为空，才能报告整批通过。上传会公开文件；逐本核对公开 GET 的完整 SHA-256、字节数、MIME 和文件名。一致对象可复用，冲突对象不覆盖。`verify` 只读复核，不补传文件。R2 上传不会同步正式书目或部署网站。
+`check` 只读。上传前先做单本样本；上传/验证报告保存在 `.local/uploads/`。只有报告 `status=verified`、`verified=expected` 且 `failures` 为空，才能报告整批通过。上传会公开文件；逐本核对公开 GET 的完整 SHA-256、字节数、MIME 和文件名。一致对象可复用，冲突对象不覆盖。`verify` 只读复核，不补传文件。R2 上传不会同步正式书目或部署网站。替换版本时，新对象 verified 后按“批量新增、更新与替换”的顺序删除旧对象。
 
 ## 下载镜像（可选扩展）
 
@@ -110,7 +191,7 @@ npm run baidu -- recover --id ID
 npm run baidu -- recover --id ID --source-sha SHA --share-id SHARE_ID --code CODE
 ```
 
-保持旧 journal、`.schema1.bak` 和 migration 记录，不手工删除或改写以绕过保护。
+保持旧 journal、`.schema1.bak` 和 migration 记录，不手工删除或改写以绕过保护。替换版本时先发布并核对新分享，再按“批量新增、更新与替换”删除旧分享和旧文件。
 
 ## Pages 部署
 
@@ -154,6 +235,8 @@ HTTPS_PROXY=http://127.0.0.1:10809 HTTP_PROXY=http://127.0.0.1:10809 NODE_USE_EN
 | 本地书目同步中断 | 对同一 RELEASE 重跑 verify；源码或书目改动可能阻止覆盖 |
 
 Pages deploy 成功不等于线上验证完成。若用户明确要求 push，且待推送内容影响网页产物，主代理先 `prepare --site-only`，验收后 push，再 deploy 与 verify；纯文档不触发部署。此授权不包括 R2 上传、分享或文件清理。部署结果未知时先查 status 和线上状态，不重复提交。
+
+批量含网盘时会有两次部署：第一次在 R2 上传后用 `prepare --plan --report` + deploy + verify 同步正式书目；百度 publish 写入 mirrors 后，提交 `catalog/` 和 `public/covers/`，再 `prepare --site-only` + deploy + verify。部署要求 clean commit；dirty 报错会列出前 10 个路径。需要 push 时先 fetch 并核对 `git log origin/main..HEAD`，push 后再做最终部署。
 
 ## 线上体检与本地清理盘点
 
