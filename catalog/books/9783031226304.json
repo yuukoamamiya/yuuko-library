@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "9783031226304",
+  "title": "马克思、宇野与经济学批判",
+  "authors": [
+    "Thomas T. Sekine"
+  ],
+  "description": "关根友彦以宇野弘藏的三层次方法论为框架，区分马克思主义经济理论与资产阶级政治经济学，并阐明宇野如何结合马克思与黑格尔。全书继而分析帝国主义阶段瓦解后的世界经济，批评凯恩斯主义、新自由主义与货币主义在“资本主义解体”阶段的失效，最后提出以福利国家与劳动去商品化为基础的“去资本主义转型”设想，并以答问体展开论证。",
+  "subjects": [
+    "宇野学派",
+    "宇野弘藏",
+    "马克思主义经济学",
+    "价值形式"
+  ],
+  "categories": [
+    "political-economy"
+  ],
+  "cover": "/covers/9783031226304/89fde6a610b53d723a07866825e54522056c8579f3774481c324ff9ef187a0dc.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "a0c5c638d0c689bc4f92b5169a83916fb0c0c339ce97a4a85a18effb1853ac52",
+    "bytes": 557439,
+    "filename": "马克思、宇野与经济学批判 - Thomas T. Sekine.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783031226304/a0c5c638d0c689bc4f92b5169a83916fb0c0c339ce97a4a85a18effb1853ac52.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783031226304/a0c5c638d0c689bc4f92b5169a83916fb0c0c339ce97a4a85a18effb1853ac52.epub",
+    "mirrors": {}
+  },
+  "publishedAt": "2026-11-27T11:48:43.774Z",
+  "updatedAt": "2026-11-27T11:48:43.774Z"
+}

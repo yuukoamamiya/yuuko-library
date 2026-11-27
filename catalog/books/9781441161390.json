@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "9781441161390",
+  "title": "批判理论与政治经济学批判：论颠覆与否定理性",
+  "authors": [
+    "Werner Bonefeld"
+  ],
+  "description": "当面对一个要求贫苦大众来维系虚拟财富幻象的社会现实时，颠覆性思想正是理性的狡计。然而，在现存社会中，这种供养对于防止社会内部崩溃而言又是绝对必要的。政治经济学批判是一项彻底的颠覆性事业。它拒绝将经济现实的表象视为自然之物，论证经济并不具有独立存在，将经济阐明为政治经济学，并把那些从既有社会概念体系中汲取合理性的反资本主义视角斥为顺从式反叛。颠覆关注的是人的生存状况，其批判主体是尚未意识到自身的社会。本书将马克思的政治经济学批判发展为一种否定性的社会理论。它不屈从于世俗成规，并要求社会清除一切历代积垢，重新奠定自身。",
+  "subjects": [
+    "批判理论",
+    "政治经济学批判",
+    "新马克思阅读",
+    "价值形式"
+  ],
+  "categories": [
+    "political-economy",
+    "philosophy"
+  ],
+  "cover": "/covers/9781441161390/6e951002db2d0fb47a033866f1357f2486980f6afac8a6eccdf887f8e441b69b.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "ade89775ed98e9a4b5de1c8852f6c4e3e791052656ae2c1babcb0bce0bb4c578",
+    "bytes": 430048,
+    "filename": "批判理论与政治经济学批判：论颠覆与否定理性 - Werner Bonefeld.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9781441161390/ade89775ed98e9a4b5de1c8852f6c4e3e791052656ae2c1babcb0bce0bb4c578.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9781441161390/ade89775ed98e9a4b5de1c8852f6c4e3e791052656ae2c1babcb0bce0bb4c578.epub",
+    "mirrors": {}
+  },
+  "publishedAt": "2026-11-27T11:48:43.774Z",
+  "updatedAt": "2026-11-27T11:48:43.774Z"
+}

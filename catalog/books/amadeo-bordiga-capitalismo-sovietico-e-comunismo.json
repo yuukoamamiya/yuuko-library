@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "amadeo-bordiga-capitalismo-sovietico-e-comunismo",
+  "title": "阿马迪奥·博尔迪加：苏联资本主义与共产主义",
+  "authors": [
+    "Liliana Grilli"
+  ],
+  "description": "本书为意大利学者莉莉安娜·格里利（Liliana Grilli）的马克思主义政治经济学专著，1982年由米兰 La Pietra 出版社作为 Controeconomia 丛书出版，并附阿马迪奥·博尔迪加1945至1970年著作完整书目。全书分三编剖析苏联经济与社会主义纲领：第一编探讨苏联资本主义制度，涵盖革命与反革命、国家资本主义、斯大林主义、集体农庄农业、计划工业化及资本主义规律存续；第二编考察苏联国家所有制与统治阶级，批判“官僚阶级论”并分析死劳动与活劳动的对抗；第三编论述作为超越价值生产的社会主义，阐明反商品、反雇佣、反企业与反私有制的共产主义生产特征。",
+  "subjects": [
+    "马克思主义经济学",
+    "阿马迪奥·博尔迪加",
+    "苏联国家资本主义",
+    "社会主义与价值生产"
+  ],
+  "categories": [
+    "political-economy",
+    "politics-society"
+  ],
+  "cover": "/covers/amadeo-bordiga-capitalismo-sovietico-e-comunismo/c9dc7b5d29c169830895b8b446f2507c5804d558b0ae9a2bcf8bdc358e7ba71d.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "7b813a4b96de64ba2a1826155c57a02ffba952553fb19dca1681abd644d8e8b1",
+    "bytes": 368776,
+    "filename": "阿马迪奥·博尔迪加：苏联资本主义与共产主义 - Liliana Grilli.epub"
+  },
+  "downloads": {
+    "r2Key": "books/amadeo-bordiga-capitalismo-sovietico-e-comunismo/7b813a4b96de64ba2a1826155c57a02ffba952553fb19dca1681abd644d8e8b1.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/amadeo-bordiga-capitalismo-sovietico-e-comunismo/7b813a4b96de64ba2a1826155c57a02ffba952553fb19dca1681abd644d8e8b1.epub",
+    "mirrors": {}
+  },
+  "publishedAt": "2026-11-27T11:48:43.774Z",
+  "updatedAt": "2026-11-27T11:48:43.774Z"
+}

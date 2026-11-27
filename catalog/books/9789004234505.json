@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "9789004234505",
+  "title": "共产主义的科学与激情",
+  "authors": [
+    "Amadeo Bordiga"
+  ],
+  "description": "本书是意大利共产主义者阿马代奥·博尔迪加1912至1965年间的文选，由彼得罗·巴索编选并撰写长篇导论。导论勾勒博尔迪加在意大利工人运动、反法西斯斗争与共产国际中的经历，正文收录其论战争、选举、苏维埃、工会与党组织、俄国问题及“凯旋资本主义”的文章。博尔迪加坚持革命的共产主义立场，批判议会道路与斯大林主义，其理论在二十世纪马克思主义左翼中独具一格。",
+  "subjects": [
+    "阿马迪奥·博尔迪加",
+    "国际共运史",
+    "共产主义理论",
+    "马克思主义"
+  ],
+  "categories": [
+    "politics-society",
+    "political-economy"
+  ],
+  "cover": "/covers/9789004234505/923e2a2ac2e6434e8ea174e8702798ee3c7a39488e026eb3acc5d5f28e7ac776.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "82c2cfe7e6bb776a2e3af1498ad36b5ce24fa396a26580b4f5dd5bd0e31f7800",
+    "bytes": 3809970,
+    "filename": "共产主义的科学与激情 - Amadeo Bordiga.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9789004234505/82c2cfe7e6bb776a2e3af1498ad36b5ce24fa396a26580b4f5dd5bd0e31f7800.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9789004234505/82c2cfe7e6bb776a2e3af1498ad36b5ce24fa396a26580b4f5dd5bd0e31f7800.epub",
+    "mirrors": {}
+  },
+  "publishedAt": "2026-11-27T11:48:43.774Z",
+  "updatedAt": "2026-11-27T11:48:43.774Z"
+}

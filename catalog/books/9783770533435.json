@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "9783770533435",
+  "title": "黑格尔对浪漫主义的批判",
+  "authors": [
+    "Otto Pöggeler"
+  ],
+  "description": "珀格勒以耶拿时期黑格尔为基点，系统重构黑格尔对浪漫主义的批判。全书先阐明批判的基础——精神的革命与绝对知识的体系，再剖析浪漫主义的基本态度：作为缺乏实体之主观性的反讽、坏的主观性以及未和解的主观性，并逐一考察谢林、施莱格尔兄弟、施莱尔马赫、索尔格尔、巴德尔、格雷斯、蒂克等人。作者强调，这一批判既是精神史的定位，也是黑格尔对自身青年时代的一次清算。",
+  "subjects": [
+    "黑格尔",
+    "德国观念论",
+    "浪漫主义",
+    "反讽"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9783770533435/e6d330dbf083a18cd3979e11ce292c2d261febe352014cdeb0e4b37f94d76ee5.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "08f02d0dae480e570903b15d581f5979d59309fac0e8c83cc9c3aff8c823a60e",
+    "bytes": 794401,
+    "filename": "黑格尔对浪漫主义的批判 - Otto Pöggeler.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783770533435/08f02d0dae480e570903b15d581f5979d59309fac0e8c83cc9c3aff8c823a60e.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783770533435/08f02d0dae480e570903b15d581f5979d59309fac0e8c83cc9c3aff8c823a60e.epub",
+    "mirrors": {}
+  },
+  "publishedAt": "2026-11-27T11:48:43.774Z",
+  "updatedAt": "2026-11-27T11:48:43.774Z"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "9781350648470",
+  "title": "来自未来的征兆",
+  "authors": [
+    "Slavoj Žižek"
+  ],
+  "description": "齐泽克以葛兰西“旧世界正在死去，新世界尚未诞生”的诊断为起点，主张理解当下必须从未来的征兆出发。书中扫描经济战、新法西斯主义、技术封建主义、土地掠夺、生态崩溃与人工智能失控等“病态现象”，并借拉康精神分析与黑格尔辩证法剖析资本主义现实主义如何塑造主体的欲望与无力感，进而追问在灾难与怀旧之外是否仍有解放政治的余地。",
+  "subjects": [
+    "齐泽克",
+    "意识形态批判",
+    "精神分析",
+    "资本主义危机"
+  ],
+  "categories": [
+    "philosophy",
+    "politics-society"
+  ],
+  "cover": "/covers/9781350648470/b514f55b6db58f1b35ae332ef7a46ff7ef0a1906fbea4fa7c6115179fbe3604d.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 3.8 flash"
+  },
+  "file": {
+    "sha256": "d956c620209479754561cd3093e65051c57a7e1805e8570083fca265cdec9cf4",
+    "bytes": 540069,
+    "filename": "来自未来的征兆 - Slavoj Žižek.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9781350648470/d956c620209479754561cd3093e65051c57a7e1805e8570083fca265cdec9cf4.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9781350648470/d956c620209479754561cd3093e65051c57a7e1805e8570083fca265cdec9cf4.epub",
+    "mirrors": {}
+  },
+  "publishedAt": "2026-11-27T11:48:43.774Z",
+  "updatedAt": "2026-11-27T11:48:43.774Z"
+}
