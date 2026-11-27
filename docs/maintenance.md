@@ -134,7 +134,6 @@ MSYS_NO_PATHCONV=1 BAIDUPCS_GO_CONFIG_DIR="$CONFIG" "$APP" rm "/yuuko-library/bo
 - 换对话窗口或 agent 续跑前，先看本地状态：计划在 `.local/plans/<PLAN>/`，R2 报告在 `.local/uploads/`，发布快照在 `.local/releases/`，百度进度在 `.local/baidu/journal.json`。按已有状态续跑，不重复上传或重复创建分享。
 - 百度进程被中断后可能残留 `.local/baidu/project.lock` 和 `journal.json.lock`。先读锁内 PID，用 `tasklist /FI "PID eq PID"` 或 `ps -p PID` 确认进程已退出，再删除这两个锁文件；进程仍存在时不要删。
 - 百度 publish 中断时先看 `status`：`uploaded` 会续跑上传回读，`uncertain` 必须人工核对 `share list` 后再 `recover`，不能盲目重发。
-- 当前 `maintenance health` 的 `detail-cover-reference` 可能对所有书误报：详情页已改为只输出 AVIF/WebP 变体，检查仍在找原始 `.jpg`。只出现这一项时不要判定上传失败；应核对详情页是否包含 `<封面SHA>-*` 变体且返回 200。该检查需要后续修复。
 
 ## RSS 订阅
 

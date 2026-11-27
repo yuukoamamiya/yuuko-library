@@ -118,6 +118,39 @@ test('health detects remote cover corruption even when the local cover matches i
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
+test('health accepts detail pages that reference cover variants of the same hash', async () => {
+  const root = await setup(); try {
+    const a = book('variant-ok', '变体封面'), local = Buffer.from('variant cover'), coverHash = hash(local), coverPath = `/covers/${a.id}/${coverHash}.jpg`;
+    a.cover = coverPath; await mkdir(path.join(root, 'public', 'covers', a.id), { recursive: true });
+    await writeFile(path.join(root, 'public', coverPath.slice(1)), local);
+    // 详情页只输出变体路径，不包含书目里的原始 .jpg 路径。
+    const detailHtml = `<h1>${a.title}</h1><a class="download-button" href="${a.downloads.r2Url}">下载</a>`
+      + `<picture><source type="image/avif" srcset="/covers/${a.id}/${coverHash}-360.avif 360w">`
+      + `<img src="/covers/${a.id}/${coverHash}-540.webp"></picture>`;
+    const result = await runHealth(root, clean([a]), undefined, false, 20000, mock([a], {
+      [coverPath]: () => response(local), '/books/variant-ok/': () => response(detailHtml),
+    }) as any, clean([a]));
+    assert.equal(result.status, 'passed', JSON.stringify(result.failures));
+    assert.ok(!result.failures.some(f => f.check === 'detail-cover-reference'));
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('health rejects detail pages that reference a different cover hash', async () => {
+  const root = await setup(); try {
+    const a = book('variant-wrong', '错误封面'), local = Buffer.from('right cover'), coverHash = hash(local), coverPath = `/covers/${a.id}/${coverHash}.jpg`;
+    a.cover = coverPath; await mkdir(path.join(root, 'public', 'covers', a.id), { recursive: true });
+    await writeFile(path.join(root, 'public', coverPath.slice(1)), local);
+    const otherHash = hash('other cover');
+    const detailHtml = `<h1>${a.title}</h1><a class="download-button" href="${a.downloads.r2Url}">下载</a>`
+      + `<img src="/covers/${a.id}/${otherHash}-540.webp">`;
+    const result = await runHealth(root, clean([a]), undefined, false, 20000, mock([a], {
+      [coverPath]: () => response(local), '/books/variant-wrong/': () => response(detailHtml),
+    }) as any, clean([a]));
+    assert.equal(result.status, 'failed');
+    assert.deepEqual(result.failures.map(f => f.check), ['detail-cover-reference']);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
 test('health sends redirect:error and rejects an HTTP redirect response', async () => {
   const root = await setup(); try {
     const a = book('redirect-check', '重定向检查'), urlPath = new URL(a.downloads.r2Url).pathname; let redirectMode: RequestRedirect | undefined;

@@ -107,7 +107,11 @@ export async function runHealth(root: string, selectedBooks: Book[], suppliedUrl
             if (mirror.archive && (!html.includes(mirror.archive.filename) || !inputs.some(a => a.value === mirror.archive.password && 'data-mirror-password' in a))) fail('detail-mirror-archive', id, `详情页缺少匹配的${label}RAR 文件名或解压密码引用`);
           }
         }
-        if (book.cover && !html.includes(book.cover)) fail('detail-cover-reference', id, '详情页封面引用不匹配');
+        // 详情页只输出封面变体（<hash>-<宽度>.avif/webp），因此匹配同一封面哈希而不是原始扩展名。
+        if (typeof book.cover === 'string' && book.cover) {
+          const base = book.cover.replace(/\.[^./]+$/u, '').replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+          if (!new RegExp(`${base}(?:-\\d+)?\\.(?:avif|webp|jpg|png|gif)`, 'u').test(html)) fail('detail-cover-reference', id, '详情页封面引用不匹配');
+        }
       } catch (e) { fail('detail', id, e instanceof Error ? e.message : '详情页响应无效'); }
       if (book.cover) {
         if (typeof book.cover !== 'string' || !strictPath.test(book.cover) || !book.cover.startsWith(`/covers/${id}/`)) fail('cover-path', id, '封面路径不安全或不属于该书');
