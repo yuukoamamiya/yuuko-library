@@ -29,7 +29,21 @@
   "downloads": {
     "r2Key": "books/amadeo-bordiga-capitalismo-sovietico-e-comunismo/7b813a4b96de64ba2a1826155c57a02ffba952553fb19dca1681abd644d8e8b1.epub",
     "r2Url": "https://book.amamiyayuuko.com/books/amadeo-bordiga-capitalismo-sovietico-e-comunismo/7b813a4b96de64ba2a1826155c57a02ffba952553fb19dca1681abd644d8e8b1.epub",
-    "mirrors": {}
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1969rsZhZXEwfeRArBALolw",
+        "code": "3xea",
+        "fileSha256": "7b813a4b96de64ba2a1826155c57a02ffba952553fb19dca1681abd644d8e8b1",
+        "verifiedAt": "2026-11-27T11:53:48.904Z",
+        "meta": {
+          "fsId": "390743751736950",
+          "shareId": "1753383610",
+          "path": "/yuuko-library/books/amadeo-bordiga-capitalismo-sovietico-e-comunismo/7b813a4b96de64ba2a1826155c57a02ffba952553fb19dca1681abd644d8e8b1/阿马迪奥·博尔迪加：苏联资本主义与共产主义 - Liliana Grilli.epub",
+          "expiresAt": null
+        }
+      }
+    }
   },
   "publishedAt": "2026-11-27T11:48:43.774Z",
   "updatedAt": "2026-11-27T11:48:43.774Z"

@@ -29,7 +29,21 @@
   "downloads": {
     "r2Key": "books/9781350648470/d956c620209479754561cd3093e65051c57a7e1805e8570083fca265cdec9cf4.epub",
     "r2Url": "https://book.amamiyayuuko.com/books/9781350648470/d956c620209479754561cd3093e65051c57a7e1805e8570083fca265cdec9cf4.epub",
-    "mirrors": {}
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1GLLEBu6uRdXmAwSjXBaPOw",
+        "code": "nzf2",
+        "fileSha256": "d956c620209479754561cd3093e65051c57a7e1805e8570083fca265cdec9cf4",
+        "verifiedAt": "2026-11-27T11:53:30.103Z",
+        "meta": {
+          "fsId": "329648708102551",
+          "shareId": "28224740320",
+          "path": "/yuuko-library/books/9781350648470/d956c620209479754561cd3093e65051c57a7e1805e8570083fca265cdec9cf4/来自未来的征兆 - Slavoj Žižek.epub",
+          "expiresAt": null
+        }
+      }
+    }
   },
   "publishedAt": "2026-11-27T11:48:43.774Z",
   "updatedAt": "2026-11-27T11:48:43.774Z"

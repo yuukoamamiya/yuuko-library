@@ -29,7 +29,21 @@
   "downloads": {
     "r2Key": "books/9781441161390/ade89775ed98e9a4b5de1c8852f6c4e3e791052656ae2c1babcb0bce0bb4c578.epub",
     "r2Url": "https://book.amamiyayuuko.com/books/9781441161390/ade89775ed98e9a4b5de1c8852f6c4e3e791052656ae2c1babcb0bce0bb4c578.epub",
-    "mirrors": {}
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1Ap5WNzbN4soDeWE8dWTMCw",
+        "code": "vmyf",
+        "fileSha256": "ade89775ed98e9a4b5de1c8852f6c4e3e791052656ae2c1babcb0bce0bb4c578",
+        "verifiedAt": "2026-11-27T11:53:00.616Z",
+        "meta": {
+          "fsId": "847319910116484",
+          "shareId": "64107463294",
+          "path": "/yuuko-library/books/9781441161390/ade89775ed98e9a4b5de1c8852f6c4e3e791052656ae2c1babcb0bce0bb4c578/批判理论与政治经济学批判：论颠覆与否定理性 - Werner Bonefeld.epub",
+          "expiresAt": null
+        }
+      }
+    }
   },
   "publishedAt": "2026-11-27T11:48:43.774Z",
   "updatedAt": "2026-11-27T11:48:43.774Z"

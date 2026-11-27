@@ -28,7 +28,21 @@
   "downloads": {
     "r2Key": "books/9783770533435/08f02d0dae480e570903b15d581f5979d59309fac0e8c83cc9c3aff8c823a60e.epub",
     "r2Url": "https://book.amamiyayuuko.com/books/9783770533435/08f02d0dae480e570903b15d581f5979d59309fac0e8c83cc9c3aff8c823a60e.epub",
-    "mirrors": {}
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1rCVdHqUOfJWkPAKSKQvZGQ",
+        "code": "zq87",
+        "fileSha256": "08f02d0dae480e570903b15d581f5979d59309fac0e8c83cc9c3aff8c823a60e",
+        "verifiedAt": "2026-11-27T11:54:38.248Z",
+        "meta": {
+          "fsId": "159857578823635",
+          "shareId": "14372617352",
+          "path": "/yuuko-library/books/9783770533435/08f02d0dae480e570903b15d581f5979d59309fac0e8c83cc9c3aff8c823a60e/黑格尔对浪漫主义的批判 - Otto Pöggeler.epub",
+          "expiresAt": null
+        }
+      }
+    }
   },
   "publishedAt": "2026-11-27T11:48:43.774Z",
   "updatedAt": "2026-11-27T11:48:43.774Z"

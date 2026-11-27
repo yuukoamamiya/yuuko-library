@@ -29,7 +29,21 @@
   "downloads": {
     "r2Key": "books/9789004234505/82c2cfe7e6bb776a2e3af1498ad36b5ce24fa396a26580b4f5dd5bd0e31f7800.epub",
     "r2Url": "https://book.amamiyayuuko.com/books/9789004234505/82c2cfe7e6bb776a2e3af1498ad36b5ce24fa396a26580b4f5dd5bd0e31f7800.epub",
-    "mirrors": {}
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1Le8YjjPuUG_ryHRdESKNRg",
+        "code": "si4r",
+        "fileSha256": "82c2cfe7e6bb776a2e3af1498ad36b5ce24fa396a26580b4f5dd5bd0e31f7800",
+        "verifiedAt": "2026-11-27T11:52:35.125Z",
+        "meta": {
+          "fsId": "901893816908425",
+          "shareId": "58779932067",
+          "path": "/yuuko-library/books/9789004234505/82c2cfe7e6bb776a2e3af1498ad36b5ce24fa396a26580b4f5dd5bd0e31f7800/共产主义的科学与激情 - Amadeo Bordiga.epub",
+          "expiresAt": null
+        }
+      }
+    }
   },
   "publishedAt": "2026-11-27T11:48:43.774Z",
   "updatedAt": "2026-11-27T11:48:43.774Z"

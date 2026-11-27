@@ -28,7 +28,21 @@
   "downloads": {
     "r2Key": "books/9783031226304/a0c5c638d0c689bc4f92b5169a83916fb0c0c339ce97a4a85a18effb1853ac52.epub",
     "r2Url": "https://book.amamiyayuuko.com/books/9783031226304/a0c5c638d0c689bc4f92b5169a83916fb0c0c339ce97a4a85a18effb1853ac52.epub",
-    "mirrors": {}
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1HRR-2SN8lGhMDUyheS1eVg",
+        "code": "799b",
+        "fileSha256": "a0c5c638d0c689bc4f92b5169a83916fb0c0c339ce97a4a85a18effb1853ac52",
+        "verifiedAt": "2026-11-27T11:54:12.174Z",
+        "meta": {
+          "fsId": "295378002087087",
+          "shareId": "18541694609",
+          "path": "/yuuko-library/books/9783031226304/a0c5c638d0c689bc4f92b5169a83916fb0c0c339ce97a4a85a18effb1853ac52/马克思、宇野与经济学批判 - Thomas T. Sekine.epub",
+          "expiresAt": null
+        }
+      }
+    }
   },
   "publishedAt": "2026-11-27T11:48:43.774Z",
   "updatedAt": "2026-11-27T11:48:43.774Z"
