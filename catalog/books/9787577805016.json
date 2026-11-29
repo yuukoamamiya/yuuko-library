@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "9787577805016",
+  "title": "G.W.F.黑格尔",
+  "authors": [
+    "汉斯·弗里德里希·富尔达"
+  ],
+  "description": "富尔达这部黑格尔导论原属贝克出版社“思想家”丛书（2003），是德语世界通行的入门传记。作者不按著作逐部复述，而是追踪思想形态如何在个人处境中生成：从斯图加特的少年时代、图宾根与伯尔尼时期，到耶拿的体系建构及其身后的影响史。全书以清醒的历史感呈现黑格尔哲学规划的形成过程，重点在于澄清反思、理性认识、《精神现象学》与《逻辑科学》等概念如何一步步长成，而非复述结论。对希望整体把握黑格尔哲学及其难点的读者，这是一部兼具思想史深度与导读性质的著作。",
+  "subjects": [
+    "黑格尔",
+    "德国古典哲学",
+    "哲学史",
+    "导读"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9787577805016/4017e91dd50c5eb0ccc6182382680e14d41a873b289deaccb59bf96147a5e28b.jpg",
+  "edition": {
+    "kind": "transcription",
+    "model": null
+  },
+  "file": {
+    "sha256": "ba65d5389b30323d8e38fd9d7b0fd978a2346d50196b4ed346b3ee7719cd20c3",
+    "bytes": 23556987,
+    "filename": "G.W.F.黑格尔 - 汉斯·弗里德里希·富尔达.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9787577805016/ba65d5389b30323d8e38fd9d7b0fd978a2346d50196b4ed346b3ee7719cd20c3.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9787577805016/ba65d5389b30323d8e38fd9d7b0fd978a2346d50196b4ed346b3ee7719cd20c3.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1os7ZCY8WjQCOi7xortZMYA",
+        "code": "lbpz",
+        "fileSha256": "ba65d5389b30323d8e38fd9d7b0fd978a2346d50196b4ed346b3ee7719cd20c3",
+        "verifiedAt": "2026-11-29T07:57:34.047Z",
+        "meta": {
+          "fsId": "908996979454243",
+          "shareId": "33147018729",
+          "path": "/yuuko-library/books/9787577805016/ba65d5389b30323d8e38fd9d7b0fd978a2346d50196b4ed346b3ee7719cd20c3/G.W.F.黑格尔 - 汉斯·弗里德里希·富尔达.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-11-29T07:47:03.275Z",
+  "updatedAt": "2026-11-29T07:47:03.275Z"
+}

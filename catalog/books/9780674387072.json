@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "9780674387072",
+  "title": "黑格尔与怀疑论",
+  "authors": [
+    "Michael N. Forster"
+  ],
+  "description": "福斯特系统清理了黑格尔与怀疑论传统的关系，反驳英美哲学界长期认为黑格尔漠视认识论与怀疑论的成见。作者先考察黑格尔对怀疑论史的批判性解读，尤其是他为古代怀疑论优于近代怀疑论所作的论证；继而指出古代怀疑论的困境在黑格尔历史哲学中扮演关键角色，希腊文化的解体正可由此得到解释。最后，作者梳理黑格尔为抵御怀疑论而构建的多层次防御体系，将其视为一项更宽广的认识论规划的核心，并据此重新评估黑格尔、德国观念论以及哲学史上的怀疑论传统。",
+  "subjects": [
+    "黑格尔",
+    "怀疑论",
+    "德国观念论",
+    "认识论"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9780674387072/e7c9c2ab22913ba7a000a03478e3e33a071e9ad8f5430f1041050ed53007bd07.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "e7d38617c9f66a0c42ebae58a095259fbd5e556b7d95527e259f5e7a520c3638",
+    "bytes": 940804,
+    "filename": "黑格尔与怀疑论 - Michael N. Forster.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9780674387072/e7d38617c9f66a0c42ebae58a095259fbd5e556b7d95527e259f5e7a520c3638.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780674387072/e7d38617c9f66a0c42ebae58a095259fbd5e556b7d95527e259f5e7a520c3638.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1ItfhSrs2UaxroziEHLAuRQ",
+        "code": "e01f",
+        "fileSha256": "e7d38617c9f66a0c42ebae58a095259fbd5e556b7d95527e259f5e7a520c3638",
+        "verifiedAt": "2026-11-29T07:51:47.433Z",
+        "meta": {
+          "fsId": "775652731709217",
+          "shareId": "52205579465",
+          "path": "/yuuko-library/books/9780674387072/e7d38617c9f66a0c42ebae58a095259fbd5e556b7d95527e259f5e7a520c3638/黑格尔与怀疑论 - Michael N. Forster.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-11-29T07:47:03.275Z",
+  "updatedAt": "2026-11-29T07:47:03.275Z"
+}

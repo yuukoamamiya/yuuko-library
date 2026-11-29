@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "9783465045953",
+  "title": "经验与认识：黑格尔的现实理论",
+  "authors": [
+    "Dina Emundts"
+  ],
+  "description": "本书为迪娜·埃蒙茨（Dina Emundts）所著《经验与认识：黑格尔的现实理论》第二版。全书基于细致的文本分析，系统阐释黑格尔《精神现象学》前四章，围绕“经验”与“认识”展开探讨。作者指出，黑格尔所说的“经验”是一种指向他物的活动，且始终带有体验维度与现象内容，这一经验概念是认识与获取新知的基础。书中进一步论证，人在经验中从世界有所摄取，而该世界并非如诸多黑格尔阐释者所言在一切领域均已具备概念结构。此外，经验对象是否为有生命之物亦颇为关键：相较于无机物，生命体对人的把握呈现出质的不同抗拒性，正是对生命之物的经验，奠定了人与世界及其秩序的关联。",
+  "subjects": [
+    "黑格尔",
+    "精神现象学",
+    "认识论",
+    "德国观念论"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9783465045953/a5b77b2f2bdfd9471dd76e0fc915cd82f3abcad47d38511bb2f90f677015a20a.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "65ab7680dbb5f97cbacd3fe86ceaf1f2ed992de3a5920f35175db5671128172a",
+    "bytes": 546278,
+    "filename": "经验与认识：黑格尔的现实理论 - Dina Emundts.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783465045953/65ab7680dbb5f97cbacd3fe86ceaf1f2ed992de3a5920f35175db5671128172a.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783465045953/65ab7680dbb5f97cbacd3fe86ceaf1f2ed992de3a5920f35175db5671128172a.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1f_1lvmd1CVBItH9HghmZtw",
+        "code": "r8x4",
+        "fileSha256": "65ab7680dbb5f97cbacd3fe86ceaf1f2ed992de3a5920f35175db5671128172a",
+        "verifiedAt": "2026-11-29T07:50:46.680Z",
+        "meta": {
+          "fsId": "975516511312010",
+          "shareId": "8312432356",
+          "path": "/yuuko-library/books/9783465045953/65ab7680dbb5f97cbacd3fe86ceaf1f2ed992de3a5920f35175db5671128172a/经验与认识：黑格尔的现实理论 - Dina Emundts.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-11-29T07:47:03.275Z",
+  "updatedAt": "2026-11-29T07:47:03.275Z"
+}
