@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "authors": [
+    { "id": "michael-heinrich", "name": "Michael Heinrich", "aliases": ["米夏埃尔·海因里希"] },
+    { "id": "dieter-henrich", "name": "Dieter Henrich", "aliases": ["迪特·亨利希"] },
+    { "id": "slavoj-zizek", "name": "Slavoj Žižek", "aliases": ["Slavoj Zizek"] },
+    { "id": "anton-friedrich-koch", "name": "Anton Friedrich Koch", "aliases": ["Anton Koch"] }
+  ]
+}

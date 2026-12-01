@@ -1,0 +1,42 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { loadAuthors } from '../../lib/authors.server';
+import type { AuthorGroup } from '../../lib/authors';
+import { buildCollectionPageJsonLd } from '../../lib/seo';
+import { SITE_TITLE, SITE_URL } from '../../lib/site';
+
+const authors = await loadAuthors();
+const aliasOf = (author: AuthorGroup) => author.namesInUse.filter(name => name !== author.name);
+const description = Array.from(`按作者浏览雨宫优子图书馆馆藏，共 ${authors.length} 位作者。同一作者的不同署名合并到同一页。`)
+  .slice(0, 160).join('');
+const title = `作者索引 · ${SITE_TITLE}`;
+const site = { url: SITE_URL, title: SITE_TITLE, description };
+const jsonLd = buildCollectionPageJsonLd(site, {
+  url: '/authors/',
+  name: title,
+  description,
+  items: authors.map(author => ({ name: author.name, url: author.path })),
+});
+---
+<Layout title={title} description={description} jsonLd={jsonLd}>
+  <main class="landing-main" id="main">
+    <a class="back-link" href="/"><span aria-hidden="true">←</span> 返回书架</a>
+    <header class="landing-header">
+      <p class="eyebrow"><span aria-hidden="true"></span>AUTHOR INDEX / 作者索引</p>
+      <h1>作者索引</h1>
+      <p class="landing-summary">共 {authors.length} 位作者</p>
+    </header>
+    <section class="landing-section" aria-label="作者列表">
+      <ul class="author-list">
+        {authors.map(author => {
+          const aliases = aliasOf(author);
+          return <li>
+            <a href={author.path}>{author.name}</a>
+            {aliases.length > 0 && <span class="author-list-aliases">其他署名：{aliases.join('、')}</span>}
+            <span class="author-list-count">{author.books.length} 本</span>
+          </li>;
+        })}
+      </ul>
+    </section>
+  </main>
+</Layout>

@@ -1,11 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { isIsbn13 } from '../../src/lib/isbn.ts';
 
-export function isIsbn13(value: string): boolean {
-  if (!/^\d{13}$/u.test(value)) return false;
-  const sum = [...value.slice(0, 12)].reduce((total, digit, index) => total + Number(digit) * (index % 2 === 0 ? 1 : 3), 0);
-  return (10 - sum % 10) % 10 === Number(value[12]);
-}
+export { isIsbn13 } from '../../src/lib/isbn.ts';
 
 export function normalizeIsbn(value: string): string | null {
   const cleaned = value.replace(/^urn:isbn:/iu, '').replace(/^isbn(?:-1[03])?\s*:?\s*/iu, '').replace(/[\s\-‐‑‒–—]/gu, '').toUpperCase();

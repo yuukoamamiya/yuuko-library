@@ -1,0 +1,70 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import BookCard from '../../components/BookCard.astro';
+import { loadAuthors } from '../../lib/authors.server';
+import type { AuthorGroup } from '../../lib/authors';
+import type { Book } from '../../lib/book';
+import { authorPath, bookPath } from '../../lib/paths';
+import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd } from '../../lib/seo';
+import { SITE_TITLE, SITE_URL } from '../../lib/site';
+
+export async function getStaticPaths() {
+  return (await loadAuthors()).map(author => ({ params: { id: author.id }, props: { author } }));
+}
+const { author } = Astro.props as { author: AuthorGroup };
+const otherNames = author.namesInUse.filter(name => name !== author.name);
+const translations = author.books.filter(book => book.edition.kind === 'ai-translation');
+const transcriptions = author.books.filter(book => book.edition.kind === 'transcription');
+const bothKinds = translations.length > 0 && transcriptions.length > 0;
+const sections: { heading: string; books: Book[] }[] = [];
+if (translations.length > 0) sections.push({ heading: bothKinds ? 'AI 译本' : '馆藏', books: translations });
+if (transcriptions.length > 0) sections.push({ heading: bothKinds ? '中文出版物转录' : '馆藏', books: transcriptions });
+const summary = bothKinds
+  ? `共 ${author.books.length} 本馆藏；AI 译本 ${translations.length} 本、中文出版物转录 ${transcriptions.length} 本。`
+  : `共 ${author.books.length} 本馆藏。`;
+const aliasText = otherNames.length > 0 ? `，其他署名：${otherNames.join('、')}` : '';
+const description = Array.from(`作者 ${author.name}${aliasText}。共 ${author.books.length} 本馆藏，其中 AI 译本 ${translations.length} 本、中文出版物转录 ${transcriptions.length} 本。`)
+  .slice(0, 160).join('');
+const title = `${author.name} · 作者 · ${SITE_TITLE}`;
+const site = { url: SITE_URL, title: SITE_TITLE, description };
+const personUrl = new URL(authorPath(author.id), SITE_URL).href;
+const person = {
+  '@type': 'Person',
+  '@id': `${personUrl}#person`,
+  name: author.name,
+  url: personUrl,
+  ...(otherNames.length > 0 ? { alternateName: otherNames } : {}),
+};
+const jsonLd = [
+  buildCollectionPageJsonLd(site, {
+    url: authorPath(author.id),
+    name: title,
+    description,
+    items: author.books.map(book => ({ name: book.title, url: bookPath(book.id) })),
+    about: person,
+  }),
+  buildBreadcrumbJsonLd(site, [
+    { name: '首页', url: '/' },
+    { name: '作者索引', url: '/authors/' },
+    { name: author.name, url: authorPath(author.id) },
+  ]),
+];
+---
+<Layout title={title} description={description} jsonLd={jsonLd}>
+  <main class="landing-main" id="main">
+    <a class="back-link" href="/authors/"><span aria-hidden="true">←</span> 返回作者索引</a>
+    <header class="landing-header">
+      <p class="eyebrow"><span aria-hidden="true"></span>AUTHOR / 作者</p>
+      <h1>{author.name}</h1>
+      {otherNames.length > 0 && <p class="landing-aliases">其他署名：{otherNames.join('、')}</p>}
+      <p class="landing-summary">{summary}</p>
+      {otherNames.length > 0 && <p class="landing-note">同一作者的不同署名已合并到本页；书目保留原始署名，不修改 EPUB 元数据。</p>}
+    </header>
+    {sections.map((section, index) => (
+      <section class="landing-section" aria-labelledby={`author-section-${index + 1}`}>
+        <h2 id={`author-section-${index + 1}`}>{section.heading}</h2>
+        <div class="book-grid">{section.books.map((book, bookIndex) => <BookCard book={book} index={bookIndex} />)}</div>
+      </section>
+    ))}
+  </main>
+</Layout>

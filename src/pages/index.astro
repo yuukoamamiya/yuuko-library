@@ -2,9 +2,11 @@
 import Layout from '../layouts/Layout.astro';
 import BookCard from '../components/BookCard.astro';
 import { loadBooks } from '../lib/books';
-import { SITE_TITLE, SITE_NOTICE } from '../lib/site';
+import { SITE_TITLE, SITE_NOTICE, SITE_SUMMARY, SITE_URL } from '../lib/site';
 import { CATEGORIES } from '../lib/categories';
 import { isPreviewRoot } from '../lib/preview';
+import { bookPath } from '../lib/paths';
+import { buildCollectionPageJsonLd, buildOrganizationJsonLd, buildWebsiteJsonLd } from '../lib/seo';
 // loadBooks already returns books in updatedAt order; do not sort again here.
 const books = await loadBooks();
 const subjectCounts = new Map<string, number>();
@@ -17,8 +19,20 @@ for (const book of books) {
 }
 const subjects = [...subjectCounts.keys()].sort((a, b) => a.localeCompare(b, 'zh-CN'));
 const preview = isPreviewRoot();
+const title = `${SITE_TITLE} · 个人 EPUB 图书馆`;
+const site = { url: SITE_URL, title: SITE_TITLE, description: SITE_SUMMARY };
+const jsonLd = [
+  buildWebsiteJsonLd(site),
+  buildOrganizationJsonLd(site),
+  buildCollectionPageJsonLd(site, {
+    url: '/',
+    name: title,
+    description: SITE_SUMMARY,
+    items: books.map(book => ({ name: book.title, url: bookPath(book.id) })),
+  }),
+];
 ---
-<Layout preview={preview}>
+<Layout title={title} description={SITE_SUMMARY} preview={preview} image="/og.png" jsonLd={jsonLd}>
   <main id="main">
     <section class="hero">
       <div class="hero-copy">

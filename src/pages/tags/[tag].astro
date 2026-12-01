@@ -1,0 +1,48 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import BookCard from '../../components/BookCard.astro';
+import { loadBooks } from '../../lib/books';
+import type { Book } from '../../lib/book';
+import { tagPages } from '../../lib/taxonomy';
+import { bookPath, tagPath } from '../../lib/paths';
+import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd } from '../../lib/seo';
+import { SITE_TITLE, SITE_URL } from '../../lib/site';
+
+export async function getStaticPaths() {
+  return tagPages(await loadBooks()).map(entry => ({
+    params: { tag: entry.tag },
+    props: { tag: entry.tag, books: entry.books },
+  }));
+}
+const { tag, books } = Astro.props as { tag: string; books: Book[] };
+const titles = books.slice(0, 4).map(book => book.title).join('、');
+const description = Array.from(`标签「${tag}」下共 ${books.length} 本 EPUB 电子书${titles ? `：${titles}` : ''}。`)
+  .slice(0, 160).join('');
+const title = `${tag} · 标签 · ${SITE_TITLE}`;
+const site = { url: SITE_URL, title: SITE_TITLE, description };
+const jsonLd = [
+  buildCollectionPageJsonLd(site, {
+    url: tagPath(tag),
+    name: title,
+    description,
+    items: books.map(book => ({ name: book.title, url: bookPath(book.id) })),
+  }),
+  buildBreadcrumbJsonLd(site, [
+    { name: '首页', url: '/' },
+    { name: tag, url: tagPath(tag) },
+  ]),
+];
+---
+<Layout title={title} description={description} jsonLd={jsonLd}>
+  <main class="landing-main" id="main">
+    <a class="back-link" href="/#library"><span aria-hidden="true">←</span> 返回书架</a>
+    <header class="landing-header">
+      <p class="eyebrow"><span aria-hidden="true"></span>TAG / 标签</p>
+      <h1>{tag}</h1>
+      <p class="landing-summary">共 {books.length} 本馆藏</p>
+    </header>
+    <section class="landing-section" aria-label={`${tag}标签馆藏`}>
+      <div class="book-grid">{books.map((book, index) => <BookCard book={book} index={index} />)}</div>
+    </section>
+  </main>
+</Layout>

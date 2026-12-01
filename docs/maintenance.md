@@ -141,6 +141,25 @@ MSYS_NO_PATHCONV=1 BAIDUPCS_GO_CONFIG_DIR="$CONFIG" "$APP" rm "/yuuko-library/bo
 
 `/sitemap-index.xml` 由 `@astrojs/sitemap` 在构建时生成，书籍详情页带 `lastmod`；`/robots.txt` 由 `src/pages/robots.txt.ts` 生成并声明该 sitemap，`src/pages/404.astro` 提供真正的 404 页面。部署后在 Google Search Console 提交 `sitemap-index.xml`。
 
+## 作者别名与索引页
+
+`catalog/authors.json` 维护作者页的别名合并。同一作者的原文名与中文译名登记在同一条目，作者页会把它们合并；书目中的 `authors` 保持 EPUB 原始署名，不修改元数据。
+
+```json
+{
+  "schemaVersion": 1,
+  "authors": [
+    { "id": "michael-heinrich", "name": "Michael Heinrich", "aliases": ["米夏埃尔·海因里希"] }
+  ]
+}
+```
+
+- `name` 是作者页标题使用的规范名；`aliases` 列出同一作者的其他署名，包括中文译名。名称按 NFC 去首尾空白后比较，必须全局唯一。
+- `id` 可选，是作者页的 URL 段，长度 1–80，不能是 `.` 或 `..`，不能包含 `/ \ ? # %`。省略时使用规范名的 ASCII slug；纯中文名保留中文，URL 由 `encodeURIComponent` 编码。
+- 只有确认是同一作者时才新增别名，不按相似拼写推测。修改后运行 `npm run check` 和 `npm run build`；文件缺失表示没有别名，JSON 或结构无效时构建报 `catalog/authors.json 格式无效`。
+
+分类页、标签页与作者页在构建时由正式书目生成：`/categories/<id>/` 对应 `src/lib/categories.ts` 中的分类；`/tags/<tag>/` 只为至少两本书携带的标签生成，其余标签仍回到首页筛选；`/authors/` 是作者索引，`/authors/<id>/` 按 AI 译本与中文出版物转录分组。页面、sitemap 条目和 `/llms.txt` 都随构建更新，不需要单独命令。`robots.txt` 允许常见 AI 爬虫读取这些页面。
+
 ## 封面与缓存
 
 正式封面的原件在 `public/covers/<ID>/<SHA>.<ext>`，由书目中的 `cover` 字段引用；文件名带内容哈希，同名文件不得覆盖，更换封面只新增文件。构建时会按正式书目自动在 `dist` 生成 `<SHA>-180`、`<SHA>-360`、`<SHA>-540` 三档 WebP 和 AVIF 变体，不写入 Git；书架卡片和详情页通过 `<picture>` 依次尝试 AVIF、WebP，最后回退原图。书架卡片还会内联一张 24px 的高斯模糊 WebP 占位图（构建时由原图生成，不落盘），真实封面使用原生 `loading="lazy"`，未加载时显示模糊占位，加载完成后覆盖。缩略图生成逻辑在 `astro.config.mjs`，占位图在 `src/lib/cover-variants.ts`，均依赖 `sharp`。

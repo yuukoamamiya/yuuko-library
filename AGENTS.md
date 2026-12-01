@@ -9,6 +9,7 @@
 - 书目在 `catalog/books/`，封面在 `public/covers/`；分类 ID 以 `src/lib/categories.ts` 为准，EPUB `subjects` 作为标签保留。
 - 图书 ID 使用 ISBN-13（13 位数字且校验位有效）；无 ISBN 的条目先在 `catalog/no-isbn.json` 登记原文标题，再使用原文标题的 slug。不得根据中文书名自拟描述性 ID。同名不同作者不合并；更新现有图书显式使用 `--update`。
 - AI 译本用 `edition.kind=ai-translation` 和维护者提供的模型名；中文出版物转录用 `transcription`，模型为 null。不得补写或擅自改正来源信息。
+- 作者别名在 `catalog/authors.json` 维护；同一作者的原文名与中文译名合并到同一作者页，书目 `authors` 署名不改。
 - 一书只记录一个当前 EPUB。不得让旧 R2/网盘下载地址指向新文件。
 - 更新既有书必须用 `--update`；更新时保留原 `edition` 模型/类型和 `categories`，只有维护者明确要求才改。新书模型名只采用维护者提供的值。
 - 批量源目录清理只删除 SHA-256 与当前正式书目完全一致的旧文件；其余文件一律保留。删除前列出精确清单。

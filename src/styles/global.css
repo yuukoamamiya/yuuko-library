@@ -147,3 +147,33 @@ button { color:inherit }
   html { scroll-behavior:auto }
   * { transition:none!important }
 }
+/* Index pages: category, tag and author pages reuse the detail column and shelf cards. */
+.landing-main { max-width:1120px;margin:0 auto;padding:34px 0 88px;min-height:75vh }
+.landing-header { border-bottom:1px solid var(--line);padding-bottom:28px }
+.landing-header h1 { font-family:var(--serif);font-size:34px;font-weight:500;line-height:1.6;margin-top:16px;letter-spacing:1px;overflow-wrap:anywhere }
+.landing-summary { font-size:13px;line-height:1.9;color:var(--muted);margin-top:12px;overflow-wrap:anywhere }
+.landing-aliases { font-size:12px;line-height:1.9;color:#767e70;margin-top:10px;overflow-wrap:anywhere }
+.landing-note { font-size:11px;line-height:1.9;color:var(--muted);margin-top:18px;padding-left:13px;border-left:2px solid #c2ccb6 }
+.landing-section { margin-top:38px }
+.landing-section h2 { font-size:15px;font-weight:500;display:flex;align-items:center;gap:10px;margin-bottom:22px }
+.landing-section h2::before { content:"";width:5px;height:5px;background:var(--orange) }
+.author-list { list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px }
+.author-list li { display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0;padding:15px 0;border-bottom:1px solid #e8e9e0 }
+.author-list li>a { font-size:15px;font-weight:600;color:#202820;overflow-wrap:anywhere }
+.author-list li>a:hover { color:var(--green) }
+.author-list-aliases { font-size:11px;color:var(--muted);overflow-wrap:anywhere }
+.author-list-count { margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap }
+.detail-author a:hover { color:var(--green) }
+@media(max-width:1439px) {
+  .landing-main { margin:0 64px }
+}
+@media(max-width:1000px) {
+  .landing-main { margin:0 32px }
+  .landing-header h1 { font-size:29px }
+}
+@media(max-width:680px) {
+  .landing-main { margin:0 21px;padding-top:25px }
+  .landing-header h1 { font-size:28px }
+  .landing-section { margin-top:30px }
+  .author-list { grid-template-columns:1fr }
+}

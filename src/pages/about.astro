@@ -1,13 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { SITE_TITLE } from '../lib/site';
+import { SITE_TITLE, SITE_URL } from '../lib/site';
 import { glossaryStatus, GLOSSARY_URL } from '../lib/edition';
+import { buildAboutPageJsonLd } from '../lib/seo';
 const primaryModel = 'gemini 3.8 flash';
 const legacyModel = 'gemini 3.1 pro preview';
 const primaryGlossary = glossaryStatus(primaryModel) === 'with';
 const legacyGlossary = glossaryStatus(legacyModel) === 'without';
+const description = '关于雨宫优子图书馆：个人 EPUB 图书分享站点、翻译方向与制作方式。';
+const jsonLd = buildAboutPageJsonLd({ url: SITE_URL, title: SITE_TITLE, description }, '/about/', description);
 ---
-<Layout title={`关于本站 · ${SITE_TITLE}`} description="关于雨宫优子图书馆：个人 EPUB 图书分享站点、翻译方向与制作方式。" nav="about">
+<Layout title={`关于本站 · ${SITE_TITLE}`} description={description} nav="about" jsonLd={jsonLd}>
   <main class="about-main" id="main">
     <a class="back-link" href="/"><span aria-hidden="true">←</span> 返回书架</a>
     <article class="about-article">

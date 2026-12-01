@@ -1,0 +1,50 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import BookCard from '../../components/BookCard.astro';
+import { loadBooks } from '../../lib/books';
+import { CATEGORIES } from '../../lib/categories';
+import { compareByUploadDate } from '../../lib/search';
+import { bookPath, categoryPath } from '../../lib/paths';
+import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd } from '../../lib/seo';
+import { SITE_TITLE, SITE_URL } from '../../lib/site';
+
+export function getStaticPaths() {
+  return CATEGORIES.map(category => ({ params: { id: category.id }, props: { category } }));
+}
+const { category } = Astro.props as { category: { id: string; label: string } };
+const books = (await loadBooks())
+  .filter(book => book.categories.includes(category.id))
+  .sort(compareByUploadDate);
+const titles = books.slice(0, 4).map(book => book.title).join('、');
+const description = Array.from(`雨宫优子图书馆${category.label}分类，共 ${books.length} 本 EPUB 电子书${titles ? `：${titles}` : ''}。`)
+  .slice(0, 160).join('');
+const title = `${category.label} · 分类 · ${SITE_TITLE}`;
+const site = { url: SITE_URL, title: SITE_TITLE, description };
+const jsonLd = [
+  buildCollectionPageJsonLd(site, {
+    url: categoryPath(category.id),
+    name: title,
+    description,
+    items: books.map(book => ({ name: book.title, url: bookPath(book.id) })),
+  }),
+  buildBreadcrumbJsonLd(site, [
+    { name: '首页', url: '/' },
+    { name: category.label, url: categoryPath(category.id) },
+  ]),
+];
+---
+<Layout title={title} description={description} noindex={books.length === 0} jsonLd={jsonLd}>
+  <main class="landing-main" id="main">
+    <a class="back-link" href="/#library"><span aria-hidden="true">←</span> 返回书架</a>
+    <header class="landing-header">
+      <p class="eyebrow"><span aria-hidden="true"></span>CATEGORY / 分类</p>
+      <h1>{category.label}</h1>
+      <p class="landing-summary">共 {books.length} 本馆藏</p>
+    </header>
+    {books.length > 0
+      ? <section class="landing-section" aria-label={`${category.label}分类馆藏`}>
+          <div class="book-grid">{books.map((book, index) => <BookCard book={book} index={index} />)}</div>
+        </section>
+      : <p class="landing-note">该分类暂无馆藏。</p>}
+  </main>
+</Layout>

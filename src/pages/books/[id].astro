@@ -8,8 +8,14 @@ import { mirrorList } from '../../lib/mirrors';
 import { DETAIL_SIZES, coverPlaceholder, coverSources } from '../../lib/cover-variants';
 import { isPreviewRoot } from '../../lib/preview';
 import type { Book } from '../../lib/book';
-import { SITE_TITLE } from '../../lib/site';
+import { SITE_TITLE, SITE_URL } from '../../lib/site';
 import { categoryLabel } from '../../lib/categories';
+import { loadAuthors } from '../../lib/authors.server';
+import { indexAuthors, normalizeAuthorName } from '../../lib/authors';
+import { isIsbn13 } from '../../lib/isbn';
+import { tagPageSet } from '../../lib/taxonomy';
+import { bookPath, categoryPath, tagPath } from '../../lib/paths';
+import { buildBookJsonLd, buildBreadcrumbJsonLd } from '../../lib/seo';
 const dateFormat = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai' });
 export async function getStaticPaths() {
   const preview = isPreviewRoot();
@@ -22,8 +28,34 @@ const description = Array.from(book.description).slice(0, 160).join('') || book.
 const images = book.cover ? sources?.fallback ?? book.cover : undefined;
 const glossary = book.edition.kind === 'ai-translation' ? glossaryStatus(book.edition.model) : null;
 const available = !preview && book.downloads.r2Url?.startsWith('https://');
+
+const authorIndex = indexAuthors(await loadAuthors());
+const authorGroups = book.authors.map(name => authorIndex.get(normalizeAuthorName(name)) ?? null);
+const authorPageUrls = authorGroups.flatMap(group => group ? [group.path] : []);
+const taggedPages = tagPageSet(await loadBooks());
+const site = { url: SITE_URL, title: SITE_TITLE, description };
+const breadcrumb = [
+  { name: '首页', url: '/' },
+  ...(book.categories[0] ? [{ name: categoryLabel(book.categories[0]), url: categoryPath(book.categories[0]) }] : []),
+  { name: book.title, url: bookPath(book.id) },
+];
+const jsonLd = [
+  buildBookJsonLd(book, {
+    site,
+    authorLinks: book.authors.map((name, index) => {
+      const group = authorGroups[index];
+      return group ? { name, url: group.path } : null;
+    }),
+    genres: book.categories.map(categoryLabel),
+    image: images ?? null,
+  }),
+  buildBreadcrumbJsonLd(site, breadcrumb),
+];
 ---
-<Layout title={`${book.title} · ${SITE_TITLE}`} description={description} preview={preview} image={images}>
+<Layout title={`${book.title} · ${SITE_TITLE}`} description={description} preview={preview} image={images}
+  type="article" publishedTime={book.publishedAt ?? undefined}
+  modifiedTime={book.updatedAt ?? book.publishedAt ?? undefined}
+  authorUrls={authorPageUrls} jsonLd={jsonLd}>
   <main class="detail-main" id="main">
     <a class="back-link" href="/#library"><span aria-hidden="true">←</span> 返回书架</a>
     <div class="detail-grid">
@@ -42,14 +74,19 @@ const available = !preview && book.downloads.r2Url?.startsWith('https://');
       <article class="detail-content">
         <p class="eyebrow">AMAMIYA YUUKO LIBRARY / 书籍详情</p>
         <h1>{book.title}</h1>
-        <p class="detail-author">{book.authors.join(' / ') || '作者未提供'}</p>
-        <div class="detail-categories" aria-label="分类">{book.categories.map(id => <a href={`/?category=${id}#library`}>{categoryLabel(id)}</a>)}</div>
-        {book.subjects.length > 0 && <div class="detail-subjects" aria-label="标签">{book.subjects.map(subject => <a href={`/?subject=${encodeURIComponent(subject)}#library`}>{subject}</a>)}</div>}
+        <p class="detail-author">{book.authors.length > 0 ? book.authors.map((name, index) => {
+          const group = authorGroups[index];
+          return <>{index > 0 && <span aria-hidden="true"> / </span>}{group ? <a href={group.path}>{name}</a> : name}</>;
+        }) : '作者未提供'}</p>
+        <div class="detail-categories" aria-label="分类">{book.categories.map(id => <a href={categoryPath(id)}>{categoryLabel(id)}</a>)}</div>
+        {book.subjects.length > 0 && <div class="detail-subjects" aria-label="标签">{book.subjects.map(subject => <a href={taggedPages.has(subject) ? tagPath(subject) : `/?subject=${encodeURIComponent(subject)}#library`}>{subject}</a>)}</div>}
         <section class="introduction" aria-labelledby="intro-heading"><h2 id="intro-heading"><span>01</span> 关于这本书</h2><div class="description">{book.description || '暂无简介'}</div></section>
         <section class="edition-section" aria-labelledby="edition-heading"><h2 id="edition-heading"><span>02</span> 版本信息</h2>
           <dl class="edition-table"><div><dt>版本来源</dt><dd>{book.edition.kind === 'transcription' ? '中文出版物转录' : 'AI 翻译'}</dd></div>
             {book.edition.kind === 'ai-translation' && <div><dt>翻译模型</dt><dd><span class="edition-label"><span aria-hidden="true">✧</span> {editionLabel(book)}</span></dd></div>}
+            {isIsbn13(book.id) && <div><dt>ISBN</dt><dd>{book.id}</dd></div>}
             <div><dt>文件格式</dt><dd>EPUB <span class="muted">/ {sizeLabel(book.file.bytes)}</span></dd></div>
+            {book.publishedAt && <div><dt>首次上架</dt><dd>{dateFormat.format(new Date(book.publishedAt))}</dd></div>}
             {book.updatedAt && <div><dt>最近更新</dt><dd>{dateFormat.format(new Date(book.updatedAt))}</dd></div>}
           </dl>
           <p class="edition-disclaimer">{book.edition.kind === 'ai-translation' ? <>{glossary === 'with' ? <>翻译时挂载了 <a href={GLOSSARY_URL} target="_blank" rel="noreferrer">术语表</a>。</> : glossary === 'without' ? '翻译时未挂载术语表。' : null} 本书由 AI 翻译，可能存在术语、理解或表达上的偏差。阅读与引用时，请酌情参照原文。</> : '本书为中文出版物的 EPUB 转录，未使用 AI 翻译。'}</p>

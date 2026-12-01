@@ -103,7 +103,9 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname;
-        return pathname !== '/rss.xml' && pathname !== '/rss.xml/' && pathname !== '/search-index.json' && pathname !== '/search-index.json/';
+        return pathname !== '/rss.xml' && pathname !== '/rss.xml/'
+          && pathname !== '/search-index.json' && pathname !== '/search-index.json/'
+          && pathname !== '/llms.txt' && pathname !== '/llms.txt/';
       },
       serialize: async (item) => {
         const lastmod = (await bookLastmods()).get(new URL(item.url).pathname);
