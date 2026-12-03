@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "9789004300729",
+  "title": "格奥尔格·威廉·弗里德里希·黑格尔导论",
+  "authors": [
+    "Thomas Sören Hoffmann"
+  ],
+  "description": "霍夫曼这部黑格尔导论原为德文《黑格尔导论：一种预备》（Eine Propädeutik），由希兰（David Healan）译成英文，2015 年作为布里尔（Brill）“德国观念论批判研究”丛书第 14 卷出版第二版。全书按黑格尔思想发展展开：从图宾根时期与《最古老的体系纲领》、耶拿时期的思辨生命概念和体系草稿，到《精神现象学》《逻辑科学》，再到柏林时期的自然哲学、精神哲学、法哲学与历史哲学、艺术、宗教及哲学史。作者以“自由的哲学”为主线，兼顾文本细读与体系重构，末章讨论辩证法的地位，可作为系统把握黑格尔体系的入门读物。",
+  "subjects": [
+    "黑格尔",
+    "德国观念论",
+    "哲学史",
+    "辩证法"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9789004300729/50c7132a2c5d51c0e37cbb8e7a0691b76ca19000a6ac6830f3aa473aaec0e98c.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "9014841180f147c7930ee3e02dc593977430061a714343b96d010546f534fbce",
+    "bytes": 1307904,
+    "filename": "格奥尔格·威廉·弗里德里希·黑格尔导论 - Thomas Sören Hoffmann.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9789004300729/9014841180f147c7930ee3e02dc593977430061a714343b96d010546f534fbce.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9789004300729/9014841180f147c7930ee3e02dc593977430061a714343b96d010546f534fbce.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1l92DLgT_u_1ipNvEwLYdAA",
+        "code": "psqz",
+        "fileSha256": "9014841180f147c7930ee3e02dc593977430061a714343b96d010546f534fbce",
+        "verifiedAt": "2026-12-03T11:09:50.443Z",
+        "meta": {
+          "fsId": "169018928081312",
+          "shareId": "25842853262",
+          "path": "/yuuko-library/books/9789004300729/9014841180f147c7930ee3e02dc593977430061a714343b96d010546f534fbce/格奥尔格·威廉·弗里德里希·黑格尔导论 - Thomas Sören Hoffmann.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-03T11:05:23.515Z",
+  "updatedAt": "2026-12-03T11:05:23.515Z"
+}

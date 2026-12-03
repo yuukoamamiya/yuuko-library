@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "9783465025092",
+  "title": "身心问题",
+  "authors": [
+    "Michael Wolff"
+  ],
+  "description": "本书为德国学者米夏埃尔·沃尔夫（Michael Wolff）撰写、1992年由美因河畔法兰克福维托里奥·克洛斯特曼出版社（Vittorio Klostermann）出版的哲学专著，副标题为“黑格尔《哲学全书》（1830年版）第389节注释”。据全书目录，作者首先收录《哲学全书》（1830年版）第389节原文，随后逐层展开文本评注，依次探讨作为人类学主题的灵魂、灵魂的本质、灵魂非物质性问题何以构成虚假问题，以及针对错误提问所得出的一贯与不一贯回答；全书后附评注推论，系统阐述消解身心问题的基本纲要，剖析身心问题的多重维度及黑格尔将其归约至单一命题问题的理论动因。",
+  "subjects": [
+    "德国古典哲学",
+    "身心问题",
+    "哲学人类学",
+    "黑格尔"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9783465025092/64a4d2978de50c3f26f30a78f10762af33d9cba9cc9f30e5315bb1ba0a647083.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "ba423cafce990a64efb0130e5ae43b296de4f02cdb0363b03426c2dd70a0744f",
+    "bytes": 386193,
+    "filename": "身心问题 - Michael Wolff.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783465025092/ba423cafce990a64efb0130e5ae43b296de4f02cdb0363b03426c2dd70a0744f.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783465025092/ba423cafce990a64efb0130e5ae43b296de4f02cdb0363b03426c2dd70a0744f.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/16Ytab88rFW-iWoITgJ58hQ",
+        "code": "5jgv",
+        "fileSha256": "ba423cafce990a64efb0130e5ae43b296de4f02cdb0363b03426c2dd70a0744f",
+        "verifiedAt": "2026-12-03T11:08:57.151Z",
+        "meta": {
+          "fsId": "543653096251075",
+          "shareId": "14410127747",
+          "path": "/yuuko-library/books/9783465025092/ba423cafce990a64efb0130e5ae43b296de4f02cdb0363b03426c2dd70a0744f/身心问题 - Michael Wolff.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-03T11:05:23.515Z",
+  "updatedAt": "2026-12-03T11:05:23.515Z"
+}

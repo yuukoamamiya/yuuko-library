@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "9783787315178",
+  "title": "黑格尔在伯尔尼",
+  "authors": [
+    "Martin Bondeli"
+  ],
+  "description": "本书是学者马丁·邦德利（Martin Bondeli）关于青年黑格尔伯尔尼时期思想发展的学术专著，初版于1990年，为《黑格尔研究》丛书第33卷（2016年出版内容未改的电子版）。作者在前言中指出，学界对黑格尔伯尔尼时期的评价长期存在争议：或将其视为对康德及康德主义缺乏创造性的实践回应，或仅从法国大革命脉络发掘其政治思想根源，普遍认为这是一段不顺遂的创作时期。本书针对此前对该时期传记与思想史语境研究的不足，结合既有史料线索，重新考察黑格尔在伯尔尼时期的哲学探索。",
+  "subjects": [
+    "德国古典哲学",
+    "政治哲学",
+    "青年黑格尔",
+    "黑格尔",
+    "康德主义"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9783787315178/de47d03f156be67c5a370ca6cbe80f1f29691abd310463f04c60df6b92d79d43.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "415a4e5cfbd57e4de648cbde472e8ab6726197e417aefc72ad8a403acdd3a0a4",
+    "bytes": 335132,
+    "filename": "黑格尔在伯尔尼 - Martin Bondeli.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783787315178/415a4e5cfbd57e4de648cbde472e8ab6726197e417aefc72ad8a403acdd3a0a4.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783787315178/415a4e5cfbd57e4de648cbde472e8ab6726197e417aefc72ad8a403acdd3a0a4.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1A73MrBg4-LVqNq6sTvB12A",
+        "code": "pitj",
+        "fileSha256": "415a4e5cfbd57e4de648cbde472e8ab6726197e417aefc72ad8a403acdd3a0a4",
+        "verifiedAt": "2026-12-03T11:08:27.383Z",
+        "meta": {
+          "fsId": "649121876755211",
+          "shareId": "15900914116",
+          "path": "/yuuko-library/books/9783787315178/415a4e5cfbd57e4de648cbde472e8ab6726197e417aefc72ad8a403acdd3a0a4/黑格尔在伯尔尼 - Martin Bondeli.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-03T11:05:23.515Z",
+  "updatedAt": "2026-12-03T11:05:23.515Z"
+}

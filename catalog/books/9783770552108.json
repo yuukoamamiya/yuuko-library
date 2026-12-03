@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "9783770552108",
+  "title": "辩证思维中对传统的扬弃",
+  "authors": [
+    "Klaus Düsing"
+  ],
+  "description": "本书为德国哲学家克劳斯·迪辛（Klaus Düsing）收入“黑格尔论坛”（Hegelforum）丛书的专题研究著作，2012年由威廉·芬克出版社（Wilhelm Fink Verlag）出版。全书围绕“辩证思维中的传统扬弃”这一核心主题，分为逻辑与辩证法、形而上学与主体性理论、实践哲学及美学四个部分，深入探讨黑格尔与柏拉图、亚里士多德及康德等哲学传统的批判性对话，系统考察黑格尔辩证法的形成史、推论逻辑、绝对知、范畴与本体论、政治伦理、自由意志以及美学中的柏拉图主义，揭示其在批判继承传统哲学基础上构建思辨体系的理论进路。",
+  "subjects": [
+    "德国古典哲学",
+    "形而上学",
+    "哲学史",
+    "辩证法",
+    "黑格尔"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9783770552108/d97036281dea9afc85d4fd1b807d16ca2f67994ab2bdddccfd1c11be0a4dff2c.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "e1017e757e2f6f38c0c2cc97d076198f93184295f9205c435eb0f282ab2313be",
+    "bytes": 550692,
+    "filename": "辩证思维中对传统的扬弃 - Klaus Düsing.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783770552108/e1017e757e2f6f38c0c2cc97d076198f93184295f9205c435eb0f282ab2313be.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783770552108/e1017e757e2f6f38c0c2cc97d076198f93184295f9205c435eb0f282ab2313be.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/19bpb69483-_r3FRY5LcR6w",
+        "code": "4wf4",
+        "fileSha256": "e1017e757e2f6f38c0c2cc97d076198f93184295f9205c435eb0f282ab2313be",
+        "verifiedAt": "2026-12-03T11:09:19.321Z",
+        "meta": {
+          "fsId": "199143704761638",
+          "shareId": "724310473",
+          "path": "/yuuko-library/books/9783770552108/e1017e757e2f6f38c0c2cc97d076198f93184295f9205c435eb0f282ab2313be/辩证思维中对传统的扬弃 - Klaus Düsing.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-03T11:05:23.515Z",
+  "updatedAt": "2026-12-03T11:05:23.515Z"
+}
