@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "9783110444018",
+  "title": "康德辞典",
+  "authors": [
+    "Marcus Willaschek",
+    "Jürgen Stolzenberg",
+    "Georg Mohr",
+    "Stefano Bacin"
+  ],
+  "description": "本书是德古意特出版社2015年出版的三卷本《康德辞典》，由维拉舍克、施托尔岑贝格、莫尔和巴钦主编，二十多个国家的两百余位学者参与撰写，共收录2395个条目。辞典以当代康德研究为基础，系统解释康德哲学的核心术语、与康德思想相关的人物以及康德本人刊行或授权的著作，并附缩略语表、作者名录、康德著作版本目录与参考文献，是查考康德概念、核对文本出处和了解研究现状的大型工具书。",
+  "subjects": [
+    "康德",
+    "德国观念论",
+    "哲学史",
+    "认识论",
+    "形而上学"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9783110444018/337a4455116cb15a0c62b60212c76ca4b16f2e568c876dc1b98f66361afb1468.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "f8de95d859668d4f80ec8169b9c653025d588b8a38db3bafd631f4354694347b",
+    "bytes": 5882217,
+    "filename": "康德辞典 - Marcus Willaschek & Jürgen Stolzenberg & Georg Mohr & Stefano Bacin.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783110444018/f8de95d859668d4f80ec8169b9c653025d588b8a38db3bafd631f4354694347b.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783110444018/f8de95d859668d4f80ec8169b9c653025d588b8a38db3bafd631f4354694347b.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1LYhhBVfywvawTtGXnbWwPQ",
+        "code": "kog9",
+        "fileSha256": "f8de95d859668d4f80ec8169b9c653025d588b8a38db3bafd631f4354694347b",
+        "verifiedAt": "2026-12-05T23:43:39.627Z",
+        "meta": {
+          "fsId": "341593479833856",
+          "shareId": "61036199221",
+          "path": "/yuuko-library/books/9783110444018/f8de95d859668d4f80ec8169b9c653025d588b8a38db3bafd631f4354694347b/康德辞典 - Marcus Willaschek & Jürgen Stolzenberg & Georg Mohr & Stefano Bacin.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-05T23:40:06.028Z",
+  "updatedAt": "2026-12-05T23:40:06.028Z"
+}

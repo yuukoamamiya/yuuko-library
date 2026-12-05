@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "9783770534371",
+  "title": "和棋的哲学",
+  "authors": [
+    "Klaus Vieweg"
+  ],
+  "description": "本书为克劳斯·菲韦格所著的哲学研究专著，1999年由威廉·芬克出版社出版，收入“耶拿-索菲亚”丛书。作者在导言中回顾了与恩斯特·贝勒围绕施莱格尔与黑格尔之争展开的学术探讨，聚焦1802年前耶拿时期早期浪漫派与德国唯心论对怀疑论及否定性的理解。全书结合康德二律背反学说、柏拉图《巴门尼德篇》、塞克斯都·恩披里科的等值原理与怀疑论论式，以及休谟—里德之争和舒尔茨《埃奈西德穆》引发的讨论，考察青年黑格尔的怀疑论方法及施莱格尔先验诗学与黑格尔怀疑论观的关联。",
+  "subjects": [
+    "黑格尔",
+    "怀疑论",
+    "德国观念论",
+    "早期浪漫派"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9783770534371/4a13d7a7e2a9623b5b6195dc4f57567dad7fd93da0475fec2b303594ca90a5d1.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "bf4a7ca7116b5c002d38acaa591a88ad1ce97ad33588cd1434380068c9ca6912",
+    "bytes": 461431,
+    "filename": "和棋的哲学 - Klaus Vieweg.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783770534371/bf4a7ca7116b5c002d38acaa591a88ad1ce97ad33588cd1434380068c9ca6912.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783770534371/bf4a7ca7116b5c002d38acaa591a88ad1ce97ad33588cd1434380068c9ca6912.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1fq4jxGwHZeef2Rk2Wts6aQ",
+        "code": "gkjg",
+        "fileSha256": "bf4a7ca7116b5c002d38acaa591a88ad1ce97ad33588cd1434380068c9ca6912",
+        "verifiedAt": "2026-12-05T23:41:55.842Z",
+        "meta": {
+          "fsId": "661361329250735",
+          "shareId": "51091260637",
+          "path": "/yuuko-library/books/9783770534371/bf4a7ca7116b5c002d38acaa591a88ad1ce97ad33588cd1434380068c9ca6912/和棋的哲学 - Klaus Vieweg.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-05T23:40:06.028Z",
+  "updatedAt": "2026-12-05T23:40:06.028Z"
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "9783534168958",
+  "title": "黑格尔辞典",
+  "authors": [
+    "Paul Cobben",
+    "Paul Cruysberghs",
+    "Peter Jonkers",
+    "Lu De Vos"
+  ],
+  "description": "本书是由保罗·科本、保罗·克鲁伊斯贝尔赫斯、彼得·容克斯与卢·德·沃斯主编、五十余位黑格尔学者合作撰写的黑格尔辞典，2006年由科学图书协会（WBG）出版。全书五章：第一章以生平与著作为线索勾勒黑格尔思想发展并附总参考文献；第二章按著作逐一设条；第三章按字母顺序解释其核心概念；第四章为概念索引；第五章列出黑格尔著作与讲演录并附引用缩写表，书末附作者名录，是查考黑格尔术语与文本的工具书。",
+  "subjects": [
+    "黑格尔",
+    "德国古典哲学",
+    "哲学辞典"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9783534168958/8f5526aee683c2f6ef21915159da26591d38dc7d0c114e234f0e620d28f24a3b.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "4eb299255eaf0c57dc0f80f2a879fcddab1a90dc73b0c134b76a9f63ba5eed32",
+    "bytes": 913992,
+    "filename": "黑格尔辞典 - Paul Cobben & Paul Cruysberghs & Peter Jonkers & Lu De Vos.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783534168958/4eb299255eaf0c57dc0f80f2a879fcddab1a90dc73b0c134b76a9f63ba5eed32.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783534168958/4eb299255eaf0c57dc0f80f2a879fcddab1a90dc73b0c134b76a9f63ba5eed32.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1O0FZNh0vdoQSCx4XmpquIQ",
+        "code": "0taw",
+        "fileSha256": "4eb299255eaf0c57dc0f80f2a879fcddab1a90dc73b0c134b76a9f63ba5eed32",
+        "verifiedAt": "2026-12-05T23:44:07.393Z",
+        "meta": {
+          "fsId": "240927546113826",
+          "shareId": "57018207825",
+          "path": "/yuuko-library/books/9783534168958/4eb299255eaf0c57dc0f80f2a879fcddab1a90dc73b0c134b76a9f63ba5eed32/黑格尔辞典 - Paul Cobben & Paul Cruysberghs & Peter Jonkers & Lu De Vos.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-05T23:40:06.028Z",
+  "updatedAt": "2026-12-05T23:40:06.028Z"
+}
