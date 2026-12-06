@@ -11,7 +11,7 @@
 5. `r2 check` → 单本样本 `r2 upload --book` → 整批 `r2 upload --plan`；报告必须 `verified`。
 6. `pages prepare --plan --report` → deploy → verify。这一步先把新书目同步到正式书目，此时网盘镜像为空。
 7. 百度：`baidu status` / `prepare` → `publish`。确认新分享存在后，再删除旧分享和旧文件；旧 R2 对象也在新对象验证后删除。
-8. 提交 `catalog/` 和 `public/covers/`；用户要求 push 时先 `pages prepare --site-only` 并核对快照，push 后 deploy、verify。最后按书抽查 `maintenance health`。
+8. 提交 `catalog/` 和 `public/covers/` 并自动 push：push 前 `pages prepare --site-only` 并核对快照，push 后 deploy、verify。最后按书抽查 `maintenance health`。
 
 批量替换的关键是顺序：**新对象先验证，旧对象后删除；先同步正式书目，再写网盘镜像；最后重建一次站点。**
 
@@ -252,9 +252,9 @@ HTTPS_PROXY=http://127.0.0.1:10809 HTTP_PROXY=http://127.0.0.1:10809 NODE_USE_EN
 | 远端明确 failure / canceled | 查明原因后才用 `deploy --retry` |
 | 本地书目同步中断 | 对同一 RELEASE 重跑 verify；源码或书目改动可能阻止覆盖 |
 
-Pages deploy 成功不等于线上验证完成。若用户明确要求 push，且待推送内容影响网页产物，主代理先 `prepare --site-only`，验收后 push，再 deploy 与 verify；纯文档不触发部署。此授权不包括 R2 上传、分享或文件清理。部署结果未知时先查 status 和线上状态，不重复提交。
+Pages deploy 成功不等于线上验证完成。任务产生需入库的改动且验收通过后，主代理自动提交并 push，无需再次确认；用户明确要求不提交或不推送时照办。待推送内容影响网页产物时先 `prepare --site-only`，push 后 deploy 与 verify；纯文档只 push、不触发部署。push 不改变 R2 上传、分享或文件清理的授权要求。部署结果未知时先查 status 和线上状态，不重复提交。
 
-批量含网盘时会有两次部署：第一次在 R2 上传后用 `prepare --plan --report` + deploy + verify 同步正式书目；百度 publish 写入 mirrors 后，提交 `catalog/` 和 `public/covers/`，再 `prepare --site-only` + deploy + verify。部署要求 clean commit；dirty 报错会列出前 10 个路径。需要 push 时先 fetch 并核对 `git log origin/main..HEAD`，push 后再做最终部署。
+批量含网盘时会有两次部署：第一次在 R2 上传后用 `prepare --plan --report` + deploy + verify 同步正式书目；百度 publish 写入 mirrors 后，提交 `catalog/` 和 `public/covers/`，再 `prepare --site-only` + deploy + verify。部署要求 clean commit；dirty 报错会列出前 10 个路径。push 前先 fetch 并核对 `git log origin/main..HEAD`，push 后再做最终部署。
 
 ## 线上体检与本地清理盘点
 

@@ -19,7 +19,7 @@
 ## 操作边界
 
 - 先完成本地改动并给出可审阅结果。上传 R2、创建网盘分享/发布镜像、Pages 部署和文件清理都需要本次会话明确授权；已有授权不重复询问。
-- 用户明确要求 push，且本次待推送内容影响站点产物时，该要求同时授权构建、部署和线上验证：push 前 `pages prepare --site-only` 并核对快照；push 后 deploy、verify 并同步正式书目。纯文档变更不触发部署。
+- 推送默认自动执行：任务产生需入库的改动且验收通过后，由主代理直接提交并 push，无需再次征求授权；用户明确要求不提交或不推送时照办。push 前 fetch 并核对未推送范围，影响站点产物时完成构建、部署和线上验证：push 前 `pages prepare --site-only` 并核对快照；push 后 deploy、verify 并同步正式书目。纯文档变更只 push，不触发部署。R2 上传、网盘分享和文件清理仍按本次任务授权执行。
 - `book` prepare/preview/validate/status 是本地步骤；R2 upload 会公开文件；Pages deploy 会发布网页。每个阶段分别验证，不以本地成功代替线上完成。
 - 正常上架从 EPUB metadata 生成页面，依次完成 R2 上传与公开文件完整校验，再经 Pages 发布与线上验证；常规流程不包含网盘镜像。镜像通过 `downloads.mirrors` 的 provider 记录，百度只是已注册 provider 之一；镜像发布仅在用户另行授权时执行，发布后统一重建一次站点（`pages prepare --site-only`、deploy、verify）。书籍 ID、版本类型、模型和分类依据 metadata 与既有规则确定；信息不足时向维护者确认，不捏造。
 - R2 上传后核对公开 GET 的完整 SHA-256、大小、MIME 和文件名；multipart ETag 不是 SHA-256。
@@ -36,7 +36,7 @@
 1. 主代理检查分支、`git status --short` 与已有修改，确定任务范围和验收标准；不覆盖、不清理或纳入无关修改。
 2. 代码或文档实施使用 GPT-6 Luna Codex 子代理。实施者按任务范围修改、自测，并仅选择性暂存和提交本任务改动；不得 `git add .`，不得 push。用户明确要求不提交时照办。
 3. 主代理独立审阅本任务实际 diff 和检查证据，再运行适用检查。代码改动运行相关检查与可用的 DeepSec 离线扫描；纯文档运行 `npm run verify -- --docs`，检查链接、命令、术语和 diff 空白。
-4. 只有主代理在用户明确要求 push 时才可推送。push 前 fetch，核对全部未推送提交范围、diff 与敏感信息，只推已验收的本任务改动。push/deploy 结果不明时先查询，不重复提交。
+4. 主代理在任务验收通过后自动提交并 push，无需用户再次确认。push 前 fetch，核对全部未推送提交范围、diff 与敏感信息，只推已验收的本任务改动。用户明确要求不提交或不推送时照办。push/deploy 结果不明时先查询，不重复提交。
 5. 本地文件清理必须先核对精确目标并取得本次明确授权；只读 `cleanup-preview` 不构成清理授权。
 
 ## 待办
