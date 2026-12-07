@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "9780333999332",
+  "title": "新辩证法与政治经济学",
+  "authors": [
+    "Robert Albritton",
+    "John Simoulidis"
+  ],
+  "description": "本书由罗伯特·阿尔布里顿与约翰·西穆利迪斯主编，2003年由帕尔格雷夫·麦克米伦出版，收录导论及十一章论文，各章最初提交于 2001 年在约克大学举行的研讨会。全书围绕辩证法在马克思主义政治经济学中的地位展开，讨论系统辩证法与历史辩证法、资本的“恶无限性”、马克思主义全球化理论、有机系统辩证法、卢卡奇与资本主义批判、从黑格尔到马克思的资本辩证法、使用价值以及辩证理性的特殊性等议题，是英语世界系统辩证法讨论的代表性文集。",
+  "subjects": [
+    "马克思主义政治经济学",
+    "辩证法",
+    "系统辩证法",
+    "政治经济学批判"
+  ],
+  "categories": [
+    "political-economy"
+  ],
+  "cover": "/covers/9780333999332/12fef0e28f8a80c8f8057ac9eab8926e82ecfd29e572f5650d5e77c6fbe8f766.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "1cc5eeafc94b0d3ca5df2075a49ea25ecc8ccc400707ca682725a24504086833",
+    "bytes": 1735571,
+    "filename": "新辩证法与政治经济学 - Robert Albritton & John Simoulidis.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9780333999332/1cc5eeafc94b0d3ca5df2075a49ea25ecc8ccc400707ca682725a24504086833.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780333999332/1cc5eeafc94b0d3ca5df2075a49ea25ecc8ccc400707ca682725a24504086833.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1-tM880i5c4kDgmDIC5lOrQ",
+        "code": "3kcg",
+        "fileSha256": "1cc5eeafc94b0d3ca5df2075a49ea25ecc8ccc400707ca682725a24504086833",
+        "verifiedAt": "2026-12-07T10:37:55.924Z",
+        "meta": {
+          "fsId": "346568035062936",
+          "shareId": "58689243435",
+          "path": "/yuuko-library/books/9780333999332/1cc5eeafc94b0d3ca5df2075a49ea25ecc8ccc400707ca682725a24504086833/新辩证法与政治经济学 - Robert Albritton & John Simoulidis.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-07T10:33:45.919Z",
+  "updatedAt": "2026-12-07T10:33:45.919Z"
+}

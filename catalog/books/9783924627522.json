@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "9783924627522",
+  "title": "价值形式辩证法",
+  "authors": [
+    "Hans-Georg Backhaus"
+  ],
+  "description": "本书是德国“新马克思阅读”代表人物汉斯-格奥尔格·巴克豪斯研究马克思价值理论的文集，1997年由弗莱堡的 ça ira 出版社出版。全书以《资本论》第一卷的价值形式分析为中心，收录《论价值形式辩证法》《重构马克思价值理论的材料》等论文，讨论抽象劳动、价值形式与货币的先验结构、商品拜物教以及马克思对国民经济学范畴的批判，并附文献目录，是价值形式讨论的经典文献。",
+  "subjects": [
+    "价值形式",
+    "马克思主义政治经济学",
+    "政治经济学批判",
+    "新马克思阅读"
+  ],
+  "categories": [
+    "political-economy"
+  ],
+  "cover": "/covers/9783924627522/132fc6292440174c5c5c82404e28b27806daf15e6c62f6154d7ef7e023dfc5c7.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "8c96eaf50c1bac0c206ee56f67bcaa9c923da17a03e0a019e16fae0f0b68b8e7",
+    "bytes": 572995,
+    "filename": "价值形式辩证法 - Hans-Georg Backhaus.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783924627522/8c96eaf50c1bac0c206ee56f67bcaa9c923da17a03e0a019e16fae0f0b68b8e7.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783924627522/8c96eaf50c1bac0c206ee56f67bcaa9c923da17a03e0a019e16fae0f0b68b8e7.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1kpDCstCj7Z6DdqGDUCXy-g",
+        "code": "m1cp",
+        "fileSha256": "8c96eaf50c1bac0c206ee56f67bcaa9c923da17a03e0a019e16fae0f0b68b8e7",
+        "verifiedAt": "2026-12-07T10:36:51.325Z",
+        "meta": {
+          "fsId": "959009554523270",
+          "shareId": "26036825580",
+          "path": "/yuuko-library/books/9783924627522/8c96eaf50c1bac0c206ee56f67bcaa9c923da17a03e0a019e16fae0f0b68b8e7/价值形式辩证法 - Hans-Georg Backhaus.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-07T10:33:45.919Z",
+  "updatedAt": "2026-12-07T10:33:45.919Z"
+}

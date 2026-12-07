@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "9783050057231",
+  "title": "怀疑论与形而上学",
+  "authors": [
+    "Markus Gabriel"
+  ],
+  "description": "本书由马库斯·加布里埃尔主编，2012年由柏林科学院出版社（Akademie Verlag）作为《德国哲学杂志》特刊第 28 卷出版。全书除主编导论外收录十四篇专题论文，作者包括詹姆斯·科南特、安东·弗里德里希·科赫、迈克尔·威廉姆斯、汉斯·斯卢加、延斯·哈夫瓦森、多米尼克·佩尔勒与迈克尔·N. 福斯特等。各篇围绕怀疑论的诸种形态、外部世界与世界问题、形而上学实在论、皮浪主义、维特根斯坦与黑格尔等主题，从古代怀疑论一直讨论到后康德哲学。",
+  "subjects": [
+    "怀疑论",
+    "形而上学",
+    "皮浪主义",
+    "哲学史"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9783050057231/9b2e9c36742448a5e13d3cec160de48bc547f6c51395023694cb1205a5627c70.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "f9711db78642481bd3b8207b540d6e1ce8f9ad05d3b01d5f3f6f2ab4eef63045",
+    "bytes": 632264,
+    "filename": "怀疑论与形而上学 - Markus Gabriel.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783050057231/f9711db78642481bd3b8207b540d6e1ce8f9ad05d3b01d5f3f6f2ab4eef63045.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783050057231/f9711db78642481bd3b8207b540d6e1ce8f9ad05d3b01d5f3f6f2ab4eef63045.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1aNGgoPXjoLa_85exOl_UFA",
+        "code": "yeua",
+        "fileSha256": "f9711db78642481bd3b8207b540d6e1ce8f9ad05d3b01d5f3f6f2ab4eef63045",
+        "verifiedAt": "2026-12-07T10:37:17.394Z",
+        "meta": {
+          "fsId": "956698765716456",
+          "shareId": "34919706653",
+          "path": "/yuuko-library/books/9783050057231/f9711db78642481bd3b8207b540d6e1ce8f9ad05d3b01d5f3f6f2ab4eef63045/怀疑论与形而上学 - Markus Gabriel.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-07T10:33:45.919Z",
+  "updatedAt": "2026-12-07T10:33:45.919Z"
+}

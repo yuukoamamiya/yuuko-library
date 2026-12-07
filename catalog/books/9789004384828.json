@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "9789004384828",
+  "title": "资本的辩证法",
+  "authors": [
+    "Thomas T. Sekine"
+  ],
+  "description": "本书是宇野学派经济学家关根友彦（Thomas T. Sekine）以英文写成的两卷本著作，2020年由布里尔出版社收入“历史唯物主义丛书”第 185 卷出版。全书以宇野弘藏的经济学方法为基础，由导论与流通论（资本的存在）、生产论（资本的本质）、分配论（资本的概念）三编构成，系统重构《资本论》的逻辑结构，论证“资本的辩证法”作为自足理论体系的独立性，是宇野学派体系辩证法的代表作。",
+  "subjects": [
+    "马克思主义经济学",
+    "宇野学派",
+    "资本",
+    "资本主义",
+    "历史唯物主义"
+  ],
+  "categories": [
+    "political-economy"
+  ],
+  "cover": "/covers/9789004384828/0398a60a0e6149414cdb85dc2e61b05c76e7036a109363ad3a06724c392fbead.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "e17bb0ee40cf7035fc4bbdfec1760e11c644f09483b27063dddefd25b3479e3a",
+    "bytes": 2660266,
+    "filename": "资本的辩证法 - Thomas T. Sekine.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9789004384828/e17bb0ee40cf7035fc4bbdfec1760e11c644f09483b27063dddefd25b3479e3a.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9789004384828/e17bb0ee40cf7035fc4bbdfec1760e11c644f09483b27063dddefd25b3479e3a.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1KQaYWT-7NgfvKh45QL-aKQ",
+        "code": "lwo2",
+        "fileSha256": "e17bb0ee40cf7035fc4bbdfec1760e11c644f09483b27063dddefd25b3479e3a",
+        "verifiedAt": "2026-12-07T10:38:50.775Z",
+        "meta": {
+          "fsId": "181800847627956",
+          "shareId": "54693574298",
+          "path": "/yuuko-library/books/9789004384828/e17bb0ee40cf7035fc4bbdfec1760e11c644f09483b27063dddefd25b3479e3a/资本的辩证法 - Thomas T. Sekine.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-07T10:33:45.919Z",
+  "updatedAt": "2026-12-07T10:33:45.919Z"
+}

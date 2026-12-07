@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "9783320024079",
+  "title": "马克思中的黑格尔——辩证批判与解放理论研究",
+  "authors": [
+    "Andreas Arndt"
+  ],
+  "description": "本书是德国哲学家安德烈亚斯·阿恩特（Andreas Arndt）关于马克思与黑格尔哲学关系的论文集。马克思既是黑格尔的学生，也是其批判者：他在政治经济学批判中援引黑格尔的思想形态，却将其基础批判为唯心主义，而未建构出唯物主义辩证法的哲学替代方案。作者在书中提出核心论点：马克思对黑格尔的批判源于对其《逻辑学》地位的误解，而马克思对黑格尔的借鉴恰恰可以在黑格尔哲学自身的框架内得到解释。全书围绕“马克思中究竟有多少黑格尔”这一核心问题，探讨了马克思与青年黑格尔派的关系、辩证批判概念、解放理论，以及马克思主义传统中关于黑格尔的代表性立场。",
+  "subjects": [
+    "黑格尔",
+    "马克思主义",
+    "青年黑格尔派",
+    "辩证批判",
+    "解放理论"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9783320024079/bba1a83b78d105ef04dfd9124def2bd35acf8a420b2ad245754f868b6a58e432.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "3af8acd061e0ba9a6d7593c7e9d5f8c2560e2f7f2d8e03db3009d9c90e276ae4",
+    "bytes": 672134,
+    "filename": "马克思中的黑格尔——辩证批判与解放理论研究 - Andreas Arndt.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783320024079/3af8acd061e0ba9a6d7593c7e9d5f8c2560e2f7f2d8e03db3009d9c90e276ae4.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783320024079/3af8acd061e0ba9a6d7593c7e9d5f8c2560e2f7f2d8e03db3009d9c90e276ae4.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1TLzXZ-kmiioCwRHoUFlMJg",
+        "code": "yayv",
+        "fileSha256": "3af8acd061e0ba9a6d7593c7e9d5f8c2560e2f7f2d8e03db3009d9c90e276ae4",
+        "verifiedAt": "2026-12-07T10:39:15.004Z",
+        "meta": {
+          "fsId": "794942643550689",
+          "shareId": "18210397920",
+          "path": "/yuuko-library/books/9783320024079/3af8acd061e0ba9a6d7593c7e9d5f8c2560e2f7f2d8e03db3009d9c90e276ae4/马克思中的黑格尔——辩证批判与解放理论研究 - Andreas Arndt.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-07T10:33:45.919Z",
+  "updatedAt": "2026-12-07T10:33:45.919Z"
+}
