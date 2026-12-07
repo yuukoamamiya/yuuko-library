@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
+import { readFile, mkdir } from 'node:fs/promises';
 import { loadEnvFile } from 'node:process';
 import path from 'node:path';
 import { HeadBucketCommand, HeadObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
@@ -7,14 +7,17 @@ import { downloadOrigin, transferBook, TransferError, type ObjectStore } from '.
 import type { Book } from '../../src/lib/books.ts';
 import { requireCurrentPlan, planDir, type Plan } from '../book/plan.ts';
 import type { UploadReport } from './report.ts';
+import { writeFileAtomically } from '../atomic.ts';
 import { withFileLock } from '../locks.ts';
-import { errorCodeOf, httpStatusOf } from '../errors.ts';
+import { errorCodeOf, httpStatusOf, ToolError } from '../errors.ts';
 
 export function safeMessage(error: unknown): string {
   if (error instanceof TransferError) return error.message;
   const status = httpStatusOf(error);
-  return status === 401 || status === 403 ? 'R2 认证失败或桶权限不足'
-    : status === 404 ? 'R2 存储桶或对象不存在' : 'R2 操作失败；请检查网络、权限和本地配置';
+  if (status === 401 || status === 403) return 'R2 认证失败或桶权限不足';
+  if (status === 404) return 'R2 存储桶或对象不存在';
+  if (error instanceof ToolError) return error.message;
+  return 'R2 操作失败；请检查网络、权限和本地配置';
 }
 function failureRecord(error: unknown) {
   return { message: safeMessage(error), code: errorCodeOf(error, 'r2.unknown'), ...(httpStatusOf(error) === undefined ? {} : { httpStatus: httpStatusOf(error) }) };
@@ -90,7 +93,7 @@ export async function executeR2(root: string, command: string, planId?: string, 
     const origin = downloadOrigin(context.config.downloadsUrl);
     const books = bookId ? plan.books.filter(book => book.id === bookId) : [...plan.books];
     if (!books.length) throw new TransferError('计划中没有指定书籍');
-    const pilot = books.find(book => book.id === 'mute-compulsion') ?? books[0];
+    const pilot = books[0];
     const ordered = [pilot, ...books.filter(book => book.id !== pilot.id)];
     const store = hooks.store ?? objectStore(client!, context.settings.bucket);
     const reportDir = hooks.reportDir ?? path.join(root, '.local/uploads');
@@ -107,7 +110,7 @@ export async function executeR2(root: string, command: string, planId?: string, 
       const value = JSON.stringify(report, null, 2) + '\n';
       queue = queue.then(async () => {
         if (hooks.writeReport) await hooks.writeReport(reportPath, value);
-        else { await writeFile(reportPath + '.tmp', value, 'utf8'); await rename(reportPath + '.tmp', reportPath); }
+        else await writeFileAtomically(reportPath, value);
       })
         .catch(error => {
           // Preserve transfer facts, but never report success when persistence failed.
@@ -137,9 +140,14 @@ export async function executeR2(root: string, command: string, planId?: string, 
         // The first object must pass a complete public GET before starting the batch.
         if (await run(ordered[0])) {
           const rest = ordered.slice(1);
-          const shardCount = Math.min(3, rest.length);
-          const shards = Array.from({ length: shardCount }, (_, index) => rest.filter((_, position) => position % shardCount === index));
-          await Promise.all(shards.map(async shard => { for (const book of shard) await run(book); }));
+          let cursor = 0;
+          const concurrency = Math.min(3, rest.length);
+          await Promise.all(Array.from({ length: concurrency }, async () => {
+            while (cursor < rest.length) {
+              const book = rest[cursor++];
+              await run(book);
+            }
+          }));
         }
         report.status = report.failures.length || report.verified.length !== books.length ? 'failed' : 'verified';
         report.finishedAt = new Date().toISOString(); await checkpoint();

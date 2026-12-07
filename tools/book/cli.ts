@@ -12,7 +12,7 @@ const ROOT = process.env.BOOK_SITE_ROOT
   ? path.resolve(process.env.BOOK_SITE_ROOT)
   : fileURLToPath(new URL('../../', import.meta.url));
 const jsonRead = async (file: string) => JSON.parse(await readFile(file, 'utf8'));
-const HELP = `本地上架工具（尚未实现云发布）
+const HELP = `本地上架工具
   prepare --id ISBN13 --epub FILE --model MODEL [--category ID] [--update]
   prepare --id ISBN13 --epub FILE --kind transcription [--category ID]
   prepare --manifest FILE  # JSON 数组；批量准备为一个审核计划
@@ -24,6 +24,8 @@ const HELP = `本地上架工具（尚未实现云发布）
   分类ID：philosophy / politics-society / political-economy / history / culture-media / language-translation。
   所有命令可附加 --json；只有本地文件操作，不上传或部署。`;
 
+let activeCommand = process.argv.slice(2).find(arg => !arg.startsWith('-')) ?? null;
+
 async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, strict: true, options: {
     id: { type: 'string' }, epub: { type: 'string' }, model: { type: 'string' }, kind: { type: 'string' },
@@ -33,6 +35,7 @@ async function main() {
   } });
   if (values.help || !positionals.length) { console.log(HELP); return; }
   const command = assertSingleCommand(positionals);
+  activeCommand = command;
   let data: unknown; let plan: Plan | undefined; let status = 'ok';
   let outputPlanId: string | null = null;
   let outputWarnings: string[] = [];
@@ -93,7 +96,7 @@ async function main() {
 main().catch(error => {
   const code = exitCodeOf(error, 4);
   const message = (error as Error).message;
-  if (process.argv.includes('--json')) console.log(JSON.stringify({ schemaVersion: 1, command: process.argv[2],
+  if (process.argv.includes('--json')) console.log(JSON.stringify({ schemaVersion: 1, command: activeCommand,
     planId: null, status: 'failed', data: null, warnings: [], error: { code, message } }));
   else process.stderr.write(`错误：${message}\n`);
   process.exitCode = code;

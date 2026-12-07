@@ -132,7 +132,7 @@ MSYS_NO_PATHCONV=1 BAIDUPCS_GO_CONFIG_DIR="$CONFIG" "$APP" rm "/yuuko-library/bo
 ### 中断、锁与已知误报
 
 - 换对话窗口或 agent 续跑前，先看本地状态：计划在 `.local/plans/<PLAN>/`，R2 报告在 `.local/uploads/`，发布快照在 `.local/releases/`，百度进度在 `.local/baidu/journal.json`。按已有状态续跑，不重复上传或重复创建分享。
-- 百度进程被中断后可能残留 `.local/baidu/project.lock` 和 `journal.json.lock`。先读锁内 PID，用 `tasklist /FI "PID eq PID"` 或 `ps -p PID` 确认进程已退出，再删除这两个锁文件；进程仍存在时不要删。
+- 百度进程被中断后可能残留 `.local/baidu/project.lock`、`.local/baidu/journal.json.lock`、`.local/baidu/archive-journal.json.lock` 或 `.local/baidu/archives/<id>/<sha>/<name>.rar.lock`。先读锁内 PID，用 `tasklist /FI "PID eq PID"` 或 `ps -p PID` 确认进程已退出，再删除锁文件；进程仍存在时不要删。
 - 百度 publish 中断时先看 `status`：`uploaded` 会续跑上传回读，`uncertain` 必须人工核对 `share list` 后再 `recover`，不能盲目重发。
 
 ## RSS 订阅
@@ -267,7 +267,7 @@ npm run maintenance -- cleanup-preview
 
 `health` 只读检查正式书目对应的网页、索引、详情、封面与下载，并默认逐条调用已注册 provider 的匿名检查（百度为 PCS 提取码 challenge endpoint）。该挑战不下载文件，不等于完整内容 SHA 验证。下载默认用 HEAD 检查响应头；只有 `--full-download` 才读取完整文件并核对大小与 SHA。`--book ID` 是样本检查，不能称全馆通过；`--skip-provider PROVIDER` 跳过指定 provider，`--skip-baidu` 是 `--skip-provider baidu` 的别名。未知 provider 只计为未配置并给出警告。
 
-`cleanup-preview` 只读盘点 `.local` 快照，不移动或删除文件；近期快照、活跃/不确定状态、依赖闭包和最近两份成功发布受保护。当前存在未知旧快照证据，需先人工核对来源与依赖；在核实前不清理。若未来需要实际清理，须逐项列出精确目标并获得本次明确授权。旧 EPUB 由维护者手动保存在 Calibre；本工具不清理旧 EPUB 或远端 R2 对象。
+`cleanup-preview` 只读盘点 `.local` 快照，不移动或删除文件；近期快照、活跃/不确定状态、依赖闭包、当前线上版本以及除当前线上外最近两份已验证成功发布受保护。当前存在未知旧快照证据，需先人工核对来源与依赖；在核实前不清理。若未来需要实际清理，须逐项列出精确目标并获得本次明确授权。旧 EPUB 由维护者手动保存在 Calibre；本工具不清理旧 EPUB 或远端 R2 对象。
 
 ## 评论区管理
 

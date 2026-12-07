@@ -15,7 +15,8 @@ export interface LlmsOptions {
   categories: readonly { id: string; label: string }[];
 }
 
-const absolute = (siteUrl: string, value: string) => new URL(value, siteUrl).href;
+const absolute = (siteUrl: string, value: string) =>
+  new URL(value, siteUrl).href.replace(/[()]/gu, char => (char === '(' ? '%28' : '%29'));
 const linkText = (value: string) => value.replace(/[[\]]/gu, character => `\\${character}`);
 const collapse = (value: string) => value.replace(/\s+/gu, ' ').trim();
 const truncate = (value: string, limit: number) => {
@@ -24,24 +25,26 @@ const truncate = (value: string, limit: number) => {
 };
 
 function bookLine(book: Book, siteUrl: string): string {
-  const details = [book.authors.join('、') || '作者未提供'];
+  const title = collapse(book.title);
+  const authors = book.authors.map(collapse).filter(Boolean);
+  const details = [authors.join('、') || '作者未提供'];
   details.push(isIsbn13(book.id) ? `ISBN ${book.id}` : `馆藏编号 ${book.id}`);
   details.push(book.edition.kind === 'ai-translation'
-    ? `AI 翻译（${book.edition.model}）`
+    ? `AI 翻译（${collapse(book.edition.model)}）`
     : '中文出版物转录');
   const updated = (book.updatedAt ?? book.publishedAt)?.slice(0, 10);
   if (updated) details.push(`更新 ${updated}`);
   const summary = truncate(collapse(book.description), 120);
   if (summary) details.push(summary);
-  return `- [${linkText(book.title)}](${absolute(siteUrl, bookPath(book.id))})：${details.join('；')}`;
+  return `- [${linkText(title)}](${absolute(siteUrl, bookPath(book.id))})：${details.join('；')}`;
 }
 
 function authorLine(author: AuthorGroup, siteUrl: string): string {
   const kinds = `AI 译本 ${author.kindCounts['ai-translation']}、中文出版物转录 ${author.kindCounts.transcription}`;
   const aliases = author.aliases.length > 0
-    ? `；其他署名：${author.aliases.map(linkText).join('、')}`
+    ? `；其他署名：${author.aliases.map(alias => linkText(collapse(alias))).join('、')}`
     : '';
-  return `- [${linkText(author.name)}](${absolute(siteUrl, authorPath(author.id))})：${author.books.length} 本（${kinds}${aliases}）`;
+  return `- [${linkText(collapse(author.name))}](${absolute(siteUrl, authorPath(author.id))})：${author.books.length} 本（${kinds}${aliases}）`;
 }
 
 /** Build `/llms.txt` (llmstxt.org style) so generative engines can read the collection. */

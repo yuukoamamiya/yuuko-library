@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readCatalog } from '../catalog.ts';
 import { runHealth } from './health.ts';
+import { MIRROR_HEALTH } from './mirror-health.ts';
 import { makeCleanupPreview } from './cleanup.ts';
 import { verify as runVerify } from './verify.ts';
 import { assertSingleCommand } from '../cli-args.ts';
@@ -35,6 +36,11 @@ async function main() {
     if (!picked.length) throw new Error('--book 未匹配正式书目 ID');
     const skipProviders = [...(values['skip-provider'] ?? [])];
     if (values['skip-baidu'] && !skipProviders.includes('baidu')) skipProviders.push('baidu');
+    for (const provider of skipProviders) {
+      if (!Object.hasOwn(MIRROR_HEALTH, provider)) {
+        console.warn(`警告：--skip-provider 指定了未注册的 provider：${provider}`);
+      }
+    }
     const summary = await runHealth(root, picked, values.url, values['full-download'] ?? false, timeout, fetch, books, { mirrors: true, skipProviders });
     console.log(JSON.stringify({ ...summary, scope: values.book ? 'sample' : 'catalog', checkedBooks: picked.length, catalogBooks: books.length, fullDownload: values['full-download'] ?? false, mirrorsSkipped: skipProviders }, null, 2));
     process.exitCode = summary.failures.length ? 1 : 0; return;

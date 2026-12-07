@@ -1,5 +1,9 @@
 import { ToolError } from './errors.ts';
 
+export const PAGES_PROJECT_RE = /^[a-z0-9][a-z0-9-]{0,57}[a-z0-9]$/u;
+export const CLOUDFLARE_ACCOUNT_RE = /^[a-f0-9]{32}$/u;
+export const PRODUCTION_BRANCH_RE = /^(?!-)[A-Za-z0-9._/-]{1,100}$/u;
+
 export type PagesConfig = {
   siteUrl: string;
   cloudflareAccountId: string;
@@ -29,21 +33,20 @@ export function validatePagesConfig(value: unknown): PagesConfig {
   if (required.some(field => typeof field !== 'string' || field.length === 0)) {
     throw new ToolError('Cloudflare / Pages 配置中的 siteUrl、cloudflareAccountId、pagesProject、cloudflareZone 和 productionBranch 必须为非空字符串', { code: 'config.invalid' });
   }
-  if (!/^[a-f0-9]{32}$/u.test(config.cloudflareAccountId!)
-    || !/^[a-z0-9][a-z0-9-]{0,57}[a-z0-9]$/u.test(config.pagesProject!)
+  if (!CLOUDFLARE_ACCOUNT_RE.test(config.cloudflareAccountId!)
+    || !PAGES_PROJECT_RE.test(config.pagesProject!)
     || !/^[a-z0-9.-]+$/u.test(config.cloudflareZone!)
-    || !/^[a-z0-9-]+$/u.test(config.productionBranch!)) {
+    || !PRODUCTION_BRANCH_RE.test(config.productionBranch!)) {
     throw new ToolError('Cloudflare / Pages 目标配置无效；请检查 cloudflareAccountId、pagesProject、cloudflareZone 和 productionBranch', { code: 'config.invalid' });
   }
 
   let url: URL;
   try {
-    url = new URL(config.siteUrl ?? '');
+    url = assertHttpsOrigin(config.siteUrl, 'siteUrl');
   } catch {
     throw new ToolError('siteUrl 与 cloudflareZone 配置无效', { code: 'config.invalid' });
   }
-  if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash
-    || !url.hostname.endsWith(`.${config.cloudflareZone}`)) {
+  if (!url.hostname.endsWith(`.${config.cloudflareZone}`)) {
     throw new ToolError('siteUrl 与 cloudflareZone 配置无效', { code: 'config.invalid' });
   }
 

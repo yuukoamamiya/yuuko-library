@@ -5,7 +5,6 @@ import { mirrorLabel, validateMirror } from './mirrors';
 export { type Book, type DownloadMirror, type MirrorArchive } from './book';
 export { editionLabel } from './edition';
 
-export const subjectsOf = (book: Book) => book.subjects;
 export const sizeLabel = (bytes: number) => bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 export const compareByUpdated = (a: Book, b: Book) => (b.updatedAt ?? b.publishedAt ?? '').localeCompare(a.updatedAt ?? a.publishedAt ?? '')

@@ -4,6 +4,8 @@ import { access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { readCatalog } from '../catalog.ts';
 import { readBaidu } from '../../src/lib/baidu.ts';
+import { assertSingleCommand } from '../cli-args.ts';
+import { exitCodeOf } from '../errors.ts';
 import { createRunner, getJournalEntry, loadJournal, locateInputs, recoverUnknownShare, runPublish, BaiduError } from './transfer.ts';
 import { createRarRunner, loadArchiveJournal, prepareArchive, publishArchive, recoverUnknownArchiveShare, type RarRunner } from './archive.ts';
 
@@ -21,11 +23,12 @@ publish --all 是显式批量云写；状态未知时停止，不盲目重复分
 --archive-password 必填；RAR 密码是公开提取码，会写入书目与 manifest。WinRAR 以 -hp 参数接收密码，
 本机进程列表可能短暂可见；不要把账号凭据用作 RAR 密码。
 提取码随分享记录写入本地 journal 与公开书目；账号登录凭据始终留在仓库外。`;
-function createBaiduRunner() {
+async function createBaiduRunner() {
   const app = process.env.LOCALAPPDATA;
   if (!app) throw new BaiduError('LOCALAPPDATA 未设置');
-  return createRunner(path.join(app, 'YuukoLibrary/tools/BaiduPCS-Go-v4.0.2/BaiduPCS-Go.exe'),
-    path.join(app, 'YuukoLibrary/credentials/baidupcs-config'));
+  const exe = path.join(app, 'YuukoLibrary/tools/BaiduPCS-Go-v4.0.2/BaiduPCS-Go.exe');
+  try { await access(exe); } catch { throw new BaiduError(`未找到 BaiduPCS-Go：${exe}`); }
+  return createRunner(exe, path.join(app, 'YuukoLibrary/credentials/baidupcs-config'));
 }
 async function createCheckedRarRunner(): Promise<RarRunner> {
   const rarPath = path.join(process.env.ProgramFiles ?? 'C:/Program Files', 'WinRAR/Rar.exe');
@@ -37,39 +40,38 @@ async function main() {
     help: { type: 'boolean' }, id: { type: 'string' }, all: { type: 'boolean' }, password: { type: 'string' },
     'share-id': { type: 'string' }, code: { type: 'string' }, 'source-sha': { type: 'string' },
     name: { type: 'string' }, 'archive-password': { type: 'string' }, manifest: { type: 'string' },
-    json: { type: 'boolean' },
   } });
-  const command = positionals[0];
-  if (!command || values.help) { console.log(help); return; }
-  if (positionals.length !== 1 || !['status', 'prepare', 'publish', 'recover', 'prepare-archive', 'publish-archive'].includes(command)) throw new Error('命令无效；运行 npm run baidu -- --help');
+  if (values.help || !positionals.length) { console.log(help); return; }
+  const command = assertSingleCommand(positionals);
+  if (!['status', 'prepare', 'publish', 'recover', 'prepare-archive', 'publish-archive'].includes(command)) throw new BaiduError('命令无效；运行 npm run baidu -- --help');
   if (command === 'prepare-archive') {
     if (!values.id || values.all || !values.name || values.manifest || values.password || !values['archive-password']) {
-      throw new Error('prepare-archive 需要 --id、--name 和必填的 --archive-password，不能指定 --all 或分享密码');
+      throw new BaiduError('prepare-archive 需要 --id、--name 和必填的 --archive-password，不能指定 --all 或分享密码');
     }
     const books = await readCatalog(root); const book = books.find(item => item.id === values.id);
-    if (!book) throw new Error(`找不到正式书目 ID：${values.id}`);
+    if (!book) throw new BaiduError(`找不到正式书目 ID：${values.id}`);
     const result = await prepareArchive(root, book, values.name, values['archive-password'], await createCheckedRarRunner());
     console.log(JSON.stringify({ status: 'prepared', manifest: result.manifestPath,
       bookId: result.manifest.bookId, sourceSha256: result.manifest.sourceSha256, archive: result.manifest.archive })); return;
   }
   if (command === 'publish-archive') {
-    if (!values.manifest || values.id || values.all || values.name || values.password || values['archive-password']) throw new Error('publish-archive 仅接受 --manifest FILE');
-    const result = await publishArchive(root, await readCatalog(root), values.manifest, createBaiduRunner(), await createCheckedRarRunner());
+    if (!values.manifest || values.id || values.all || values.name || values.password || values['archive-password']) throw new BaiduError('publish-archive 仅接受 --manifest FILE');
+    const result = await publishArchive(root, await readCatalog(root), values.manifest, await createBaiduRunner(), await createCheckedRarRunner());
     console.log(JSON.stringify(result)); return;
   }
   if (command === 'recover') {
     if (values.all || values.password || values.name || values['archive-password'] || Boolean(values['share-id']) !== Boolean(values.code)) {
-      throw new Error('recover 参数不匹配');
+      throw new BaiduError('recover 参数不匹配');
     }
     if (values.manifest) {
-      if (values.id || !values['share-id'] || !values.code || values['source-sha']) throw new Error('RAR recover 需要 --manifest、--share-id 和 --code');
-      const result = await recoverUnknownArchiveShare(root, await readCatalog(root), values.manifest, createBaiduRunner(),
-        values['share-id'], values.code);
+      if (values.id || !values['share-id'] || !values.code || values['source-sha']) throw new BaiduError('RAR recover 需要 --manifest、--share-id 和 --code');
+      const result = await recoverUnknownArchiveShare(root, await readCatalog(root), values.manifest, await createBaiduRunner(),
+        values['share-id'], values.code, { rarRun: await createCheckedRarRunner() });
       console.log(JSON.stringify(result)); return;
     }
-    if (!values.id) throw new Error('raw recover 需要 --id');
+    if (!values.id) throw new BaiduError('raw recover 需要 --id');
     const book = (await readCatalog(root)).find(item => item.id === values.id);
-    if (!book) throw new Error(`找不到正式书目 ID：${values.id}`);
+    if (!book) throw new BaiduError(`找不到正式书目 ID：${values.id}`);
     const journal = await loadJournal(path.join(root, '.local/baidu/journal.json'));
     const sourceSha = values['source-sha'] ?? book.file.sha256;
     const entry = getJournalEntry(journal, book.id, sourceSha);
@@ -79,19 +81,19 @@ async function main() {
         remotePath: entry.remotePath, fsId: entry.fsId ?? null, attemptedCodeSaved: Boolean(entry.shareId),
         next: '请在百度 share list 中人工核对后，以 --share-id 和 --code 精确认领；不会自动重新 share set' }, null, 2)); return;
     }
-    const result = await recoverUnknownShare(root, book, createBaiduRunner(), values['share-id'], values.code!, { sourceSha256: sourceSha });
+    const result = await recoverUnknownShare(root, book, await createBaiduRunner(), values['share-id'], values.code!, { sourceSha256: sourceSha });
     console.log(JSON.stringify(result)); return;
   }
-  if (values.id && values.all) throw new Error('--id 与 --all 不能同时使用');
-  if (command === 'publish' && !values.id && !values.all) throw new Error('publish 必须显式指定 --id ID 或 --all');
-  if (values.password && (command !== 'publish' || !/^[a-z\d]{4}$/iu.test(values.password))) throw new Error('--password 仅用于 publish，须为4位字母或数字');
-  if (values.name || values['archive-password'] || values.manifest || values['share-id'] || values.code || values['source-sha']) throw new Error('archive/recover 参数仅用于对应命令');
+  if (values.id && values.all) throw new BaiduError('--id 与 --all 不能同时使用');
+  if (command === 'publish' && !values.id && !values.all) throw new BaiduError('publish 必须显式指定 --id ID 或 --all');
+  if (values.password && (command !== 'publish' || !/^[a-z\d]{4}$/iu.test(values.password))) throw new BaiduError('--password 仅用于 publish，须为4位字母或数字');
+  if (values.name || values['archive-password'] || values.manifest || values['share-id'] || values.code || values['source-sha']) throw new BaiduError('archive/recover 参数仅用于对应命令');
   const books = await readCatalog(root);
   const selected = values.id ? books.filter(book => book.id === values.id) : (values.all || command !== 'publish' ? books : []);
-  if (values.id && selected.length !== 1) throw new Error(`找不到正式书目 ID：${values.id}`);
+  if (values.id && selected.length !== 1) throw new BaiduError(`找不到正式书目 ID：${values.id}`);
   const journalFile = path.join(root, '.local/baidu/journal.json'); const journal = await loadJournal(journalFile);
   if (command === 'status') {
-    const inputs = await locateInputs(root, selected);
+    const inputs = await locateInputs(root, selected, { optional: true });
     const archiveJournal = await loadArchiveJournal(path.join(root, '.local/baidu/archive-journal.json'));
     console.log(JSON.stringify({ mode: 'read-only', journals: { rawSchemaVersion: journal.schemaVersion, rawMigrationPending: journal.schemaVersion === 1,
       archiveSchemaVersion: archiveJournal.schemaVersion, archiveMigrationPending: archiveJournal.schemaVersion === 1 }, books: selected.map(book => ({ id: book.id, sha256: book.file.sha256,
@@ -104,7 +106,7 @@ async function main() {
     console.log(JSON.stringify({ mode: 'read-only', books: selected.map(book => ({ id: book.id, sha256: book.file.sha256,
       bytes: book.file.bytes, source: inputs.get(book.id)?.file, state: getJournalEntry(journal, book.id, book.file.sha256)?.state ?? 'ready' })) }, null, 2)); return;
   }
-  const result = await runPublish(root, selected, createBaiduRunner(), { password: values.password });
+  const result = await runPublish(root, selected, await createBaiduRunner(), { password: values.password });
   console.log(JSON.stringify({ status: result.unavailableCount ? 'partial' : 'complete', ...result }));
 }
-main().catch(error => { console.error((error as Error).message); process.exitCode = 1; });
+main().catch(error => { console.error((error as Error).message); process.exitCode = exitCodeOf(error, 1); });

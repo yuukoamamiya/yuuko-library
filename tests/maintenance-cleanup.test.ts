@@ -132,3 +132,44 @@ test('an internal metadata file symlink is unknown and cannot become a candidate
   assert.ok(result.unknown.some(x => x.path.includes('p-linked')));
   assert.notEqual(result.objects.find(x => x.path.endsWith('p-linked'))?.status, 'candidate');
 });
+
+test('handles real deployment-less releases, process publish.lock, failure.json plans, and >2 old published releases', async () => {
+  const root = await fixture();
+  const older = new Date(now - 90 * 86400000);
+  await plan(root, 'p-online', 'published', old);
+  await plan(root, 'p-a', 'published', old);
+  await plan(root, 'p-b', 'published', old);
+  await plan(root, 'p-c', 'published', older);
+  await release(root, 'r-online', 'p-online', 'published', old);
+  await release(root, 'r-a', 'p-a', 'published', old);
+  await release(root, 'r-b', 'p-b', 'published', new Date(now - 70 * 86400000));
+  await release(root, 'r-c', 'p-c', 'published', older);
+
+  // Release created by `pages prepare` without deployment.json yet.
+  const preparedReleaseDir = path.join(root, '.local', 'releases', 'r-prepared-only');
+  await mkdir(preparedReleaseDir, { recursive: true });
+  await writeFile(path.join(preparedReleaseDir, 'release.json'), JSON.stringify({ schemaVersion: 2, id: 'r-prepared-only', planId: null, project: 'proj-locked', createdAt: old.toISOString() }));
+  await utimes(path.join(preparedReleaseDir, 'release.json'), old, old);
+  await utimes(preparedReleaseDir, old, old);
+
+  // Real withFileLock publish.lock inside .local/pages/<project>/
+  await mkdir(path.join(root, '.local', 'pages', 'proj-locked'), { recursive: true });
+  await writeFile(path.join(root, '.local', 'pages', 'proj-locked', 'publish.lock'), JSON.stringify({ pid: 999999, startedAt: old.toISOString(), token: 'tok' }));
+
+  // Failed plan with only failure.json (no plan.json)
+  const failedPlanDir = path.join(root, '.local', 'plans', 'p-failed-prepare');
+  await mkdir(failedPlanDir, { recursive: true });
+  await writeFile(path.join(failedPlanDir, 'failure.json'), JSON.stringify({ status: 'failed', error: 'boom' }));
+  await utimes(path.join(failedPlanDir, 'failure.json'), old, old);
+  await utimes(failedPlanDir, old, old);
+
+  const result = await makeCleanupPreview(root, online as typeof fetch);
+  assert.equal(result.unknown.length, 0, JSON.stringify(result.unknown));
+  const byPath = new Map(result.objects.map(o => [o.path, o]));
+  assert.equal(byPath.get('.local/releases/r-online')?.status, 'protected');
+  assert.equal(byPath.get('.local/releases/r-a')?.status, 'protected');
+  assert.equal(byPath.get('.local/releases/r-b')?.status, 'protected');
+  assert.equal(byPath.get('.local/releases/r-c')?.status, 'candidate');
+  assert.equal(byPath.get('.local/releases/r-prepared-only')?.status, 'protected');
+  assert.equal(byPath.get('.local/plans/p-failed-prepare')?.status, 'candidate');
+});

@@ -273,3 +273,14 @@ test('importPilot verifies the saved pilot against remote meta and the exact sha
     assert.equal(imported.baidu.shareId, baidu.shareId); assert.equal(shareSets, 0);
   } finally { await t.cleanup(); }
 });
+
+test('locateInputs with optional=true skips books missing from .local/plans without throwing', async () => {
+  const t = await setup('optional-missing');
+  try {
+    await rm(path.join(t.root, '.local/plans'), { recursive: true, force: true });
+    const { locateInputs } = await import('../tools/baidu/transfer.ts');
+    const found = await locateInputs(t.root, [t.b], { optional: true });
+    assert.equal(found.size, 0);
+    await assert.rejects(locateInputs(t.root, [t.b]), /没有完整 SHA-256 匹配的 EPUB/u);
+  } finally { await t.cleanup(); }
+});

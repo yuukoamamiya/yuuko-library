@@ -20,10 +20,18 @@ function retryableByError(error: unknown, signal?: AbortSignal | null): boolean 
   if (signal?.aborted) return false;
   const name = (error as { name?: string })?.name;
   if (name === 'TimeoutError') return true;
-  const code = (error as NodeJS.ErrnoException)?.code;
-  if (code && RETRYABLE_CODES.has(code)) return true;
-  // Undici wraps connection faults in a TypeError ("fetch failed").
-  return error instanceof TypeError;
+  const cause = (error as { cause?: NodeJS.ErrnoException })?.cause;
+  const code = cause?.code ?? (error as NodeJS.ErrnoException)?.code;
+  if (code) return RETRYABLE_CODES.has(code);
+  // Undici wraps transient connection faults in TypeError("fetch failed") without always surfacing a code.
+  return error instanceof TypeError && /fetch failed/iu.test(error.message);
+}
+
+function retryAfterMs(response: Response): number | null {
+  if (response.status !== 429) return null;
+  const header = response.headers.get('retry-after')?.trim();
+  if (!header || !/^\d+$/u.test(header)) return null;
+  return Math.min(30_000, Number(header) * 1000);
 }
 
 /**
@@ -41,9 +49,11 @@ export async function fetchWithRetry(input: string | URL | Request, options: Fet
   for (let attempt = 0; attempt <= budget; attempt++) {
     const timeout = AbortSignal.timeout(timeoutMs);
     const signal = callerSignal ? AbortSignal.any([callerSignal, timeout]) : timeout;
+    let delayOverride: number | null = null;
     try {
       const response = await fetcher(input, { ...init, signal });
       if (attempt < budget && retryOn.includes(response.status)) {
+        delayOverride = retryAfterMs(response);
         await response.body?.cancel().catch(() => undefined);
         lastError = new Error(`HTTP ${response.status}`);
       } else {
@@ -53,7 +63,8 @@ export async function fetchWithRetry(input: string | URL | Request, options: Fet
       lastError = error;
       if (!retryableByError(error, callerSignal) || attempt >= budget) throw error;
     }
-    await wait(Math.round(backoffMs * 2 ** attempt + random() * 100));
+    const baseDelay = Math.round(backoffMs * 2 ** attempt + random() * 100);
+    await wait(delayOverride !== null ? Math.max(delayOverride, baseDelay) : baseDelay);
   }
 
   throw lastError instanceof Error ? lastError : new Error('请求失败');

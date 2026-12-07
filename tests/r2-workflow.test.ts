@@ -119,11 +119,11 @@ test('executeR2 records a report-write failure without aborting the batch', asyn
   const t = await workflowFixture(2);
   try {
     const reportDir = path.join(t.root, 'reports');
-    await mkdir(path.join(reportDir, `${t.plan.id}-upload.json.tmp`), { recursive: true });
     const result: any = await (await import('../tools/r2/workflow.ts')).executeR2(t.root, 'upload', t.plan.id, undefined, () => {},
       { config: { downloadsUrl: origin }, settings: { endpoint: 'https://account.r2.cloudflarestorage.com', bucket: 'books', credentials: { accessKeyId: 'a', secretAccessKey: 'b' } },
         store: memoryStore().store, plan: { plan: t.plan, dir: t.dir },
-        fetcher: okFetcher(t.books[0], Buffer.from('unused')), reportDir });
+        fetcher: okFetcher(t.books[0], Buffer.from('unused')), reportDir,
+        writeReport: async () => { throw new Error('disk full'); } });
     assert.equal(result.status, 'failed');
     assert.ok(result.failures.some((item: { id: string; code?: string }) => item.id === 'report' && item.code === 'r2.unknown'));
   } finally { await t.cleanup(); }

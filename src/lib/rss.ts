@@ -1,4 +1,5 @@
 import type { Book } from './book';
+import { bookPath } from './paths';
 import { compareByUploadDate } from './search';
 
 export interface FeedOptions {
@@ -15,7 +16,10 @@ const ESCAPES: Record<string, string> = {
   "'": '&apos;',
 };
 
-export const escapeXml = (value: string) => value.replace(/[&<>"']/gu, character => ESCAPES[character]);
+export const escapeXml = (value: string) =>
+  value
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/gu, '')
+    .replace(/[&<>"']/gu, character => ESCAPES[character]);
 
 export function buildRss(books: Book[], options: FeedOptions): string {
   const published = books
@@ -24,14 +28,14 @@ export function buildRss(books: Book[], options: FeedOptions): string {
   const base = options.siteUrl.replace(/\/+$/u, '');
   const lastBuildDate = published[0] ? new Date(published[0].publishedAt).toUTCString() : new Date(0).toUTCString();
   const items = published.map(book => {
-    const link = `${base}/books/${book.id}/`;
+    const link = `${base}${bookPath(book.id)}`;
     return [
       '    <item>',
       `      <title>${escapeXml(book.title)}</title>`,
       `      <link>${escapeXml(link)}</link>`,
       `      <guid isPermaLink="true">${escapeXml(link)}</guid>`,
       `      <pubDate>${new Date(book.publishedAt).toUTCString()}</pubDate>`,
-      `      <dc:creator>${escapeXml(book.authors.join(' / '))}</dc:creator>`,
+      ...(book.authors.length > 0 ? [`      <dc:creator>${escapeXml(book.authors.join(' / '))}</dc:creator>`] : []),
       `      <description>${escapeXml(book.description || book.title)}</description>`,
       '    </item>',
     ].join('\n');

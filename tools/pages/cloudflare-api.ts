@@ -6,7 +6,8 @@ import { fetchWithRetry } from '../net.ts';
 export type CloudflareFetch = typeof fetch;
 export function readWranglerToken(root: string, run: typeof spawnSync = spawnSync) {
   const result = run(process.execPath, [path.join(root, 'node_modules/wrangler/bin/wrangler.js'), 'auth', 'token', '--json'],
-    { cwd: root, encoding: 'utf8', env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } }) as SpawnSyncReturns<string>;
+    { cwd: root, encoding: 'utf8', timeout: 30_000, env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } }) as SpawnSyncReturns<string>;
+  if (result.error) throw new ToolError(`无法执行 Wrangler：${result.error.message}`, { code: 'pages.auth' });
   if (result.status !== 0) throw new ToolError('请先完成 Wrangler 登录', { code: 'pages.auth' });
   try { const token = JSON.parse(result.stdout).token; if (typeof token !== 'string' || !token) throw new Error(); return token; }
   catch { throw new ToolError('Wrangler 凭据不可用，输出已隐藏', { code: 'pages.auth' }); }

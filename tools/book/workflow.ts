@@ -1,26 +1,27 @@
-import { readFile, writeFile, readdir, mkdir, copyFile, cp } from 'node:fs/promises';
+import { readFile, writeFile, readdir, mkdir, copyFile, cp, lstat } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { extractEpub } from './epub.ts';
 import { sha256Hex } from '../hash.ts';
+import { BOOK_ID_RE } from '../ids.ts';
+import { assertHttpsOrigin } from '../site-config.ts';
 import { buildSite } from '../astro-build.ts';
 import type { Book } from '../../src/lib/books.ts';
 import { validateCategories, categoryLabel } from '../../src/lib/categories.ts';
-import { type Input, type Plan, SOURCE_PATHS, planDir, inventory, exists, sourceFingerprint, inspectPlan } from './plan.ts';
+import { type Input, type Plan, SOURCE_PATHS, planDir, exists, sourceFingerprint, inspectPlan, inventory } from './plan.ts';
 import { CliError } from './errors.ts';
 import { assertBookId, isIsbn13, readNoIsbnIds } from './id.ts';
 import { readCatalogBook } from '../catalog.ts';
 const jsonRead = async (file: string) => JSON.parse(await readFile(file, 'utf8'));
 async function jsonWrite(file: string, data: unknown) { await mkdir(path.dirname(file), { recursive: true }); await writeFile(file, JSON.stringify(data, null, 2) + '\n', 'utf8'); }
 function checkInput(input: Input) {
-  const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
   if (!input || typeof input !== 'object' || typeof input.id !== 'string' || typeof input.epub !== 'string'
     || (input.model !== undefined && typeof input.model !== 'string')
     || (input.update !== undefined && typeof input.update !== 'boolean')) {
     throw new CliError('manifest 条目字段类型无效');
   }
-  if (!input.id || input.id.length > 80 || !idPattern.test(input.id)) {
+  if (!input.id || input.id.length > 80 || !BOOK_ID_RE.test(input.id)) {
     throw new CliError('id 必须为不超过 80 字符的小写英文、数字及连字符');
   }
   if (!input.epub || !input.epub.toLowerCase().endsWith('.epub')) {
@@ -59,6 +60,7 @@ export async function prepareBooks(root:string,inputs:Input[],onProgress:(messag
   const dir = planDir(root, id);
   const baseFingerprint = await sourceFingerprint(root);
   const config = await jsonRead(path.join(root, 'site.config.json'));
+  const downloadsOrigin = config.downloadsUrl ? assertHttpsOrigin(config.downloadsUrl, 'downloadsUrl').origin : null;
   const changes: Plan['changes'] = []; const books: Book[] = [];
   const previousBooks = new Map<string, Book>();
   for (const input of inputs) {
@@ -75,8 +77,12 @@ export async function prepareBooks(root:string,inputs:Input[],onProgress:(messag
       if (await exists(source)) await cp(source, path.join(site, relative), { recursive: true });
     }
     for (const input of inputs) {
+      const resolvedInput = path.resolve(input.epub);
+      const sourceStat = await lstat(resolvedInput);
+      if (!sourceStat.isFile() || sourceStat.isSymbolicLink()) throw new CliError(`${input.id}: EPUB 必须是普通文件`);
+      if (sourceStat.size > 256 * 1024 * 1024) throw new CliError(`${input.id}: EPUB 超过 256 MB 上限`);
       const frozen = path.join(dir, 'inputs', `${input.id}.epub`);
-      await copyFile(path.resolve(input.epub), frozen);
+      await copyFile(resolvedInput, frozen);
       const metadata = await extractEpub(frozen);
       let cover: string | null = null;
       if (metadata.cover) {
@@ -98,7 +104,7 @@ export async function prepareBooks(root:string,inputs:Input[],onProgress:(messag
         file: { sha256: metadata.sha256, bytes: metadata.bytes,
           filename: previous?.file.sha256 === metadata.sha256 && previous.file.bytes === metadata.bytes
             ? previous.file.filename : path.basename(input.epub) },
-        downloads: { r2Key, r2Url: config.downloadsUrl ? new URL(r2Key, config.downloadsUrl.replace(/\/?$/u, '/')).href : null,
+        downloads: { r2Key, r2Url: downloadsOrigin ? `${downloadsOrigin}/${r2Key}` : null,
           mirrors: sameFile ? previous!.downloads.mirrors : {} },
         publishedAt: previous?.publishedAt ?? null, updatedAt: previous?.updatedAt ?? null };
       const warnings = [...metadata.warnings];
@@ -130,7 +136,7 @@ export async function prepareBooks(root:string,inputs:Input[],onProgress:(messag
     ].join('\n'), 'utf8');
     return plan;
   } catch (error) {
-    await jsonWrite(path.join(dir, 'failure.json'), { status: 'failed', error: (error as Error).message });
+    await jsonWrite(path.join(dir, 'failure.json'), { status: 'failed', error: (error as Error).message }).catch(() => undefined);
     throw error;
   }
 }
@@ -153,6 +159,20 @@ export async function validatePlan(root:string,plan:Plan) {
       throw new CliError(`${book.id} 缺少页面或索引`, 4);
     }
   }
+  const resolvedDist = path.resolve(dist);
+  async function checkArtifactTarget(rawUrl: string): Promise<void> {
+    if (rawUrl.startsWith('//')) return;
+    let target: string;
+    try { target = decodeURIComponent(rawUrl); }
+    catch { throw new CliError(`内部链接编码无效：${rawUrl}`, 4); }
+    if (/[\\\0]/u.test(target)) throw new CliError(`内部链接路径无效：${rawUrl}`, 4);
+    const relative = target.endsWith('/') ? `${target}index.html` : target;
+    const resolved = path.resolve(resolvedDist, `.${relative}`);
+    const rel = path.relative(resolvedDist, resolved);
+    if (!rel || rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel) || !(await exists(resolved))) {
+      throw new CliError(`失效的内部链接：${target}`, 4);
+    }
+  }
   async function checkArtifacts(folder: string): Promise<void> {
     for (const item of await readdir(folder, { withFileTypes: true })) {
       const file = path.join(folder, item.name);
@@ -161,22 +181,20 @@ export async function validatePlan(root:string,plan:Plan) {
       else if (/\.html$/u.test(item.name)) {
         const html = await readFile(file, 'utf8');
         for (const match of html.matchAll(/(?:href|src)="(\/[^"?#]*)(?:[?#][^"]*)?"/gu)) {
-          const target = decodeURIComponent(match[1]);
-          if (target.startsWith('//')) continue;
-          const relative = target.endsWith('/') ? `${target}index.html` : target;
-          if (!(await exists(path.join(dist, relative)))) throw new CliError(`失效的内部链接：${target}`, 4);
+          await checkArtifactTarget(match[1]);
+        }
+        for (const srcsetMatch of html.matchAll(/\bsrcset="([^"]*)"/gu)) {
+          for (const candidate of srcsetMatch[1].split(',')) {
+            const urlPart = candidate.trim().split(/\s+/u)[0];
+            if (!urlPart || !urlPart.startsWith('/')) continue;
+            await checkArtifactTarget(urlPart.split(/[?#]/u)[0]);
+          }
         }
       }
     }
   }
   await checkArtifacts(dist);
   const afterBuild = await inspectPlan(root,plan);
-  if (afterBuild.length) {
-    const actual = await inventory(planDir(root, plan.id), ['inputs', 'site']);
-    const keys = new Set([...Object.keys(actual), ...Object.keys(plan.inventory)]);
-    const differences = [...keys].filter(key => plan.inventory[key] !== actual[key]).map(key => [key, plan.inventory[key] ?? null, actual[key] ?? null]);
-    console.error('INVENTORY_DIFF ' + JSON.stringify(differences));
-  }
   if (afterBuild.length) throw new CliError(`重新构建与审核内容不一致：${afterBuild.join('；')}`, 3);
   return { valid: true, books: plan.books.length, reviewHash: plan.reviewHash };
 }
@@ -186,18 +204,23 @@ export async function servePreview(root:string,plan:Plan,port:number,
     const errors = await inspectPlan(root,plan);
     if (errors.length) throw new CliError(errors.join('；'), 3);
   }
-  const distRoot = options.distRoot ?? path.join(planDir(root,plan.id), 'site/dist');
+  const distRoot = path.resolve(options.distRoot ?? path.join(planDir(root,plan.id), 'site/dist'));
   if (!(await exists(path.join(distRoot, 'index.html')))) throw new CliError('预览构建不存在，请运行 validate', 4);
   const mime: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
-    '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml' };
+    '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
+    '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.gif': 'image/gif', '.svg': 'image/svg+xml' };
   const server = createServer(async (request, response) => {
     try {
       if (request.method !== 'GET' && request.method !== 'HEAD') { response.writeHead(405).end(); return; }
       const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
+      if (/[\\\0]/u.test(pathname)) { response.writeHead(404).end(); return; }
       const relative = pathname.endsWith('/') ? pathname + 'index.html' : pathname;
       const filename = path.resolve(distRoot, '.' + relative);
-      if (!filename.startsWith(distRoot + path.sep) || /\.epub$/iu.test(filename)) { response.writeHead(404).end(); return; }
+      const rel = path.relative(distRoot, filename);
+      if (!rel || rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel) || /\.epub$/iu.test(filename)) {
+        response.writeHead(404).end(); return;
+      }
       const bytes = await readFile(filename);
       response.writeHead(200, { 'Content-Type': mime[path.extname(filename)] ?? 'application/octet-stream',
         'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Length': String(bytes.length) });

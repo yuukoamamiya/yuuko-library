@@ -2,8 +2,6 @@ import type { Book } from './book';
 import { compareByUploadDate } from './search';
 import { authorPath } from './paths';
 
-export { authorPath } from './paths';
-
 export interface AuthorRegistryEntry { id?: string; name: string; aliases?: string[] }
 export interface AuthorRegistry { schemaVersion: 1; authors: AuthorRegistryEntry[] }
 
@@ -25,6 +23,8 @@ const CHARACTER_MAP: Record<string, string> = { ø: 'o', ß: 'ss', æ: 'ae', œ:
  * Stable author ID: ASCII slug of the name. Names that do not decompose to ASCII
  * (most Chinese names) keep the normalized original so the URL stays readable.
  */
+const ID_FORBIDDEN = /[/\\?#%\u0000-\u001f]/u;
+
 export function authorSlug(value: string): string {
   const normalized = normalizeAuthorName(value);
   const slug = normalized
@@ -34,12 +34,14 @@ export function authorSlug(value: string): string {
     .replace(/[øßæœłđ]/gu, character => CHARACTER_MAP[character] ?? character)
     .replace(/[^a-z0-9]+/gu, '-')
     .replace(/^-+|-+$/gu, '');
-  return slug || normalized;
+  if (slug) return slug;
+  const fallback = normalized.replace(/[/\\?#%\u0000-\u001f]/gu, '-').replace(/^-+|-+$/gu, '');
+  if (!fallback || fallback === '.' || fallback === '..') fail(`作者署名无法生成合法页面路径：${normalized}`);
+  return fallback;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-const ID_FORBIDDEN = /[/\\?#%]/u;
 
 function fail(message: string): never {
   throw new Error(message);

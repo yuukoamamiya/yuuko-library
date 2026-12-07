@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { mkdir, readFile, readdir, stat } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, rename, rm, stat } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,31 +52,63 @@ const coverVariants = {
   hooks: {
     'astro:build:done': async ({ dir, logger }) => {
       const dist = fileURLToPath(dir);
+      const cacheDir = path.join(process.cwd(), 'node_modules/.cache/book-share-covers');
       const covers = await catalogCovers();
       let generated = 0;
+      let cachedHits = 0;
       let cursor = 0;
 
       const processCover = async (relative) => {
         const source = path.join(dist, relative);
         const sourceInfo = await stat(source).catch(() => null);
-        if (!sourceInfo) { logger.warn(`cover source missing: ${relative}`); return; }
+        if (!sourceInfo) throw new Error(`cover source missing: ${relative}`);
         const outputs = COVER_WIDTHS.flatMap(({ width, quality }) => [
           { file: path.join(dist, coverVariantName(relative, width, 'webp')), width, format: 'webp', quality },
           { file: path.join(dist, coverVariantName(relative, width, 'avif')), width, format: 'avif', quality: AVIF_QUALITY },
         ]);
         await mkdir(path.dirname(outputs[0].file), { recursive: true });
-        const stale = [];
+        await mkdir(cacheDir, { recursive: true });
+        const hashMatch = /^([a-f0-9]{64})\./u.exec(path.basename(relative));
+        const sha = hashMatch?.[1] ?? null;
+
+        const missing = [];
         for (const output of outputs) {
           const target = await stat(output.file).catch(() => null);
-          if (!target || target.mtimeMs < sourceInfo.mtimeMs) stale.push(output);
+          if (target && target.mtimeMs >= sourceInfo.mtimeMs) continue;
+          if (sha) {
+            const cacheFile = path.join(cacheDir, `${sha}-${output.width}-q${output.quality}.${output.format}`);
+            const cached = await stat(cacheFile).catch(() => null);
+            if (cached && cached.size > 0) {
+              await copyFile(cacheFile, output.file);
+              cachedHits += 1;
+              continue;
+            }
+          }
+          missing.push(output);
         }
-        if (stale.length === 0) return;
+        if (missing.length === 0) return;
         const bytes = await readFile(source);
         const base = sharp(bytes);
-        for (const output of stale) {
-          const image = base.clone().resize({ width: output.width });
-          if (output.format === 'webp') await image.webp({ quality: output.quality }).toFile(output.file);
-          else await image.avif({ quality: output.quality, effort: 4 }).toFile(output.file);
+        for (const output of missing) {
+          const image = base.clone().resize({ width: output.width, withoutEnlargement: true });
+          const encoded = output.format === 'webp'
+            ? image.webp({ quality: output.quality })
+            : image.avif({ quality: output.quality, effort: 4 });
+          if (sha) {
+            const cacheFile = path.join(cacheDir, `${sha}-${output.width}-q${output.quality}.${output.format}`);
+            const temp = `${cacheFile}.${process.pid}.${randomUUID()}.tmp`;
+            try {
+              await encoded.toFile(temp);
+              await rename(temp, cacheFile).catch(async error => {
+                if (error.code !== 'EEXIST') throw error;
+              });
+              await copyFile(cacheFile, output.file);
+            } finally {
+              await rm(temp, { force: true }).catch(() => undefined);
+            }
+          } else {
+            await encoded.toFile(output.file);
+          }
           generated += 1;
         }
       };
@@ -84,12 +117,11 @@ const coverVariants = {
         for (;;) {
           const index = cursor++;
           if (index >= covers.length) return;
-          try { await processCover(covers[index]); }
-          catch (error) { logger.warn(`cover variant failed for ${covers[index]}: ${error.message}`); }
+          await processCover(covers[index]);
         }
       };
       await Promise.all(Array.from({ length: Math.min(COVER_CONCURRENCY, covers.length) }, worker));
-      logger.info(`generated ${generated} cover variants`);
+      logger.info(`generated ${generated} cover variants (${cachedHits} cached)`);
     },
   },
 };

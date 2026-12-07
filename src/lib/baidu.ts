@@ -8,6 +8,22 @@ export interface BaiduDownload {
 }
 
 const numericIdPattern = /^\d+$/u;
+const WINDOWS_RESERVED_ARCHIVE = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/iu;
+
+export function validateArchiveFields(archive: unknown): asserts archive is MirrorArchive {
+  if (!archive || typeof archive !== 'object') throw new Error('RAR 压缩包记录无效');
+  const candidate = archive as Partial<MirrorArchive>;
+  if (typeof candidate.filename !== 'string' || candidate.filename.trim() !== candidate.filename
+    || /[\\/:*?"<>|\u0000-\u001f]/u.test(candidate.filename) || /[. ]$/u.test(candidate.filename)
+    || candidate.filename === '.' || candidate.filename === '..' || !/\.rar$/iu.test(candidate.filename)
+    || WINDOWS_RESERVED_ARCHIVE.test(candidate.filename)) {
+    throw new Error('RAR 文件名必须是安全的单级 .rar 文件名');
+  }
+  if (typeof candidate.sha256 !== 'string' || !SHA256_HEX.test(candidate.sha256)) throw new Error('RAR 文件 SHA-256 无效');
+  if (typeof candidate.bytes !== 'number' || !Number.isSafeInteger(candidate.bytes) || candidate.bytes <= 0) throw new Error('RAR 文件大小无效');
+  if (typeof candidate.password !== 'string' || candidate.password.trim().length === 0
+    || candidate.password.length > 256 || /[\u0000-\u001f\u007f]/u.test(candidate.password)) throw new Error('RAR 解压密码无效');
+}
 
 export function validateBaiduDownload(value: unknown, expectedSha256: string): asserts value is BaiduDownload {
   if (!value || typeof value !== 'object') throw new Error('百度下载记录无效');
@@ -29,17 +45,7 @@ export function validateBaiduDownload(value: unknown, expectedSha256: string): a
   // Archive rules are stricter than the generic book.ts shape on purpose: a single safe .rar file
   // name, its own SHA-256, and a non-empty printable password.
   if (record.archive !== undefined) {
-    const archive = record.archive;
-    if (!archive || typeof archive !== 'object') throw new Error('RAR 压缩包记录无效');
-    if (typeof archive.filename !== 'string' || archive.filename.trim() !== archive.filename
-      || /[\\/:*?"<>|\u0000-\u001f]/u.test(archive.filename) || /[. ]$/u.test(archive.filename)
-      || archive.filename === '.' || archive.filename === '..' || !/\.rar$/iu.test(archive.filename)) {
-      throw new Error('RAR 文件名必须是安全的单级 .rar 文件名');
-    }
-    if (typeof archive.sha256 !== 'string' || !SHA256_HEX.test(archive.sha256)) throw new Error('RAR 文件 SHA-256 无效');
-    if (!Number.isSafeInteger(archive.bytes) || archive.bytes <= 0) throw new Error('RAR 文件大小无效');
-    if (typeof archive.password !== 'string' || archive.password.trim().length === 0
-      || archive.password.length > 256 || /[\u0000-\u001f\u007f]/u.test(archive.password)) throw new Error('RAR 解压密码无效');
+    validateArchiveFields(record.archive);
   }
 }
 

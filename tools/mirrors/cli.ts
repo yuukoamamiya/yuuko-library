@@ -13,10 +13,11 @@ const usage = `网盘镜像入口
 const argv = process.argv.slice(2);
 const rest: string[] = [];
 let provider = 'baidu';
+let explicitProvider = false;
 for (let index = 0; index < argv.length; index++) {
   const arg = argv[index];
-  if (arg === '--provider') { provider = argv[++index] ?? ''; continue; }
-  if (arg.startsWith('--provider=')) { provider = arg.slice('--provider='.length); continue; }
+  if (arg === '--provider') { provider = argv[++index] ?? ''; explicitProvider = true; continue; }
+  if (arg.startsWith('--provider=')) { provider = arg.slice('--provider='.length); explicitProvider = true; continue; }
   rest.push(arg);
 }
 
@@ -27,7 +28,10 @@ if (!providerCli) {
 } else if (!rest.length) {
   console.log(usage);
   process.exitCode = 1;
+} else if (!explicitProvider && rest.length === 1 && rest[0] === '--help') {
+  console.log(usage);
 } else {
-  const result = spawnSync(process.execPath, [path.join(root, 'node_modules/tsx/dist/cli.mjs'), path.join(root, providerCli), ...rest], { stdio: 'inherit' });
+  const result = spawnSync(process.execPath, ['--import', 'tsx', path.join(root, providerCli), ...rest], { stdio: 'inherit' });
+  if (result.error) console.error(result.error.message);
   process.exitCode = result.error ? 1 : (result.status ?? 1);
 }

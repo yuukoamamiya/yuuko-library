@@ -1,12 +1,12 @@
 import { lstat, mkdir, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { validateBookCore, type Book } from './book';
+import { BOOK_ID_RE, MAX_BOOK_ID, validateBookCore, type Book } from './book';
 
 /** Node-only catalog IO shared by the site renderer and maintenance tools. */
 export type CatalogRecord = { book: Book; bytes: Buffer };
-export const MAX_BOOK_ID = 80;
+export { MAX_BOOK_ID } from './book';
 
-const idPattern = new RegExp(`^[a-z0-9][a-z0-9-]{0,${MAX_BOOK_ID - 1}}$`, 'u');
+const idPattern = BOOK_ID_RE;
 const READ_CONCURRENCY = 16;
 
 async function requireDirectory(directory: string) {
@@ -38,7 +38,7 @@ export async function ensureCatalogDirectory(root: string, create = false) {
 }
 
 export async function assertCatalogTarget(root: string, id: string) {
-  if (!idPattern.test(id)) throw new Error('书籍 ID 格式无效');
+  if (id.length > MAX_BOOK_ID || !idPattern.test(id)) throw new Error('书籍 ID 格式无效');
   const directory = await ensureCatalogDirectory(root, true);
   const file = path.join(directory, `${id}.json`);
   await requireRegularFile(file);
@@ -53,7 +53,7 @@ function parseBook(bytes: Buffer, expectedId: string): Book {
 }
 
 async function readBytes(file: string, expectedId: string): Promise<Buffer | null> {
-  if (!idPattern.test(expectedId)) throw new Error('书籍 ID 格式无效');
+  if (expectedId.length > MAX_BOOK_ID || !idPattern.test(expectedId)) throw new Error('书籍 ID 格式无效');
   await requireRegularFile(file);
   try { return await readFile(file); }
   catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null; throw error; }
@@ -91,7 +91,7 @@ export async function readCatalogRecords(root: string): Promise<CatalogRecord[]>
   const names = await readCatalogNames(directory);
   const records = await mapConcurrent(names, READ_CONCURRENCY, async (name) => {
     const id = name.slice(0, -5);
-    if (!idPattern.test(id)) throw new Error(`书目文件名无效：${name}`);
+    if (id.length > MAX_BOOK_ID || !idPattern.test(id)) throw new Error(`书目文件名无效：${name}`);
     const bytes = await readBytes(path.join(directory, name), id);
     return bytes === null ? null : { book: parseBook(bytes, id), bytes };
   });
@@ -104,7 +104,7 @@ export async function readCatalogBooks(root: string): Promise<Book[]> {
   const names = await readCatalogNames(directory);
   const books = await mapConcurrent(names, READ_CONCURRENCY, async (name) => {
     const id = name.slice(0, -5);
-    if (!idPattern.test(id)) throw new Error(`书目文件名无效：${name}`);
+    if (id.length > MAX_BOOK_ID || !idPattern.test(id)) throw new Error(`书目文件名无效：${name}`);
     const bytes = await readBytes(path.join(directory, name), id);
     return bytes === null ? null : parseBook(bytes, id);
   });

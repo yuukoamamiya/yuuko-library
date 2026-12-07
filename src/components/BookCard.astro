@@ -3,12 +3,15 @@ import { editionLabel } from '../lib/edition';
 import { CARD_SIZES, coverPlaceholder, coverSources } from '../lib/cover-variants';
 import type { Book } from '../lib/book';
 import { categoryLabel } from '../lib/categories';
-const { book, index = 0 } = Astro.props as { book: Book; index?: number };
+import { bookPath } from '../lib/paths';
+const { book, index = 0, headingLevel = 2 } = Astro.props as { book: Book; index?: number; headingLevel?: 2 | 3 };
 const sources = coverSources(book.cover, CARD_SIZES);
 const placeholder = await coverPlaceholder(book.cover);
+const url = bookPath(book.id);
+const Heading = headingLevel === 3 ? 'h3' : 'h2';
 // Only inline small blurred placeholders; larger ones bloat every card, so the hue colour wins.
 const inlineStyle = placeholder && placeholder.src.length <= 1024
-  ? `background-image: url(${placeholder.src}); background-size: contain; background-position: center; background-repeat: no-repeat; background-origin: content-box`
+  ? `background-image: url(${placeholder.src})`
   : null;
 const stageStyle = [
   `--book-hue: ${[40, 100, 20, 175, 220][index % 5]}`,
@@ -16,7 +19,7 @@ const stageStyle = [
 ].filter(Boolean).join('; ');
 ---
 <article class="book-card" data-book-id={book.id}>
-  <a href={`/books/${book.id}/`} class="cover-stage" style={stageStyle} aria-label={`查看《${book.title}》详情`}>
+  <a href={url} class="cover-stage" style={stageStyle} tabindex="-1" aria-hidden="true">
     {book.cover ? <picture>
       {sources && <source type="image/avif" srcset={sources.avif} sizes={sources.sizes} />}
       {sources && <source type="image/webp" srcset={sources.webp} sizes={sources.sizes} />}
@@ -26,7 +29,7 @@ const stageStyle = [
     <span class="cover-arrow" aria-hidden="true">↗</span>
   </a>
   <div class="book-category">{book.categories.map(categoryLabel).join(' / ')}</div>
-  <h2><span>{book.title}</span></h2>
+  <Heading><a href={url}>{book.title}</a></Heading>
   <p class="book-author">{book.authors.join(' / ') || '作者未提供'}</p>
   <div class:list={['edition-label', { transcription: book.edition.kind === 'transcription' }]}>
     <span class="edition-symbol" aria-hidden="true">{book.edition.kind === 'transcription' ? '▤' : '✧'}</span>

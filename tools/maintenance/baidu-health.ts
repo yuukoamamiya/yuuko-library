@@ -1,14 +1,25 @@
+import { convert } from 'html-to-text';
 import type { Book, DownloadMirror } from '../../src/lib/book.ts';
 import { validateBaiduMirror } from '../../src/lib/baidu.ts';
+import type { MirrorHealthResult } from './mirror-health.ts';
 
-export type BaiduHealthResult = { status: 'passed' | 'unavailable' | 'unconfirmed' | 'not-configured'; reason?: string };
+export type BaiduHealthResult = MirrorHealthResult;
 type AnonymousRequest = (url: URL, init: RequestInit) => Promise<Response>;
 const safe = (e: unknown) => e instanceof Error && e.name === 'TimeoutError' ? '请求超时' : '网络或响应格式未能确认';
 const maxBytes = 1024 * 1024;
-const htmlText = (html: string) => html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/giu, '').replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/giu, '')
-  .replace(/<template\b[^>]*>[\s\S]*?<\/template\s*>/giu, '')
-  .replace(/<([a-z][\w:-]*)\b(?=[^>]*(?:\shidden\b|\saria-hidden\s*=\s*["']true["']|\sstyle\s*=\s*["'][^"']*display\s*:\s*none))[^>]*>[\s\S]*?<\/\1\s*>/giu, '')
-  .replace(/<[^>]*>/gu, ' ').replace(/&(?:nbsp|#160);/giu, ' ').replace(/&amp;/giu, '&').replace(/&quot;/giu, '"').replace(/&#39;|&apos;/giu, "'").replace(/&lt;/giu, '<').replace(/&gt;/giu, '>');
+const htmlText = (html: string) => convert(html, {
+  wordwrap: false,
+  selectors: [
+    { selector: 'script', format: 'skip' },
+    { selector: 'style', format: 'skip' },
+    { selector: 'template', format: 'skip' },
+    { selector: '[hidden]', format: 'skip' },
+    { selector: '[aria-hidden="true"]', format: 'skip' },
+    { selector: '[style*="display:none" i]', format: 'skip' },
+    { selector: '[style*="display: none" i]', format: 'skip' },
+    { selector: 'a', options: { ignoreHref: true } },
+  ],
+});
 
 /** Anonymous, read-only check. The cookie jar exists only for this one book. */
 export async function checkBaiduShare(book: Book, mirror: DownloadMirror, request: AnonymousRequest = fetch as AnonymousRequest, timeout = 20000): Promise<BaiduHealthResult> {
@@ -34,10 +45,15 @@ export async function checkBaiduShare(book: Book, mirror: DownloadMirror, reques
       if (m && !/^(?:BDUSS|STOKEN|PTOKEN|BDUSS_BFESS)$/iu.test(m[1])) jar.set(m[1], m[2]);
     }
     if (res.status >= 300 && res.status < 400) {
-      const location = res.headers.get('location'); if (!location) throw Error('redirect without location');
+      const location = res.headers.get('location');
+      await res.body?.cancel().catch(() => undefined);
+      if (!location) throw Error('redirect without location');
       return call(new URL(location, target), 'GET', undefined, target.href, redirects + 1);
     }
-    if (res.status !== 200) throw Error('unexpected status');
+    if (res.status !== 200) {
+      await res.body?.cancel().catch(() => undefined);
+      throw Error('unexpected status');
+    }
     const length = Number(res.headers.get('content-length'));
     if (Number.isFinite(length) && length > maxBytes) { await res.body?.cancel(); throw Error('oversize'); }
     if (!res.body) return { text: '', finalUrl: target };

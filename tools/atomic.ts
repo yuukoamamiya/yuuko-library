@@ -1,4 +1,6 @@
-import { rename } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 
 const RETRYABLE_RENAME_ERRORS = new Set(['EPERM', 'EACCES', 'EBUSY']);
 export type RenameOperation = (source: string, target: string) => Promise<void>;
@@ -16,5 +18,18 @@ export async function replaceFileAtomically(source: string, target: string, rena
       // Exponential backoff with jitter: 150, 300, 600... plus 0–50 ms.
       await wait(delayMs * 2 ** (attempt - 1) + Math.floor(random() * 51));
     }
+  }
+}
+
+/** Write a file via a sibling temporary file and atomic rename with Windows lock retries. */
+export async function writeFileAtomically(target: string, content: string | Uint8Array,
+  options: { mode?: number } = {}): Promise<void> {
+  await mkdir(path.dirname(target), { recursive: true });
+  const temp = `${target}.${process.pid}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(temp, content, { flag: 'wx', ...(options.mode === undefined ? {} : { mode: options.mode }) });
+    await replaceFileAtomically(temp, target);
+  } finally {
+    await rm(temp, { force: true }).catch(() => undefined);
   }
 }

@@ -11,6 +11,7 @@ export interface SearchEntry {
 /** An entry with a precomputed normalized haystack, prepared once before filtering. */
 export interface IndexedEntry extends SearchEntry {
   haystack: string;
+  normalizedSubjects?: Set<string>;
 }
 
 export interface PreparedQuery {
@@ -34,13 +35,23 @@ export function buildHaystack(entry: SearchEntry): string {
 }
 
 export function indexEntry(entry: SearchEntry): IndexedEntry {
-  return { ...entry, haystack: buildHaystack(entry) };
+  return {
+    ...entry,
+    haystack: buildHaystack(entry),
+    normalizedSubjects: new Set(entry.subjects.map(normalize)),
+  };
 }
 
-export function matches(entry: SearchEntry & { haystack?: string }, query: string | PreparedQuery,
+export function matches(entry: SearchEntry & { haystack?: string; normalizedSubjects?: Set<string> }, query: string | PreparedQuery,
   subject = '', category = ''): boolean {
   if (category && !entry.categories.includes(category)) return false;
-  if (subject && !entry.subjects.some(item => normalize(item) === normalize(subject))) return false;
+  if (subject) {
+    const targetSubject = normalize(subject);
+    const hasSubject = entry.normalizedSubjects
+      ? entry.normalizedSubjects.has(targetSubject)
+      : entry.subjects.some(item => normalize(item) === targetSubject);
+    if (!hasSubject) return false;
+  }
   const haystack = entry.haystack ?? buildHaystack(entry);
   const words = typeof query === 'string' ? normalizeQuery(query).words : query.words;
   return words.every(word => haystack.includes(word));

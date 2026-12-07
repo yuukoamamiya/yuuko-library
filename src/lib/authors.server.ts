@@ -22,8 +22,8 @@ async function readRegistry(root: string): Promise<AuthorRegistry> {
   }
   try {
     validateAuthorRegistry(value);
-  } catch {
-    throw new Error(INVALID);
+  } catch (error) {
+    throw new Error(`${INVALID}：${(error as Error).message}`);
   }
   return value;
 }

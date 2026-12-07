@@ -5,6 +5,5 @@ export function commentIssueTerm(bookId: string): string {
 }
 
 export function commentIssueSearchUrl(issueTerm: string): string {
-  const query = `repo:${COMMENTS_REPOSITORY} ${issueTerm} in:title`;
-  return `https://github.com/issues?q=${encodeURIComponent(query)}`;
+  return `https://github.com/${COMMENTS_REPOSITORY}/issues?q=${encodeURIComponent(`${issueTerm} in:title`)}`;
 }

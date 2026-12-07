@@ -1,9 +1,11 @@
-import { readFile, rename, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { writeFileAtomically } from '../atomic.ts';
 import { readWranglerToken, requestCloudflare } from './cloudflare-api.ts';
 import type { Release } from './release.ts';
 import { withFileLock } from '../locks.ts';
 import { ToolError } from '../errors.ts';
+import { CLOUDFLARE_ACCOUNT_RE, PAGES_PROJECT_RE } from '../site-config.ts';
 
 export async function readOptional(file: string) {
   try { return JSON.parse(await readFile(file, 'utf8')); } catch (error) {
@@ -12,11 +14,10 @@ export async function readOptional(file: string) {
   }
 }
 export async function writeState(file: string, value: unknown) {
-  await writeFile(file + '.tmp', JSON.stringify(value, null, 2) + '\n');
-  await rename(file + '.tmp', file);
+  await writeFileAtomically(file, JSON.stringify(value, null, 2) + '\n', { mode: 0o600 });
 }
 export function projectStateDir(root: string, project: string) {
-  if (!/^[a-z0-9-]+$/u.test(project)) throw new ToolError('Pages 项目名无效', { code: 'pages.config' });
+  if (!PAGES_PROJECT_RE.test(project)) throw new ToolError('Pages 项目名无效', { code: 'pages.config' });
   return path.join(root, '.local/pages', project);
 }
 export async function withProjectLock<T>(root: string, project: string, run: () => Promise<T>): Promise<T> {
@@ -43,15 +44,24 @@ export function deploymentDecision(previous: { status: string } | null, remote: 
   return 'deploy';
 }
 export async function remoteDeployments(root: string, account: string, project: string,
-  deps: { token?: string; fetcher?: typeof fetch } = {}): Promise<RemoteDeployment[]> {
-  if (!/^[a-f0-9]{32}$/u.test(account) || !/^[a-z0-9-]+$/u.test(project)) throw new ToolError('Cloudflare 目标配置无效', { code: 'pages.config' });
+  deps: { token?: string; fetcher?: typeof fetch; matchReleaseId?: string; stopBeforeIso?: string } = {}): Promise<RemoteDeployment[]> {
+  if (!CLOUDFLARE_ACCOUNT_RE.test(account) || !PAGES_PROJECT_RE.test(project)) throw new ToolError('Cloudflare 目标配置无效', { code: 'pages.config' });
   const token = deps.token ?? readWranglerToken(root);
   const records: RemoteDeployment[] = [];
+  const stopBeforeMs = deps.stopBeforeIso ? Date.parse(deps.stopBeforeIso) : Number.NaN;
+  const targetMessage = deps.matchReleaseId ? `Publish ${deps.matchReleaseId}` : null;
   for (let page = 1; page <= 1000; page++) {
     const pageRecords = await requestCloudflare<any[]>(`accounts/${account}/pages/projects/${project}/deployments?page=${page}&per_page=25`, token,
       { fetcher: deps.fetcher });
-    records.push(...pageRecords.map((item: any) => ({ id: item.id, url: item.url, status: item.latest_stage?.status ?? 'unknown',
-      branch: item.deployment_trigger?.metadata?.branch ?? '', message: item.deployment_trigger?.metadata?.commit_message ?? '' })));
+    if (!Array.isArray(pageRecords)) throw new ToolError('Cloudflare 部署列表响应格式无效', { code: 'cloudflare.response' });
+    const mapped = pageRecords.map((item: any) => ({ id: item.id, url: item.url, status: item.latest_stage?.status ?? 'unknown',
+      branch: item.deployment_trigger?.metadata?.branch ?? '', message: item.deployment_trigger?.metadata?.commit_message ?? '' }));
+    records.push(...mapped);
+    if (targetMessage && mapped.some(item => item.message === targetMessage)) break;
+    if (Number.isFinite(stopBeforeMs) && pageRecords.length > 0) {
+      const times = pageRecords.map((item: any) => Date.parse(item.created_on ?? '')).filter(Number.isFinite);
+      if (times.length === pageRecords.length && Math.max(...times) < stopBeforeMs) break;
+    }
     if (pageRecords.length < 25) break;
   }
   return records;

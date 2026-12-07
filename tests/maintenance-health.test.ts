@@ -180,3 +180,35 @@ test('health rejects duplicate index IDs, metadata mismatch, and a bad homepage'
     assert.ok(metadata.failures.some(f => f.check === 'metadata'));
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test('health matches 500-char truncated index description, ignores non-meta noindex, and decodes archive entities', async () => {
+  const root = await setup();
+  try {
+    const a = book('long-desc', '包含 noindex 的书名');
+    a.description = '字'.repeat(550);
+    a.downloads.mirrors.baidu = {
+      provider: 'baidu',
+      url: 'https://pan.baidu.com/s/Abcde_12',
+      code: 'a1b2',
+      fileSha256: a.file.sha256,
+      verifiedAt: '2026-01-01T00:00:00Z',
+      archive: { filename: 'A & B.rar', sha256: 'c'.repeat(64), bytes: 100, password: 'p&w"1' },
+      meta: { fsId: '1', shareId: '2', path: '/yuuko-library/A & B.rar', expiresAt: null },
+    };
+    const escapedFilename = 'A &amp; B.rar';
+    const escapedPassword = 'p&amp;w&quot;1';
+    const request = mock([a], {
+      '/': () => response('<h1>雨宫优子图书馆</h1><p>简介含 noindex 字样</p>'),
+      '/search-index.json': () => response(JSON.stringify([{ ...clean([a])[0], description: '字'.repeat(500) }])),
+      '/books/long-desc/': () => response(
+        `<h1>${a.title}</h1><p>内容含 noindex</p><a class="download-button" href="${a.downloads.r2Url}">下载</a>`
+        + `<a href="${a.downloads.mirrors.baidu.url}">百度</a>`
+        + `<input value="a1b2" data-mirror-code>`
+        + `<p>压缩包 · ${escapedFilename}</p>`
+        + `<input value="${escapedPassword}" data-mirror-password>`,
+      ),
+    });
+    const result = await runHealth(root, clean([a]), undefined, false, 20000, request as any, clean([a]), { mirrors: true, skipProviders: ['baidu'] });
+    assert.equal(result.status, 'passed', JSON.stringify(result.failures));
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

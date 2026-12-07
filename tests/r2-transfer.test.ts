@@ -43,3 +43,29 @@ test('verify 不写入，已有对象冲突不覆盖，上传响应不确定时�
   const ambiguous = setup({ ambiguousPut: true }); const result = await transferBook({ book, bytes, origin, ...ambiguous });
   assert.equal(result.sha256, hash); assert.equal(ambiguous.counts().writes, 1);
 });
+
+test('put 403 权限错误不回查掩盖；fetchWithRetry 可对 TimeoutError 重试', async () => {
+  const forbiddenStore: ObjectStore = {
+    async head() { return null; },
+    async put() { throw Object.assign(new Error('Forbidden'), { $metadata: { httpStatusCode: 403 } }); },
+  };
+  await assert.rejects(
+    transferBook({ book, bytes, origin, store: forbiddenStore, fetcher: setup().fetcher }),
+    (error: Error & { $metadata?: { httpStatusCode?: number } }) => error.$metadata?.httpStatusCode === 403,
+  );
+
+  const { fetchWithRetry } = await import('../tools/net.ts');
+  let attempts = 0;
+  const res = await fetchWithRetry('https://example.test/file', {
+    retries: 2,
+    backoffMs: 1,
+    wait: async () => {},
+    fetcher: async () => {
+      attempts++;
+      if (attempts === 1) throw Object.assign(new Error('timeout'), { name: 'TimeoutError' });
+      return new Response('ok', { status: 200 });
+    },
+  });
+  assert.equal(attempts, 2);
+  assert.equal(res.status, 200);
+});

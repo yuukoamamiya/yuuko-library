@@ -3,12 +3,14 @@ import { readFile, writeFile, mkdir, cp, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import type { Book } from '../../src/lib/books.ts';
+import { writeFileAtomically } from '../atomic.ts';
 import { digest, canonical, catalogDigest, readCatalog, readCatalogBook, writeCatalogBook } from '../catalog.ts';
 export { digest, canonical, sortedCatalog, catalogDigest, readCatalog } from '../catalog.ts';
 import { requireCurrentPlan } from '../book/plan.ts';
 import { readUploadReport } from '../r2/report.ts';
 import { hashTree } from '../fs-inventory.ts';
-import { RELEASE_ID_RE } from '../ids.ts';
+import { PLAN_ID_RE, RELEASE_ID_RE, SHA256_HEX } from '../ids.ts';
+import { PAGES_PROJECT_RE, PRODUCTION_BRANCH_RE } from '../site-config.ts';
 import { ToolError } from '../errors.ts';
 
 export interface UploadRecord { id: string; sha256: string; bytes: number; key: string; url: string }
@@ -22,7 +24,8 @@ export interface Release {
 export function contentDigest(book: Book) {
   const { publishedAt: _published, updatedAt: _updated, ...content } = book;
   return digest(canonical(content));
-}export function verifiedBooks(books: Book[], report: { status: string; expected: number; verified: UploadRecord[]; failures: unknown[] }, timestamp: string, previous: Book[] = []): Book[] {
+}
+export function verifiedBooks(books: Book[], report: { status: string; expected: number; verified: UploadRecord[]; failures: unknown[] }, timestamp: string, previous: Book[] = []): Book[] {
   if (report.status !== 'verified' || report.failures.length || report.expected !== report.verified.length) throw new ToolError('上传报告未全部校验通过');
   const verified = new Map(report.verified.map(item => [item.id, item]));
   if (verified.size !== report.verified.length) throw new ToolError('上传报告包含重复书籍');
@@ -36,8 +39,11 @@ export function contentDigest(book: Book) {
   });
 }
 export function assertIndex(catalog: Book[], index: { id: string }[]) {
-  if (!Array.isArray(index) || index.length !== catalog.length || new Set(index.map(item => item.id)).size !== index.length
-    || catalog.some(book => !index.some(item => item.id === book.id))) throw new ToolError('全站书目与索引 ID 集合不一致');
+  if (!Array.isArray(index) || index.length !== catalog.length) throw new ToolError('全站书目与索引 ID 集合不一致');
+  const indexIds = new Set(index.map(item => item.id));
+  if (indexIds.size !== index.length || catalog.some(book => !indexIds.has(book.id))) {
+    throw new ToolError('全站书目与索引 ID 集合不一致');
+  }
 }
 export async function inventory(directory: string): Promise<Record<string, string>> {
   return await hashTree(directory, {
@@ -50,6 +56,15 @@ export function releaseDir(root: string, id: string) {
 }
 
 const SOURCE_FILES = ['astro.config.mjs', 'site.config.json', 'package.json', 'package-lock.json', 'tsconfig.json'];
+const TRACKED_SITE_INPUTS = ['catalog', 'src', 'public', ...SOURCE_FILES];
+async function hashSourceFiles(directory: string): Promise<Record<string, string | null>> {
+  const configs: Record<string, string | null> = {};
+  for (const name of SOURCE_FILES) {
+    try { configs[name] = digest(await readFile(path.join(directory, name))); }
+    catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') configs[name] = null; else throw error; }
+  }
+  return configs;
+}
 export async function sourceDigest(directory: string): Promise<string> {
   const result: Record<string, unknown> = {};
   for (const name of ['src', 'public', 'catalog']) {
@@ -59,21 +74,14 @@ export async function sourceDigest(directory: string): Promise<string> {
     if (name === 'public') delete files['release.json'];
     result[name] = files;
   }
-  for (const name of SOURCE_FILES) {
-    try { result[name] = digest(await readFile(path.join(directory, name))); }
-    catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') result[name] = null; else throw error; }
-  }
+  Object.assign(result, await hashSourceFiles(directory));
   return digest(canonical(result));
 }
 async function buildInputDigest(directory: string) {
   const files: Record<string, string> = await inventory(path.join(directory, 'public')).catch((error: NodeJS.ErrnoException): Record<string, string> => { if (error.code === 'ENOENT') return {}; throw error; });
   for (const name of Object.keys(files)) if (name.startsWith('covers/') || name === 'release.json') delete files[name];
   const src = await inventory(path.join(directory, 'src')).catch((error: NodeJS.ErrnoException) => { if (error.code === 'ENOENT') return {}; throw error; });
-  const configs: Record<string, string | null> = {};
-  for (const name of SOURCE_FILES) {
-    try { configs[name] = digest(await readFile(path.join(directory, name))); }
-    catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') configs[name] = null; else throw error; }
-  }
+  const configs = await hashSourceFiles(directory);
   return digest(canonical({ src, public: files, configs }));
 }
 function repositoryCommit(root: string): string | null {
@@ -84,12 +92,11 @@ function repositoryState(root: string) {
   const commit = repositoryCommit(root); let dirty = true;
   if (commit) {
     try {
-      execFileSync('git', ['diff', '--quiet', '--', 'catalog', 'src', 'site.config.json'],
-        { cwd: root, stdio: ['ignore', 'ignore', 'ignore'] });
-      dirty = false;
-    } catch (error) {
-      // exitCode 1 means tracked site inputs differ; any other failure stays conservative (dirty).
-      dirty = (error as { status?: number }).status !== 0;
+      const output = execFileSync('git', ['status', '--porcelain', '--', ...TRACKED_SITE_INPUTS],
+        { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      dirty = output.trim().length > 0;
+    } catch {
+      dirty = true;
     }
   }
   return { commit, dirty };
@@ -100,11 +107,11 @@ function repositoryProvenance(root: string, snapshotDigest: string, source: 'rep
 
 export async function makeRelease(root: string, planId: string, reportPath: string, build: (site: string) => void): Promise<Release> {
   const startingState = repositoryState(root);
-  if (!/^p-[a-f0-9-]{36}$/u.test(planId)) throw new ToolError('计划编号格式无效');
+  if (!PLAN_ID_RE.test(planId)) throw new ToolError('计划编号格式无效');
   const planRoot = path.join(root, '.local/plans', planId);
   const plan = await requireCurrentPlan(root, planId);
   const config = JSON.parse(await readFile(path.join(planRoot, 'site/site.config.json'), 'utf8'));
-  if (!/^[a-z0-9][a-z0-9-]{0,57}[a-z0-9]$/u.test(config.pagesProject ?? '') || !config.productionBranch) throw new ToolError('请配置 Pages 项目名和生产分支');
+  if (!PAGES_PROJECT_RE.test(config.pagesProject ?? '') || !PRODUCTION_BRANCH_RE.test(config.productionBranch ?? '')) throw new ToolError('请配置 Pages 项目名和生产分支');
   const timestamp = new Date().toISOString();
   const baseline = await readCatalog(root);
   const report = await readUploadReport(reportPath, {
@@ -114,19 +121,28 @@ export async function makeRelease(root: string, planId: string, reportPath: stri
   });
   const books = verifiedBooks(plan.books, report, timestamp, baseline);
   const id = `r-${randomUUID()}`; const dir = releaseDir(root, id); const site = path.join(dir, 'site');
-  const frozenCode = await buildInputDigest(path.join(planRoot, 'site'));
+  const planSite = path.join(planRoot, 'site');
+  const frozenCode = await buildInputDigest(planSite);
   if (frozenCode !== await buildInputDigest(root)) throw new ToolError('审核计划源码或站点配置已过期，请重新 prepare');
   await mkdir(dir, { recursive: true });
-  await cp(path.join(planRoot, 'site'), site, { recursive: true, filter: file => !['dist', '.astro', 'node_modules'].includes(path.basename(file)) });
+  await cp(planSite, site, {
+    recursive: true,
+    filter: file => {
+      const rel = path.relative(planSite, file);
+      if (!rel) return true;
+      const top = rel.split(path.sep)[0];
+      return !['dist', '.astro', 'node_modules'].includes(top);
+    },
+  });
   if (frozenCode !== await buildInputDigest(site)) throw new ToolError('复制计划时站点输入发生变化，请重新 prepare');
-  await unlink(path.join(site, 'catalog/preview.json'));
+  await unlink(path.join(site, 'catalog/preview.json')).catch((error: NodeJS.ErrnoException) => { if (error.code !== 'ENOENT') throw error; });
   for (const book of books) await writeFile(path.join(site, 'catalog/books', `${book.id}.json`), JSON.stringify(book, null, 2) + '\n');
   return finishRelease(root, site, id, planId, config, timestamp, books, baseline, build, 'plan-overlay', startingState);
 }
 export async function makeSiteRelease(root: string, build: (site: string) => void): Promise<Release> {
   const startingState = repositoryState(root);
   const config = JSON.parse(await readFile(path.join(root, 'site.config.json'), 'utf8'));
-  if (!/^[a-z0-9][a-z0-9-]{0,57}[a-z0-9]$/u.test(config.pagesProject ?? '') || !config.productionBranch) throw new ToolError('请配置 Pages 项目名和生产分支');
+  if (!PAGES_PROJECT_RE.test(config.pagesProject ?? '') || !PRODUCTION_BRANCH_RE.test(config.productionBranch ?? '')) throw new ToolError('请配置 Pages 项目名和生产分支');
   const before = await readCatalog(root);
   const sourceFiles = SOURCE_FILES;
   const sourceFingerprint = await sourceDigest(root);
@@ -134,7 +150,9 @@ export async function makeSiteRelease(root: string, build: (site: string) => voi
   const id = `r-${randomUUID()}`; const site = path.join(releaseDir(root, id), 'site');
   await mkdir(site, { recursive: true });
   for (const name of ['src', 'public', 'catalog', ...sourceFiles]) {
-    await cp(path.join(root, name), path.join(site, name), { recursive: true });
+    const source = path.join(root, name);
+    try { await cp(source, path.join(site, name), { recursive: true }); }
+    catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
   }
   if (sourceFingerprint !== await sourceDigest(root) || sourceFingerprint !== await sourceDigest(site)) throw new ToolError('准备期间源码或书目发生变化，请重新准备');
   await unlink(path.join(site, 'catalog/preview.json')).catch((error: NodeJS.ErrnoException) => { if (error.code !== 'ENOENT') throw error; });
@@ -158,7 +176,7 @@ async function finishRelease(root: string, site: string, id: string, planId: str
   assertIndex(catalog, index);
   for (const book of catalog) {
     const html = await readFile(path.join(site, 'dist/books', book.id, 'index.html'), 'utf8');
-    if (!index.some(item => item.id === book.id) || !html.includes('class="download-button"') || !html.includes(book.downloads.r2Url!)
+    if (!book.downloads.r2Url || !html.includes('class="download-button"') || !html.includes(book.downloads.r2Url)
       || html.includes('下载将在发布后开放') || html.includes('noindex, nofollow')) throw new ToolError(`正式页面校验失败：${book.id}`);
   }
   const release: Release = { schemaVersion: 2, id, planId, project: config.pagesProject, branch: config.productionBranch,
@@ -173,7 +191,7 @@ export async function readRelease(root: string, id: string): Promise<Release> {
   const files = await inventory(path.join(dir, 'site/dist'));
   const provenance = release.provenance;
   if (!provenance || (provenance.commit !== null && !/^[a-f0-9]{40}$/u.test(provenance.commit)) || typeof provenance.dirty !== 'boolean'
-    || !/^[a-f0-9]{64}$/u.test(provenance.sourceDigest ?? '') || !['repository', 'plan-overlay'].includes(provenance.source)) throw new ToolError('发布缺少有效源码溯源信息，请重新 prepare');
+    || !SHA256_HEX.test(provenance.sourceDigest ?? '') || !['repository', 'plan-overlay'].includes(provenance.source)) throw new ToolError('发布缺少有效源码溯源信息，请重新 prepare');
   if (await sourceDigest(path.join(dir, 'site')) !== provenance.sourceDigest) throw new ToolError('冻结源码已修改，停止部署');
   let marker: any;
   try { marker = JSON.parse(await readFile(path.join(dir, 'site/public/release.json'), 'utf8')); }
@@ -243,8 +261,8 @@ export async function syncCatalog(root: string, release: Release) {
     if (!book.cover) continue;
     const relative = book.cover.slice(1);
     const destination = path.join(root, 'public', relative);
-    await mkdir(path.dirname(destination), { recursive: true });
-    await cp(path.join(site, 'public', relative), destination);
+    const coverBytes = await readFile(path.join(site, 'public', relative));
+    await writeFileAtomically(destination, coverBytes);
     if (digest(await readFile(destination)) !== path.basename(book.cover).split('.')[0]) throw new ToolError('正式封面复制后校验失败');
   }
 

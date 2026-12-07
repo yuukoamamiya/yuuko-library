@@ -4,6 +4,7 @@ import path from 'node:path';
 import { validateBookCore, type Book } from '../src/lib/book.ts';
 import { validateMirror } from '../src/lib/mirrors.ts';
 import { replaceFileAtomically } from './atomic.ts';
+import { ToolError } from './errors.ts';
 import { canonicalJson, sha256Hex } from './hash.ts';
 import { withFileLock } from './locks.ts';
 import { assertCatalogTarget, readCatalogRecord, readCatalogRecords } from '../src/lib/catalog.server.ts';
@@ -12,7 +13,9 @@ export const digest = sha256Hex;
 export const canonical = canonicalJson;
 export const sortedCatalog = (books: Book[]) => [...books].sort((a, b) => a.id.localeCompare(b.id, 'en'));
 export const catalogDigest = (books: Book[]) => digest(canonical(sortedCatalog(books)));
-export const isCatalogCasConflict = (error: unknown) => error instanceof Error && /CAS 冲突/u.test(error.message);
+export const isCatalogCasConflict = (error: unknown) =>
+  (error instanceof ToolError && error.code === 'catalog.cas-conflict')
+  || (error instanceof Error && /CAS 冲突/u.test(error.message));
 export async function readCatalogBook(root: string, id: string): Promise<{ book: Book; hash: string } | null> {
   const record = await readCatalogRecord(root, id);
   return record ? { book: record.book, hash: digest(record.bytes) } : null;
@@ -33,7 +36,7 @@ export async function writeCatalogBook(root: string, book: Book, expectedHash: s
     try {
       const current = await readCatalogRecord(root, snapshot.id);
       if ((expectedHash === null && current) || (expectedHash !== null && (!current || digest(current.bytes) !== expectedHash))) {
-        throw new Error(`${book.id}: 书目在读取后已变化，拒绝覆盖（CAS 冲突）`);
+        throw new ToolError(`${book.id}: 书目在读取后已变化，拒绝覆盖（CAS 冲突）`, { code: 'catalog.cas-conflict' });
       }
       if (current && canonical(current.book) === canonical(snapshot)) return digest(current.bytes);
       const bytes = `${JSON.stringify(snapshot, null, 2)}\n`;
@@ -42,7 +45,7 @@ export async function writeCatalogBook(root: string, book: Book, expectedHash: s
         await assertCatalogTarget(root, snapshot.id);
         const latest = await readCatalogRecord(root, snapshot.id);
         if ((expectedHash === null && latest) || (expectedHash !== null && (!latest || digest(latest.bytes) !== expectedHash))) {
-          throw new Error(`${book.id}: 书目在写入前已变化，拒绝覆盖（CAS 冲突）`);
+          throw new ToolError(`${book.id}: 书目在写入前已变化，拒绝覆盖（CAS 冲突）`, { code: 'catalog.cas-conflict' });
         }
         await rename(source, destination);
       });

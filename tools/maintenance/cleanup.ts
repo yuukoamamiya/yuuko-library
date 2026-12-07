@@ -22,14 +22,20 @@ export async function makeCleanupPreview(root: string, request: typeof fetch = f
   let conservative = false;
   const relative = (p: string) => path.relative(base, p).split(path.sep).join('/');
   const validId = (s: unknown): s is string => typeof s === 'string' && idPattern.test(s);
-  const canonical = (p: string) => path.resolve(p.replace(/^\\\\\?\\/u, '')).toLocaleLowerCase('en-US');
+  const canonical = (p: string) => {
+    const resolved = path.resolve(p.replace(/^\\\\\?\\/u, ''));
+    return process.platform === 'win32' ? resolved.toLocaleLowerCase('en-US') : resolved;
+  };
+  const namesMatch = (a: string, b: string) => process.platform === 'win32'
+    ? a.toLocaleLowerCase('en-US') === b.toLocaleLowerCase('en-US')
+    : a === b;
   async function safeDirectory(p: string): Promise<boolean> {
     try {
       const info = await lstat(p);
       if (info.isSymbolicLink() || !info.isDirectory()) throw new Error('不是普通目录或为链接');
       const actual = await realpath(p);
       const parent = await realpath(path.dirname(p));
-      if (path.basename(actual).toLocaleLowerCase('en-US') !== path.basename(p).toLocaleLowerCase('en-US') || canonical(path.dirname(actual)) !== canonical(parent)) throw new Error('realpath 与预期父目录不一致');
+      if (!namesMatch(path.basename(actual), path.basename(p)) || canonical(path.dirname(actual)) !== canonical(parent)) throw new Error('realpath 与预期父目录不一致');
       return true;
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code === 'ENOENT') return false;
@@ -43,26 +49,26 @@ export async function makeCleanupPreview(root: string, request: typeof fetch = f
     if (st.isSymbolicLink() || !st.isFile()) throw new Error('元数据不是普通文件');
     const actual = await realpath(p);
     const parent = await realpath(path.dirname(p));
-    if (path.basename(actual).toLocaleLowerCase('en-US') !== path.basename(p).toLocaleLowerCase('en-US') || canonical(path.dirname(actual)) !== canonical(parent)) throw new Error('元数据 realpath 越界');
+    if (!namesMatch(path.basename(actual), path.basename(p)) || canonical(path.dirname(actual)) !== canonical(parent)) throw new Error('元数据 realpath 越界');
     try { return JSON.parse(await readFile(p, 'utf8')); }
     catch (error) {
       if (error instanceof SyntaxError) throw new Error('JSON 格式无效');
       throw error;
     }
   }
-  const local = path.join(base, '.local');
-  let localOk = await safeDirectory(local);
-  if (!localOk) {
-    try { await lstat(local); } catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT') localOk = false; }
-    if (unknown.some(x => x.path === '.local')) conservative = true;
-  }
-  // Check ancestor too: a symlinked workspace root must not authorize traversal outside it.
+  // Check ancestor first: a symlinked workspace root must not authorize reading config or external trees.
   let rootOk = true;
   try {
     const rootInfo = await lstat(base);
     await realpath(base);
     if (rootInfo.isSymbolicLink()) throw new Error('根目录是符号链接');
   } catch (e) { unknown.push({ path: '.', reason: `根目录无法验证：${(e as Error).message}` }); conservative = true; rootOk = false; }
+
+  const local = path.join(base, '.local');
+  const localOk = rootOk ? await safeDirectory(local) : false;
+  if (!rootOk || !localOk) return { generatedAt: new Date().toISOString(), mode: 'read-only-preview' as const, onlineRelease, onlinePlan,
+    retention: '仅列出 .local/plans、.local/releases、.local/uploads；不会修改或删除。旧 EPUB 与 R2 对象不在本地快照范围。候选项仅供人工审核，须另行批准清理。',
+    objects, totalBytes: 0, candidateBytes: 0, unknown };
 
   try {
     const cfg = await safeReadJson(path.join(base, 'site.config.json'));
@@ -86,9 +92,6 @@ export async function makeCleanupPreview(root: string, request: typeof fetch = f
     unknown.push({ path: 'online release.json', reason: `线上状态未知，相关快照全部保守保护：${(e as Error).message}` });
     conservative = true;
   }
-  if (!rootOk || !localOk) return { generatedAt: new Date().toISOString(), mode: 'read-only-preview' as const, onlineRelease, onlinePlan,
-    retention: '仅列出 .local/plans、.local/releases、.local/uploads；不会修改或删除。旧 EPUB 与 R2 对象不在本地快照范围。候选项仅供人工审核，须另行批准清理。',
-    objects, totalBytes: 0, candidateBytes: 0, unknown };
 
   async function listSafe(dir: string): Promise<string[]> {
     if (!(await safeDirectory(dir))) return [];
@@ -104,11 +107,16 @@ export async function makeCleanupPreview(root: string, request: typeof fetch = f
       const data = await safeReadJson(path.join(dir, 'release.json'));
       if (!validId(data.id) || data.id !== name || ![1, 2].includes(data.schemaVersion)) throw new Error('release ID/schema 未知');
       if (data.planId != null && !validId(data.planId)) throw new Error('planId 非法');
-      const state = await safeReadJson(path.join(dir, 'deployment.json'));
+      let state: any;
+      try {
+        state = await safeReadJson(path.join(dir, 'deployment.json'));
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') state = { status: 'prepared' };
+        else throw error;
+      }
       if (!state || typeof state.status !== 'string' || !['prepared', 'ready', 'submitting', 'submitted', 'uncertain', 'published', 'failed'].includes(state.status)) throw new Error('deployment 状态未知');
       releaseData.set(name, data); releaseState.set(name, state);
       if (['submitting', 'submitted', 'uncertain'].includes(state.status)) protectedReleases.add(name);
-      if (state.status === 'published' && state.verified !== false) protectedReleases.add(name);
     } catch (e) { unknown.push({ path: relative(dir), reason: `发布元数据/依赖未知，快照保留：${(e as Error).message}` }); conservative = true; }
   }
 
@@ -129,6 +137,8 @@ export async function makeCleanupPreview(root: string, request: typeof fetch = f
 
   // Read page state only; any unparseable lock/marker makes the whole inventory conservative.
   const pagesRoot = path.join(local, 'pages');
+  const lockedProjects = new Set<string>();
+  let lockAllReleases = false;
   async function scanPages(dir: string): Promise<void> {
     for (const name of await listSafe(dir)) {
       const p = path.join(dir, name);
@@ -147,17 +157,32 @@ export async function makeCleanupPreview(root: string, request: typeof fetch = f
           const data = await safeReadJson(p);
           const rid = data.releaseId ?? data.release;
           const pid = data.planId ?? data.plan;
-          if (!validId(rid) && !validId(pid)) throw new Error('锁文件无有效 release/plan ID');
+          const isProcessLock = Number.isSafeInteger(data.pid) && typeof data.startedAt === 'string' && typeof data.token === 'string';
+          if (!validId(rid) && !validId(pid) && !isProcessLock) throw new Error('锁文件无有效 release/plan ID');
           if (rid) { if (!validId(rid)) throw new Error('锁文件 releaseId 非法'); protectedReleases.add(rid); }
           if (pid) { if (!validId(pid)) throw new Error('锁文件 planId 非法'); protectedPlans.add(pid); }
+          if (isProcessLock) {
+            const parent = path.dirname(p);
+            if (parent !== pagesRoot) lockedProjects.add(path.basename(parent));
+            else lockAllReleases = true;
+          }
         }
       } catch (e) { unknown.push({ path: relative(p), reason: `状态无法读取，快照保守保护：${(e as Error).message}` }); conservative = true; }
     }
   }
   if (await safeDirectory(pagesRoot)) await scanPages(pagesRoot);
+  if (lockAllReleases || lockedProjects.size > 0) {
+    for (const [id, data] of releaseData) {
+      if (lockAllReleases || (typeof data.project === 'string' && lockedProjects.has(data.project))) {
+        protectedReleases.add(id);
+      }
+    }
+  }
 
-  const published = [...releaseState.entries()].filter(([, s]) => s.status === 'published' && s.verified !== false)
-    .sort((a, b) => Date.parse(b[1].verifiedAt ?? b[1].finishedAt ?? releaseData.get(b[0])?.createdAt ?? '') - Date.parse(a[1].verifiedAt ?? a[1].finishedAt ?? releaseData.get(a[0])?.createdAt ?? ''));
+  const published = [...releaseState.entries()]
+    .filter(([id, s]) => id !== onlineRelease && s.status === 'published' && s.verified !== false)
+    .sort((a, b) => (Date.parse(b[1].verifiedAt ?? b[1].finishedAt ?? releaseData.get(b[0])?.createdAt ?? '') || 0)
+      - (Date.parse(a[1].verifiedAt ?? a[1].finishedAt ?? releaseData.get(a[0])?.createdAt ?? '') || 0));
   for (const [id] of published.slice(0, 2)) protectedReleases.add(id);
 
   const plansRoot = path.join(local, 'plans');
@@ -167,7 +192,15 @@ export async function makeCleanupPreview(root: string, request: typeof fetch = f
     try {
       const st = await lstat(p);
       if (st.isSymbolicLink() || !st.isDirectory()) throw new Error('计划项不是普通目录');
-      const plan = await safeReadJson(path.join(p, 'plan.json'));
+      let plan: any;
+      try {
+        plan = await safeReadJson(path.join(p, 'plan.json'));
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+        const failure = await safeReadJson(path.join(p, 'failure.json'));
+        if (!failure || failure.status !== 'failed') throw new Error('计划缺少 plan.json 且 failure.json 状态无效');
+        plan = { id: name, status: 'failed', createdAt: st.mtime.toISOString() };
+      }
       if (!validId(plan.id) || plan.id !== name || !['prepared', 'published', 'failed', 'ready', 'stale'].includes(plan.status)) throw new Error('计划 ID/状态未知');
       plans.set(name, { plan, stat: st });
       if (plan.status === 'prepared') protectedPlans.add(name);
@@ -191,53 +224,52 @@ export async function makeCleanupPreview(root: string, request: typeof fetch = f
   for (const [id, data] of releaseData) if (protectedReleases.has(id) && data.planId) protectedPlans.add(data.planId);
 
   const now = Date.now();
-  async function byteSize(p: string): Promise<number> {
+  async function inspectTree(p: string): Promise<{ bytes: number; latestMs: number }> {
     const st = await lstat(p);
     if (st.isSymbolicLink()) throw new Error('符号链接不跟随');
-    if (st.isFile()) return st.size;
-    if (!st.isDirectory()) return 0;
-    let total = 0;
-    for (const name of await readdir(p)) total += await byteSize(path.join(p, name));
-    return total;
-  }
-  async function latestModification(p: string): Promise<number> {
-    const st = await lstat(p);
-    if (st.isSymbolicLink()) throw new Error('符号链接不跟随');
-    if (!st.isDirectory()) return st.mtimeMs;
-    let latest = st.mtimeMs;
-    for (const name of await readdir(p)) latest = Math.max(latest, await latestModification(path.join(p, name)));
-    return latest;
+    if (st.isFile()) return { bytes: st.size, latestMs: st.mtimeMs };
+    if (!st.isDirectory()) return { bytes: 0, latestMs: st.mtimeMs };
+    let bytes = 0;
+    let latestMs = st.mtimeMs;
+    for (const name of await readdir(p)) {
+      const child = await inspectTree(path.join(p, name));
+      bytes += child.bytes;
+      if (child.latestMs > latestMs) latestMs = child.latestMs;
+    }
+    return { bytes, latestMs };
   }
   for (const [id, entry] of plans) {
     const p = path.join(plansRoot, id); const { plan, stat } = entry;
-    let latest: number;
-    try { latest = await latestModification(p); }
+    let tree: { bytes: number; latestMs: number };
+    try { tree = await inspectTree(p); }
     catch (e) { unknown.push({ path: relative(p), reason: `计划目录含不安全链接，整项保留：${(e as Error).message}` }); objects.push({ path: relative(p), kind: 'plan', bytes: 0, modifiedAt: stat.mtime.toISOString(), status: 'unknown', reason: '目录内链接无法安全计量；人工检查' }); continue; }
     let status: Item['status'] = 'protected'; let reason = '计划状态或依赖无法证明安全';
     if (!onlineKnown) reason = '线上版本未知，保守保护';
     else if (protectedPlans.has(id)) reason = plan.status === 'prepared' ? 'prepared 计划保留' : '发布/上传依赖闭包保留';
-    else if (now - Math.max(stat.mtimeMs, Date.parse(plan.createdAt) || 0, latest) < ageLimit) reason = '计划新近 30 天内，保留';
+    else if (now - Math.max(stat.mtimeMs, Date.parse(plan.createdAt) || 0, tree.latestMs) < ageLimit) reason = '计划新近 30 天内，保留';
     else { status = 'candidate'; reason = '超过 30 天且未发现依赖；需人工批准后另行清理'; }
-    try { objects.push({ path: relative(p), kind: 'plan', bytes: await byteSize(p), modifiedAt: stat.mtime.toISOString(), status, reason }); }
-    catch (e) { unknown.push({ path: relative(p), reason: `大小无法安全计算：${(e as Error).message}` }); }
+    objects.push({ path: relative(p), kind: 'plan', bytes: tree.bytes, modifiedAt: stat.mtime.toISOString(), status, reason });
   }
   for (const id of [...new Set([...releaseData.keys(), ...unknown.filter(x => x.path.startsWith('.local/releases/')).map(x => path.basename(x.path))])].sort()) {
     const p = path.join(releaseRoot, id);
     try {
       const st = await lstat(p); if (st.isSymbolicLink() || !st.isDirectory()) throw new Error('release 项不是普通目录');
-      let latest: number;
-      try { latest = await latestModification(p); }
+      let tree: { bytes: number; latestMs: number };
+      try { tree = await inspectTree(p); }
       catch (e) { unknown.push({ path: relative(p), reason: `发布目录含不安全链接，整项保留：${(e as Error).message}` }); objects.push({ path: relative(p), kind: 'release', bytes: 0, modifiedAt: st.mtime.toISOString(), status: 'unknown', reason: '目录内链接无法安全计量；人工检查' }); continue; }
       let status: Item['status'] = 'protected'; let reason = '发布状态/依赖未知，保留';
       const state = releaseState.get(id); const data = releaseData.get(id);
       if (!onlineKnown || conservative) reason = '线上或依赖扫描不完整，保守保护';
       else if (protectedReleases.has(id)) reason = id === onlineRelease ? '当前线上版本' : state?.status === 'published' ? '最近成功发布或依赖闭包保留' : 'active/lock/未完成发布保留';
       else if (!data || !state) { status = 'unknown'; reason = '元数据未知，保留'; }
-      else if (now - Math.max(st.mtimeMs, Date.parse(data.createdAt) || 0, latest) < ageLimit) reason = '快照新近 30 天内，保留';
+      else if (now - Math.max(st.mtimeMs, Date.parse(data.createdAt) || 0, tree.latestMs) < ageLimit) reason = '快照新近 30 天内，保留';
       else if (data.planId && protectedPlans.has(data.planId)) reason = `依赖保留计划 ${data.planId}`;
-      else if (state.status === 'ready' || state.status === 'failed' || state.status === 'prepared') { status = 'candidate'; reason = '旧的未发布终态快照且无依赖；需人工批准后另行清理'; }
+      else if (state.status === 'ready' || state.status === 'failed' || state.status === 'prepared' || state.status === 'published') {
+        status = 'candidate';
+        reason = state.status === 'published' ? '超过 30 天且未在保留名单中的旧发布；需人工批准后另行清理' : '旧的未发布终态快照且无依赖；需人工批准后另行清理';
+      }
       else reason = '状态不满足候选条件，保留';
-      objects.push({ path: relative(p), kind: 'release', bytes: await byteSize(p), modifiedAt: st.mtime.toISOString(), status, reason });
+      objects.push({ path: relative(p), kind: 'release', bytes: tree.bytes, modifiedAt: st.mtime.toISOString(), status, reason });
     } catch (e) { if (!unknown.some(x => x.path === relative(p))) unknown.push({ path: relative(p), reason: `无法安全检查：${(e as Error).message}` }); }
   }
   for (const name of await listSafe(uploadRoot)) {
@@ -258,7 +290,7 @@ export async function makeCleanupPreview(root: string, request: typeof fetch = f
       const st = await lstat(p);
       const kind = item.path.startsWith('.local/plans/') ? 'plan' : item.path.startsWith('.local/releases/') ? 'release' : 'upload';
       let bytes = st.isSymbolicLink() ? st.size : 0;
-      if (!st.isSymbolicLink()) { try { bytes = await byteSize(p); } catch { bytes = st.size; } }
+      if (!st.isSymbolicLink()) { try { bytes = (await inspectTree(p)).bytes; } catch { bytes = st.size; } }
       objects.push({ path: item.path, kind, bytes, modifiedAt: st.mtime.toISOString(), status: 'unknown', reason: item.reason });
     } catch { objects.push({ path: item.path, kind: item.path.includes('/plans/') ? 'plan' : item.path.includes('/releases/') ? 'release' : 'upload', bytes: 0, modifiedAt: null, status: 'unknown', reason: item.reason }); }
   }

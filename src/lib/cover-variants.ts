@@ -48,21 +48,31 @@ const placeholders = new Map<string, Promise<CoverPlaceholder | null>>();
 
 export function coverPlaceholder(cover: string | null): Promise<CoverPlaceholder | null> {
   if (!cover || !cover.startsWith('/covers/')) return Promise.resolve(null);
-  let pending = placeholders.get(cover);
+  const root = process.env.BOOK_SITE_ROOT ?? process.cwd();
+  const key = `${root}\0${cover}`;
+  let pending = placeholders.get(key);
   if (!pending) {
-    pending = buildPlaceholder(cover);
-    placeholders.set(cover, pending);
+    pending = buildPlaceholder(root, cover).then(result => {
+      if (result === null && placeholders.get(key) === pending) placeholders.delete(key);
+      return result;
+    });
+    placeholders.set(key, pending);
   }
   return pending;
 }
 
-async function buildPlaceholder(cover: string): Promise<CoverPlaceholder | null> {
+async function buildPlaceholder(root: string, cover: string): Promise<CoverPlaceholder | null> {
   try {
-    const root = process.env.BOOK_SITE_ROOT ?? process.cwd();
-    const source = path.join(root, 'public', cover.replace(/^\/+/u, ''));
+    const coversDir = path.resolve(root, 'public', 'covers');
+    const source = path.resolve(root, 'public', cover.replace(/^\/+/u, ''));
+    if (!source.startsWith(coversDir + path.sep)) {
+      console.warn(`封面路径越界：${cover}`);
+      return null;
+    }
     const bytes = await readFile(source);
-    const metadata = await sharp(bytes).metadata();
-    const placeholder = await sharp(bytes).resize({ width: 24 }).blur(1.6).webp({ quality: 38 }).toBuffer();
+    const image = sharp(bytes);
+    const metadata = await image.metadata();
+    const placeholder = await image.clone().resize({ width: 24 }).blur(1.6).webp({ quality: 38 }).toBuffer();
     return {
       src: `data:image/webp;base64,${placeholder.toString('base64')}`,
       width: metadata.width ?? 180,

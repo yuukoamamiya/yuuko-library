@@ -1,12 +1,13 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import { readFile, readdir, stat, mkdir, copyFile, chmod } from 'node:fs/promises';
+import { readFile, readdir, stat, mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
-import { constants as fsConstants } from 'node:fs';
 import type { Book } from '../../src/lib/book.ts';
 import { readBaidu, validateBaiduDownload, writeBaidu, type BaiduDownload } from '../../src/lib/baidu.ts';
+import { replaceFileAtomically } from '../atomic.ts';
 import { isCatalogCasConflict, readCatalogBook, writeCatalogBook } from '../catalog.ts';
+import { hashFile } from '../fs-inventory.ts';
 import { withJournalLocks, persistSchema1Migration, saveJournalJson } from './journal.ts';
+import { archiveVersionKey, findShareListRow, isMetadataOnlyCatalogChange, spawnCommand, stageVerifiedFile } from './shared.ts';
 import { sha256Hex } from '../hash.ts';
 import { ToolError } from '../errors.ts';
 
@@ -27,14 +28,11 @@ export class BaiduError extends ToolError {
 export function createRunner(exe: string, configDir: string): Runner {
   return async args => {
     const timeoutMs = args[0] === 'download' ? 90 * 60 * 1000 : 10 * 60 * 1000;
-    return await new Promise((resolve, reject) => {
-      const child = spawn(exe, args, { windowsHide: true, env: { ...process.env, BAIDUPCS_GO_CONFIG_DIR: configDir } });
-      let stdout = '', stderr = ''; const timer = setTimeout(() => child.kill(), timeoutMs);
-      child.stdout.setEncoding('utf8').on('data', chunk => { stdout += chunk; });
-      child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
-      child.once('error', error => { clearTimeout(timer); reject(error); });
-      child.once('close', (code, signal) => { clearTimeout(timer); resolve({ code: code ?? (signal ? 1 : 0), stdout, stderr }); });
+    const result = await spawnCommand(exe, args, {
+      timeoutMs,
+      env: { ...process.env, BAIDUPCS_GO_CONFIG_DIR: configDir },
     });
+    return { code: result.code, stdout: result.stdout, stderr: result.stderr };
   };
 }
 export async function call(run: Runner, args: string[], semantic?: (out: string) => boolean) {
@@ -91,15 +89,26 @@ async function walk(dir: string): Promise<string[]> {
   }
   return found;
 }
-export async function locateInputs(root: string, books: Book[]) {
+export async function locateInputs(root: string, books: Book[], options: { optional?: boolean } = {}) {
   const files = await walk(path.join(root, '.local/plans'));
+  const wantedSizes = new Set(books.map(book => book.file.bytes));
   const byHash = new Map<string, string[]>();
-  for (const file of files) { const h = digest(await readFile(file)); byHash.set(h, [...(byHash.get(h) ?? []), file]); }
+  const sizes = new Map<string, number>();
+  for (const file of files) {
+    const bytes = (await stat(file)).size;
+    if (!wantedSizes.has(bytes)) continue;
+    const h = await hashFile(file);
+    sizes.set(file, bytes);
+    byHash.set(h, [...(byHash.get(h) ?? []), file]);
+  }
   const result = new Map<string, { file: string; bytes: number }>();
   for (const book of books) {
     const matches = (byHash.get(book.file.sha256) ?? []).sort();
-    if (!matches.length) throw new BaiduError(`${book.id}: .local/plans 中没有完整 SHA-256 匹配的 EPUB，停止`);
-    const bytes = (await stat(matches[0])).size;
+    if (!matches.length) {
+      if (options.optional) continue;
+      throw new BaiduError(`${book.id}: .local/plans 中没有完整 SHA-256 匹配的 EPUB，停止`);
+    }
+    const bytes = sizes.get(matches[0]) ?? (await stat(matches[0])).size;
     if (bytes !== book.file.bytes) throw new BaiduError(`${book.id}: EPUB 字节数与书目不符`);
     result.set(book.id, { file: matches[0], bytes });
   }
@@ -128,13 +137,20 @@ async function archiveJournalConfirms(root: string, book: Book, current: Book, c
   let journal: { entries?: Record<string, { id?: string; state?: string; sourceSha256?: string; sha256?: string; archiveSha256?: string; remotePath?: string; catalogHash?: string; catalogGuard?: { file: Book['file']; downloads: Book['downloads'] }; baidu?: BaiduDownload }> };
   try { journal = JSON.parse(await readFile(path.join(root, '.local/baidu/archive-journal.json'), 'utf8')) as typeof journal; }
   catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false; throw new BaiduError('archive journal 无法解析'); }
-  const record = journal.entries?.[`${book.id}@${book.file.sha256}@${download.archive.sha256}`]
-    ?? Object.values(journal.entries ?? {}).find(entry => entry.id === book.id && entry.sourceSha256 === book.file.sha256 && entry.archiveSha256 === download.archive!.sha256);
+  const key = archiveVersionKey(book.id, book.file.sha256, download.archive.sha256, download.archive.filename);
+  const legacyKey = `${book.id}@${book.file.sha256}@${download.archive.sha256}`;
+  const record = journal.entries?.[key] ?? journal.entries?.[legacyKey]
+    ?? Object.values(journal.entries ?? {}).find(entry =>
+      entry.id === book.id
+      && entry.sourceSha256 === book.file.sha256
+      && entry.archiveSha256 === download.archive!.sha256
+      && entry.remotePath === download.path
+      && entry.state === 'complete');
   const catalogMatches = record?.catalogHash === currentCatalogHash;
-  const metadataOnly = Boolean(record?.catalogGuard && current.file.sha256 === record.sourceSha256
-    && current.file.bytes === record.catalogGuard.file.bytes && current.file.filename === record.catalogGuard.file.filename
-    && current.downloads.r2Key === record.catalogGuard.downloads.r2Key && current.downloads.r2Url === record.catalogGuard.downloads.r2Url
-    && JSON.stringify(readBaidu(current)) === JSON.stringify(record.baidu));
+  const metadataOnly = Boolean(
+    isMetadataOnlyCatalogChange(current, record?.catalogGuard, record?.sourceSha256 ?? '')
+    && JSON.stringify(readBaidu(current)) === JSON.stringify(record?.baidu),
+  );
   return record?.state === 'complete' && record.sourceSha256 === book.file.sha256
     && record.archiveSha256 === download.archive.sha256 && record.remotePath === download.path
     && (catalogMatches || metadataOnly) && JSON.stringify(record.baidu) === JSON.stringify(download);
@@ -156,7 +172,8 @@ export async function importPilot(root: string, runner: Runner) {
 export async function runPublish(root: string, selected: Book[], run: Runner, options: { password?: string; journalPath?: string; roundtripRoot?: string; now?: () => Date } = {}) {
   const journalFile = options.journalPath ?? path.join(root, '.local/baidu/journal.json');
   return await withJournalLocks(root, journalFile, 'Baidu', async () => {
-    const journal = await loadJournal(journalFile); await persistJournalMigration(journalFile, journal); const inputs = new Map<string, { file: string; bytes: number }>();
+    const journal = await loadJournal(journalFile); await persistJournalMigration(journalFile, journal);
+    const inputs = await locateInputs(root, selected, { optional: true });
     let pilot: Awaited<ReturnType<typeof importPilot>> = false;
     let archiveHistory: { entries?: Record<string, { id?: string; state?: string }> } = {};
     try { archiveHistory = JSON.parse(await readFile(path.join(root, '.local/baidu/archive-journal.json'), 'utf8')) as typeof archiveHistory; }
@@ -190,10 +207,9 @@ export async function runPublish(root: string, selected: Book[], run: Runner, op
           throw new BaiduError(`${book.id}: 已验证分享字段已变化，拒绝覆盖`);
         }
         if (beforeHash !== previous.catalogHash) {
-          const guard = previous.catalogGuard;
-          if (current.file.sha256 !== previous.sha256 || current.file.bytes !== previous.bytes || !guard
-            || current.file.filename !== guard.file.filename || current.downloads.r2Key !== guard.downloads.r2Key
-            || current.downloads.r2Url !== guard.downloads.r2Url || currentShare?.fileSha256 !== previous.sha256) {
+          if (!isMetadataOnlyCatalogChange(current, previous.catalogGuard, previous.sha256)
+            || current.file.bytes !== previous.bytes
+            || currentShare?.fileSha256 !== previous.sha256) {
             throw new BaiduError(`${book.id}: 文件或下载字段已变化，拒绝刷新 journal fingerprint`);
           }
           previous.catalogHash = beforeHash; previous.catalogGuard = { file: current.file, downloads: current.downloads };
@@ -212,12 +228,17 @@ export async function runPublish(root: string, selected: Book[], run: Runner, op
       if (record.state === 'uncertain' && !record.baidu) throw new BaiduError(`${book.id}: 该版本分享结果未知；先用 recover 诊断并接续，禁止自动创建新分享`);
       if (previous && beforeHash !== previous.catalogHash) {
         if (previous.state === 'shared' && previous.baidu && JSON.stringify(currentShare) === JSON.stringify(previous.baidu)) {
-          record.catalogHash = beforeHash; record.state = 'complete'; journal.entries[key] = record; await saveJournal(journalFile, journal); continue;
+          record.catalogHash = beforeHash;
+          record.catalogGuard = { file: current.file, downloads: current.downloads };
+          record.state = 'complete';
+          journal.entries[key] = record;
+          await saveJournal(journalFile, journal);
+          completed++;
+          continue;
         }
-        if (previous.state === 'shared' && previous.baidu && currentShare === null && previous.catalogGuard
-          && current.file.sha256 === previous.catalogGuard.file.sha256 && current.file.bytes === previous.catalogGuard.file.bytes
-          && current.file.filename === previous.catalogGuard.file.filename && current.downloads.r2Key === previous.catalogGuard.downloads.r2Key
-          && current.downloads.r2Url === previous.catalogGuard.downloads.r2Url) {
+        if (previous.state === 'shared' && previous.baidu && currentShare === null
+          && isMetadataOnlyCatalogChange(current, previous.catalogGuard, previous.catalogGuard?.file.sha256 ?? '')
+          && previous.catalogGuard && current.file.bytes === previous.catalogGuard.file.bytes) {
           record.catalogHash = beforeHash; record.catalogGuard = { file: current.file, downloads: current.downloads };
           journal.entries[key] = record; await saveJournal(journalFile, journal);
         } else
@@ -230,12 +251,10 @@ export async function runPublish(root: string, selected: Book[], run: Runner, op
           if (book.id === 'endnotes-2' && !pilot) pilot = await importPilot(root, run);
           if (pilot && pilot.book.id === book.id) { record.baidu = pilot.baidu; record.state = 'shared'; }
           if (record.state === 'ready') {
-            try { input = (await locateInputs(root, [book])).get(book.id); }
-            catch (error) { throw new BaiduError(`${book.id}: ${error instanceof Error ? error.message : '本地 EPUB 不可用'}`); }
-            if (!input) throw new BaiduError(`${book.id}: 缺少当前版本源 EPUB`);
-            inputs.set(book.id, input);
-            record.source = input.file;
+            throw new BaiduError(`${book.id}: .local/plans 中没有完整 SHA-256 匹配的 EPUB，停止`);
           }
+        } else {
+          record.source = input.file;
         }
         if (record.state !== 'ready') {
           // A verified local pilot share has no upload phase.
@@ -247,16 +266,11 @@ export async function runPublish(root: string, selected: Book[], run: Runner, op
           record.fsId = existing.fsId;
         } else {
           if (!input) throw new BaiduError(`${book.id}: 上传前未找到当前版本 EPUB`);
-          if (digest(await readFile(input.file)) !== book.file.sha256) throw new BaiduError(`${book.id}: 上传前源 EPUB SHA-256 已变化`);
+          if (await hashFile(input.file) !== book.file.sha256) throw new BaiduError(`${book.id}: 上传前源 EPUB SHA-256 已变化`);
           if (path.basename(book.file.filename) !== book.file.filename || /[\\/\0]/u.test(book.file.filename)) throw new BaiduError(`${book.id}: catalog 文件名不是安全的单级文件名`);
           const staging = path.join(root, '.local/baidu/staging', book.id, book.file.sha256, book.file.filename);
-          await mkdir(path.dirname(staging), { recursive: true });
-          try { await copyFile(input.file, staging, fsConstants.COPYFILE_EXCL); } catch (error) {
-            if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-          }
-          await chmod(staging, 0o600);
-          const staged = await readFile(staging);
-          if (staged.length !== book.file.bytes || digest(staged) !== book.file.sha256) throw new BaiduError(`${book.id}: staging 副本校验失败`);
+          try { await stageVerifiedFile(input.file, staging, book.file.bytes, book.file.sha256, `${book.id}: staging 副本`); }
+          catch (error) { throw new BaiduError((error as Error).message, { cause: error }); }
           await call(run, ['upload', '--policy', 'skip', '--retry', '0', '-p', '1', staging, path.posix.dirname(remotePath)], out => /上传文件成功|上传成功|成功上传|跳过|upload(?:ed)? successfully/iu.test(out));
           const uploaded = await probeRemoteFile(run, remotePath);
           if (!uploaded || uploaded.bytes !== book.file.bytes) throw new BaiduError(`${book.id}: 上传后远端 meta 核对失败`);
@@ -270,21 +284,32 @@ export async function runPublish(root: string, selected: Book[], run: Runner, op
         if (meta.bytes !== book.file.bytes) throw new BaiduError(`${book.id}: 远端 meta bytes 不匹配`);
         record.fsId = meta.fsId;
         const roundtripBase = path.join(options.roundtripRoot ?? path.join(root, '.local/baidu/roundtrip'), `${book.id}-${book.file.sha256}`);
-        let roundtripDir = roundtripBase;
-        let roundtripFile = path.join(roundtripDir, book.file.filename);
-        let cached: Buffer | null = null;
-        try { cached = await readFile(roundtripFile); } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
-        if (!cached || cached.length !== book.file.bytes || digest(cached) !== book.file.sha256) {
-          roundtripDir = path.join(roundtripBase, `attempt-${randomUUID()}`); roundtripFile = path.join(roundtripDir, book.file.filename);
-          await mkdir(roundtripDir, { recursive: true });
-          await call(run, ['download', '--saveto', roundtripDir, '--mode', 'pcs', '--retry', '0', '-p', '1', remotePath], out => /下载完成|下载成功|成功下载|download(?:ed)? successfully/iu.test(out));
-          cached = await readFile(roundtripFile);
+        const roundtripCache = path.join(roundtripBase, book.file.filename);
+        const cacheMatches = async (file: string) => {
+          try {
+            const info = await stat(file);
+            return info.isFile() && info.size === book.file.bytes && await hashFile(file) === book.file.sha256;
+          } catch (error) {
+            if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;
+            throw error;
+          }
+        };
+        if (!(await cacheMatches(roundtripCache))) {
+          const attemptDir = path.join(roundtripBase, `attempt-${randomUUID()}`);
+          const attemptFile = path.join(attemptDir, book.file.filename);
+          try {
+            await mkdir(attemptDir, { recursive: true });
+            await call(run, ['download', '--saveto', attemptDir, '--mode', 'pcs', '--retry', '0', '-p', '1', remotePath], out => /下载完成|下载成功|成功下载|download(?:ed)? successfully/iu.test(out));
+            if (!(await cacheMatches(attemptFile))) throw new BaiduError(`${book.id}: 完整回读 SHA-256 校验失败`);
+            await replaceFileAtomically(attemptFile, roundtripCache);
+          } finally {
+            await rm(attemptDir, { recursive: true, force: true }).catch(() => undefined);
+          }
         }
-        const downloaded = cached;
-        if (downloaded.length !== book.file.bytes || digest(downloaded) !== book.file.sha256) throw new BaiduError(`${book.id}: 完整回读 SHA-256 校验失败`);
         record.state = 'verified'; journal.entries[key] = record; await saveJournal(journalFile, journal);
       }
       if (record.state === 'verified') {
+        if (!record.fsId) throw new BaiduError(`${book.id}: 分享前缺少远端 fs_id`);
         const password = options.password ?? Array.from({ length: 4 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[randomInt(36)]).join('');
         record.state = 'uncertain'; journal.entries[key] = record; await saveJournal(journalFile, journal);
         const out = await call(run, ['share', 'set', '-p', password, '--period', '0', remotePath]);
@@ -334,12 +359,13 @@ export async function recoverUnknownShare(root: string, book: Book, run: Runner,
     await mkdir(roundtripDir, { recursive: true });
     await call(run, ['download', '--saveto', roundtripDir, '--mode', 'pcs', '--retry', '0', '-p', '1', record.remotePath],
       out => /下载完成|下载成功|成功下载|download(?:ed)? successfully/iu.test(out));
-    const downloaded = await readFile(path.join(roundtripDir, filename));
-    if (downloaded.length !== record.bytes || digest(downloaded) !== sourceSha256) throw new BaiduError('恢复前完整远端 SHA-256 不匹配');
+    const downloadedPath = path.join(roundtripDir, filename);
+    const downloadedStat = await stat(downloadedPath);
+    if (downloadedStat.size !== record.bytes || await hashFile(downloadedPath) !== sourceSha256) throw new BaiduError('恢复前完整远端 SHA-256 不匹配');
     const listing = await call(run, ['share', 'list']);
-    const row = listing.split(/\r?\n/u).find(line => line.trim().split(/\s+/u).includes(shareId) && line.includes(record.remotePath));
-    const url = row?.match(/https:\/\/pan\.baidu\.com\/s\/[A-Za-z\d_-]+/u)?.[0];
-    if (!row || !url || !row.includes(code) || !/永久/iu.test(row)) throw new BaiduError('share list 未唯一确认指定分享 ID、提取码、路径与永久期限');
+    const matched = findShareListRow(listing, shareId, record.remotePath, code);
+    if (!matched) throw new BaiduError('share list 未唯一确认指定分享 ID、提取码、路径与永久期限');
+    const { url } = matched;
     if (record.baidu && (record.baidu.shareId !== shareId || record.baidu.code !== code || record.baidu.url !== url)) {
       throw new BaiduError('传入恢复分享与 journal 已知分享记录不一致');
     }

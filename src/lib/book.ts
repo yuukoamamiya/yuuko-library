@@ -1,5 +1,7 @@
-import { MAX_BOOK_ID } from './catalog.server';
 import { validateCategories } from './categories';
+
+export const MAX_BOOK_ID = 80;
+export const BOOK_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
 export interface MirrorArchive { filename: string; sha256: string; bytes: number; password: string }
 
@@ -30,6 +32,16 @@ const object = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeo
 const string = (v: unknown) => typeof v === 'string';
 const nullableString = (v: unknown) => v === null || string(v);
 const providerKey = /^[a-z0-9][a-z0-9-]*$/u;
+const validHttpsUrl = (v: unknown) => {
+  if (!string(v)) return false;
+  try {
+    const url = new URL(v);
+    return url.protocol === 'https:' && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+};
+const COVER_PATH_RE = /^\/covers\/[a-z0-9-]+\/[a-f0-9]{64}\.(?:jpe?g|png|gif|webp)$/iu;
 function validDate(v: unknown) {
   if (v === undefined || v === null) return true;
   if (string(v) && /^\d{4}-\d{2}-\d{2}$/u.test(v)) {
@@ -38,7 +50,7 @@ function validDate(v: unknown) {
   }
   if (!string(v) || !ISO_Z_TIMESTAMP.test(v)) return false;
   const date = new Date(v);
-  return Number.isFinite(date.getTime()) && date.toISOString().replace(/\.000Z$/u, 'Z') === v.replace(/\.0+Z$/u, 'Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 19) === v.slice(0, 19);
 }
 const validTimestamp = (v: unknown) => string(v) && ISO_TIMESTAMP.test(v) && Number.isFinite(Date.parse(v));
 const validMeta = (v: unknown) => object(v) && Object.values(v).every(item => item === null || string(item));
@@ -64,12 +76,12 @@ export function validateBookCore(value: unknown): asserts value is Book {
   if (!object(value)) invalid('book');
   if (value.schemaVersion !== 1) invalid('schemaVersion');
   if (!string(value.id)) invalid('id');
-  if (value.id.length > MAX_BOOK_ID || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(value.id)) invalid('id');
+  if (value.id.length > MAX_BOOK_ID || !BOOK_ID_RE.test(value.id)) invalid('id');
   if (!string(value.title)) invalid('title');
   if (!Array.isArray(value.authors) || !value.authors.every(string)) invalid('authors');
   if (!string(value.description)) invalid('description');
   if (!Array.isArray(value.subjects) || !value.subjects.every(string)) invalid('subjects');
-  if (!nullableString(value.cover)) invalid('cover');
+  if (!nullableString(value.cover) || (value.cover !== null && !COVER_PATH_RE.test(value.cover))) invalid('cover');
   if (!object(value.edition)) invalid('edition');
   if (!string(value.edition.kind)) invalid('edition.kind');
   if (value.edition.kind === 'ai-translation') {
@@ -83,7 +95,7 @@ export function validateBookCore(value: unknown): asserts value is Book {
   if (!string(value.file.filename)) invalid('file.filename');
   if (!object(value.downloads)) invalid('downloads');
   if (!string(value.downloads.r2Key)) invalid('downloads.r2Key');
-  if (!nullableString(value.downloads.r2Url)) invalid('downloads.r2Url');
+  if (!nullableString(value.downloads.r2Url) || (value.downloads.r2Url !== null && !validHttpsUrl(value.downloads.r2Url))) invalid('downloads.r2Url');
   if (!object(value.downloads.mirrors)) invalid('downloads.mirrors');
   if (!validDate(value.publishedAt)) invalid('publishedAt');
   if (!validDate(value.updatedAt)) invalid('updatedAt');

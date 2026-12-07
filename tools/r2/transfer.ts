@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import type { Book } from '../../src/lib/books.ts';
-import { ToolError } from '../errors.ts';
+import { httpStatusOf, ToolError } from '../errors.ts';
 import { sha256Hex } from '../hash.ts';
+import { BOOK_ID_RE, SHA256_HEX } from '../ids.ts';
 import { fetchWithRetry } from '../net.ts';
 import { assertHttpsOrigin } from '../site-config.ts';
 
@@ -51,7 +52,7 @@ export async function transferBook(options: {
   readOnly?: boolean; fetcher?: typeof fetch;
 }): Promise<Verification> {
   const { book, bytes, store } = options;
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(book.id) || !/^[a-f0-9]{64}$/u.test(book.file.sha256)) {
+  if (!BOOK_ID_RE.test(book.id) || !SHA256_HEX.test(book.file.sha256)) {
     throw new TransferError('书籍 ID 或 SHA-256 无效');
   }
   const key = `books/${book.id}/${book.file.sha256}.epub`;
@@ -67,34 +68,46 @@ export async function transferBook(options: {
   if (remote) assertHeaders(remote, expected);
   else {
     if (options.readOnly) throw new TransferError('远端对象缺失');
-    try { await store.put(key, bytes, expected); action = 'uploaded'; }
-    catch {
+    try {
+      await store.put(key, bytes, expected);
+      action = 'uploaded';
+      remote = await store.head(key);
+      if (!remote) throw new TransferError('上传后未找到对象');
+      assertHeaders(remote, expected);
+    } catch (error) {
+      if (error instanceof TransferError) throw error;
+      const status = httpStatusOf(error);
+      if (status === 401 || status === 403) throw error;
       // A timed-out conditional write may still have succeeded; inspect before retrying.
       remote = await store.head(key);
-      if (!remote) throw new TransferError('上传未完成，保留计划后可安全重试');
+      if (!remote) throw new TransferError('上传未完成，保留计划后可安全重试', { cause: error });
       assertHeaders(remote, expected);
     }
-    remote = await store.head(key);
-    if (!remote) throw new TransferError('上传后未找到对象');
-    assertHeaders(remote, expected);
   }
   // Do not probe public URLs before upload: a cached 404 could mask a new object.
-  const response = await (options.fetcher ?? publicFetcher)(url, { method: 'GET', redirect: 'error',
-    headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(120000) });
+  const response = await (options.fetcher ?? publicFetcher)(url, {
+    method: 'GET',
+    redirect: 'error',
+    headers: { 'Cache-Control': 'no-cache' },
+    ...(options.fetcher ? { signal: AbortSignal.timeout(120000) } : {}),
+  });
   const contentType = response.headers.get('content-type')?.split(';')[0].trim();
   const contentDisposition = response.headers.get('content-disposition') ?? '';
   let dispositionFilename: string;
   try { dispositionFilename = decodeURIComponent(/filename\*=UTF-8''([^;]+)/iu.exec(contentDisposition)?.[1] ?? ''); }
-  catch { throw new TransferError('公开下载文件名编码错误'); }
+  catch { await response.body?.cancel().catch(() => undefined); throw new TransferError('公开下载文件名编码错误'); }
   if (response.status !== 200 || !response.body || contentType !== expected.contentType
     || !/^attachment\s*;/iu.test(contentDisposition) || dispositionFilename !== book.file.filename
     || Number(response.headers.get('content-length')) !== bytes.length) {
-    await response.body?.cancel(); throw new TransferError('公开下载状态、文件名、大小或响应头不匹配');
+    await response.body?.cancel().catch(() => undefined); throw new TransferError('公开下载状态、文件名、大小或响应头不匹配');
   }
   const hash = createHash('sha256'); let downloaded = 0;
   for await (const chunk of response.body) {
     downloaded += chunk.length;
-    if (downloaded > bytes.length) throw new TransferError('公开下载大小超出预期');
+    if (downloaded > bytes.length) {
+      await response.body.cancel().catch(() => undefined);
+      throw new TransferError('公开下载大小超出预期');
+    }
     hash.update(chunk);
   }
   if (downloaded !== bytes.length || hash.digest('hex') !== book.file.sha256) throw new TransferError('公开下载的完整文件 SHA-256 校验失败');

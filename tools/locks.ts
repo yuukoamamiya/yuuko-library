@@ -33,6 +33,25 @@ async function readRecord(lockPath: string): Promise<LockRecord | null> {
   } catch { return null; }
 }
 
+const RETRYABLE_UNLINK_ERRORS = new Set(['EPERM', 'EACCES', 'EBUSY']);
+const pause = (milliseconds: number) => new Promise<void>(resolve => setTimeout(resolve, milliseconds));
+
+async function removeLockWithRetry(lockPath: string, warn: (message: string) => void): Promise<void> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await rm(lockPath, { force: true });
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (!code || !RETRYABLE_UNLINK_ERRORS.has(code) || attempt >= 5) {
+        warn(`无法移除锁文件 ${path.basename(lockPath)}：${(error as Error).message}`);
+        return;
+      }
+      await pause(50 * 2 ** (attempt - 1));
+    }
+  }
+}
+
 /**
  * Cross-process mutex backed by an exclusively-created JSON lock file.
  * Unknown and stale locks are left in place for manual inspection. In
@@ -44,19 +63,25 @@ export async function withFileLock<T>(lockPath: string, optionsOrRun: FileLockOp
   const options = typeof optionsOrRun === 'function' ? {} : optionsOrRun;
   const run = typeof optionsOrRun === 'function' ? optionsOrRun : maybeRun!;
   const now = options.now ?? Date.now;
+  const warn = options.warn ?? console.warn;
   await mkdir(path.dirname(lockPath), { recursive: true });
 
   const token = randomUUID();
   const record: LockRecord = { pid: process.pid, startedAt: new Date(now()).toISOString(), token };
   let handle;
+  let createdByUs = false;
   try {
     handle = await open(lockPath, 'wx', 0o600);
+    createdByUs = true;
     // A competing reader may observe an empty or partial file here. Such a
     // record is treated as unknown/held, never as permission to unlink it.
     await handle.writeFile(JSON.stringify(record));
     await handle.sync();
   } catch (error) {
     await handle?.close().catch(() => undefined);
+    if (createdByUs) {
+      await rm(lockPath, { force: true }).catch(() => undefined);
+    }
     if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
 
     const existing = await readRecord(lockPath);
@@ -73,6 +98,6 @@ export async function withFileLock<T>(lockPath: string, optionsOrRun: FileLockOp
     // Only the creator may remove its lock. If the path was replaced, leave
     // the replacement untouched. No automatic stale-lock takeover occurs.
     const current = await readRecord(lockPath);
-    if (current?.token === token) await rm(lockPath, { force: true }).catch(() => undefined);
+    if (current?.token === token) await removeLockWithRetry(lockPath, warn);
   }
 }

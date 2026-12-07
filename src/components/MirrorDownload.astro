@@ -17,22 +17,22 @@ const { mirrors, preview = false } = Astro.props;
           <h3 id={`mirror-${mirror.provider}-heading`}>{label}</h3>
           {mirror.archive && <p class="mirror-archive-summary">RAR 压缩包 · {mirror.archive.filename}</p>}
           <p>提取码</p>
-          <div class="mirror-field"><input readonly value={mirror.code} aria-label="提取码" data-mirror-code /><button type="button" data-mirror-copy="code">复制提取码</button></div>
-          {mirror.archive && <><p>解压密码</p><div class="mirror-field"><input readonly value={mirror.archive.password} aria-label="解压密码" data-mirror-password /><button type="button" data-mirror-copy="password">复制解压密码</button></div></>}
+          <div class="mirror-field"><input readonly value={mirror.code} aria-label={`${label}提取码`} data-mirror-code /><button type="button" data-mirror-copy="code">复制提取码</button></div>
+          {mirror.archive && <><p>解压密码</p><div class="mirror-field"><input readonly value={mirror.archive.password} aria-label={`${label}解压密码`} data-mirror-password /><button type="button" data-mirror-copy="password">复制解压密码</button></div></>}
           <p>分享链接</p>
-          <div class="mirror-field"><input readonly value={mirror.url} aria-label="分享链接" data-mirror-url /><button type="button" data-mirror-copy="url">复制链接</button></div>
+          <div class="mirror-field"><input readonly value={mirror.url} aria-label={`${label}分享链接`} data-mirror-url /><button type="button" data-mirror-copy="url">复制链接</button></div>
           <a class="mirror-external" href={mirror.url} target="_blank" rel="noopener noreferrer" data-mirror-open>打开{label}</a>
         </section>;
       })}
       <p class="mirror-status" aria-live="polite" data-mirror-status></p>
     </div>
   </dialog>
-  <noscript><details class="mirror-fallback"><summary>网盘下载</summary>{mirrors.map((mirror) => <section class="mirror-entry" data-provider={mirror.provider}>
+  <details class="mirror-fallback" data-mirror-fallback><summary>网盘下载</summary>{mirrors.map((mirror) => <section class="mirror-entry" data-provider={mirror.provider}>
     <h3>{mirrorLabel(mirror.provider)}</h3>
     {mirror.archive && <><p>RAR 压缩包：<code>{mirror.archive.filename}</code></p><p>解压密码：<code>{mirror.archive.password}</code></p></>}
     <p>提取码：<code>{mirror.code}</code></p>
     <p>分享链接：<a href={mirror.url} target="_blank" rel="noopener noreferrer">{mirror.url}</a></p>
-  </section>)}</details></noscript>
+  </section>)}</details>
 </div>
 </>}
 <style>
@@ -44,6 +44,7 @@ const { mirrors, preview = false } = Astro.props;
     const dialog = root.querySelector<HTMLDialogElement>('[data-mirror-dialog]');
     const opener = root.querySelector<HTMLButtonElement>('[data-mirror-dialog-open]');
     const status = root.querySelector<HTMLElement>('[data-mirror-status]');
+    const fallback = root.querySelector<HTMLElement>('[data-mirror-fallback]');
     if (!opener || !status) return;
     const openFallback = () => {
       const url = root.querySelector<HTMLAnchorElement>('[data-mirror-open]')?.href;
@@ -77,6 +78,7 @@ const { mirrors, preview = false } = Astro.props;
         }
       });
     });
+    if (fallback) fallback.hidden = true;
     opener.hidden = false;
   });
 </script>

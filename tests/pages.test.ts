@@ -142,3 +142,52 @@ test('增量发布：65 本新增至 66 本、更新仍为 65 本；验证拒绝
     await syncCatalog(root, siteRelease);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test('repositoryState detects staged, untracked, and public changes as dirty', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const root = await mkdtemp(path.join(tmpdir(), 'pages-git-dirty-'));
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+  const build = (site: string) => {
+    const dist = path.join(site, 'dist'); mkdirSync(dist, { recursive: true });
+    writeFileSync(path.join(dist, 'release.json'), readFileSync(path.join(site, 'public/release.json')));
+    writeFileSync(path.join(dist, 'index.html'), '雨宫优子图书馆');
+    writeFileSync(path.join(dist, 'search-index.json'), JSON.stringify([{ id: 'sample', title: '示例' }]));
+    mkdirSync(path.join(dist, 'books/sample'), { recursive: true });
+    writeFileSync(path.join(dist, 'books/sample/index.html'), `<a class="download-button" href="${book.downloads.r2Url}">下载</a>`);
+  };
+  try {
+    git('init');
+    git('config', 'user.email', 'test@example.com');
+    git('config', 'user.name', 'Test');
+    await mkdir(path.join(root, 'catalog/books'), { recursive: true });
+    await mkdir(path.join(root, 'src'), { recursive: true });
+    await mkdir(path.join(root, 'public'), { recursive: true });
+    await writeFile(path.join(root, 'src/index.ts'), 'export {};\n');
+    await writeFile(path.join(root, 'public/_headers'), '/*\n');
+    for (const file of ['astro.config.mjs', 'package.json', 'package-lock.json', 'tsconfig.json']) await writeFile(path.join(root, file), '{}');
+    await writeFile(path.join(root, 'site.config.json'), JSON.stringify({ pagesProject: 'test-library', productionBranch: 'main' }));
+    const published = { ...book, publishedAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' };
+    await writeFile(path.join(root, 'catalog/books/sample.json'), JSON.stringify(published));
+    git('add', '.');
+    git('commit', '-m', 'init');
+
+    const cleanRelease = await makeSiteRelease(root, build);
+    assert.equal(cleanRelease.provenance.dirty, false);
+    assert.doesNotThrow(() => assertDeployable(cleanRelease, root));
+
+    // Staged change in catalog
+    await writeFile(path.join(root, 'catalog/books/sample.json'), JSON.stringify({ ...published, title: '暂存改动' }));
+    git('add', 'catalog/books/sample.json');
+    const stagedRelease = await makeSiteRelease(root, build);
+    assert.equal(stagedRelease.provenance.dirty, true);
+    assert.throws(() => assertDeployable(stagedRelease, root), /clean 工作区/u);
+    git('reset', 'HEAD', '--', 'catalog/books/sample.json');
+    await writeFile(path.join(root, 'catalog/books/sample.json'), JSON.stringify(published));
+
+    // Untracked file in public/
+    await writeFile(path.join(root, 'public/untracked.txt'), 'new');
+    const untrackedRelease = await makeSiteRelease(root, build);
+    assert.equal(untrackedRelease.provenance.dirty, true);
+    assert.throws(() => assertDeployable(untrackedRelease, root), /clean 工作区/u);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

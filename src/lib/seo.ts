@@ -28,6 +28,8 @@ type JsonLd = Record<string, unknown>;
 
 const absolute = (site: SeoSite, value: string) => new URL(value, site.url).href;
 
+export const truncateText = (value: string, limit: number): string => Array.from(value).slice(0, limit).join('');
+
 /**
  * Serialize JSON-LD for a `<script>` block. `JSON.stringify` alone would keep `</script>`
  * intact, so escape the characters that can break out of the tag (and the JS line separators).

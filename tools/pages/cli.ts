@@ -5,7 +5,7 @@ import path from 'node:path';
 import { assertCatalogSyncable, assertDeployable, makeRelease, makeSiteRelease, readRelease, releaseDir, syncCatalog } from './release.ts';
 import { siteUrl, verifyRelease } from './verify.ts';
 import { readPagesConfig } from './config.ts';
-import { requireCurrentPlan } from '../book/plan.ts';
+import { PlanError } from '../book/plan.ts';
 import { deploymentDecision, matchingDeployments, projectStateDir, readOptional, remoteDeployments, withProjectLock, writeState } from './deployment.ts';
 import { buildSite } from '../astro-build.ts';
 import { assertSingleCommand } from '../cli-args.ts';
@@ -28,11 +28,14 @@ async function main() {
     if (values.release || values.url) throw new ToolError('prepare 不接受 release 或 url', { code: 'pages.cli' });
     if (values['site-only'] && (values.plan || values.report)) throw new ToolError('--site-only 不能与 --plan 或 --report 混用', { code: 'pages.cli' });
     if (!values['site-only'] && (!values.plan || !values.report)) throw new ToolError('需要 --plan 和 --report，或 --site-only', { code: 'pages.cli' });
-    if (!values['site-only']) {
-      try { await requireCurrentPlan(root, values.plan!); } catch { throw new ToolError('审核计划过期，请重新 prepare', { code: 'pages.plan' }); }
+    let release;
+    try {
+      release = values['site-only'] ? await makeSiteRelease(root, site => buildSite(site, root))
+        : await makeRelease(root, values.plan!, path.resolve(values.report!), site => buildSite(site, root));
+    } catch (error) {
+      if (error instanceof PlanError) throw new ToolError(error.message, { code: 'pages.plan', cause: error });
+      throw error;
     }
-    const release = values['site-only'] ? await makeSiteRelease(root, site => buildSite(site, root))
-      : await makeRelease(root, values.plan!, path.resolve(values.report!), site => buildSite(site, root));
     console.log(JSON.stringify({ status: 'ready', releaseId: release.id, books: release.catalog.length, changedBooks: release.books.length, digest: release.digest,
       dist: path.join(releaseDir(root, release.id), 'site/dist') }, null, 2)); return;
   }
@@ -44,18 +47,20 @@ async function main() {
   const stateFile = path.join(dir, 'deployment.json');
   const activeFile = path.join(projectStateDir(root, release.project), 'active.json');
   if (command === 'status') {
-    const remote = matchingDeployments(release, await remoteDeployments(root, accountId, release.project));
+    const stopBeforeIso = new Date(Date.parse(release.createdAt) - 3_600_000).toISOString();
+    const remote = matchingDeployments(release, await remoteDeployments(root, accountId, release.project, { matchReleaseId: release.id, stopBeforeIso }));
     console.log(JSON.stringify({ releaseId: release.id, local: await readOptional(stateFile), active: await readOptional(activeFile), remote,
       next: remote.some(item => item.status === 'success') ? '运行 verify 核对线上并恢复本地同步' : '核对远端状态；未确定结果时禁止重试' }, null, 2));
     return;
   }
-  if (command === 'deploy') assertDeployable(release);
+  if (command === 'deploy') assertDeployable(release, root);
   await withProjectLock(root, release.project, async () => {
     if (command === 'deploy') {
       await assertCatalogSyncable(root, release);
       const active = await readOptional(activeFile);
       if (active && active.releaseId !== release.id) throw new ToolError(`项目仍有未完成发布 ${active.releaseId}；先运行该发布的 status 和 verify`, { code: 'pages.deploy.pending' });
-      const remote = matchingDeployments(release, await remoteDeployments(root, accountId, release.project));
+      const stopBeforeIso = new Date(Date.parse(release.createdAt) - 3_600_000).toISOString();
+      const remote = matchingDeployments(release, await remoteDeployments(root, accountId, release.project, { matchReleaseId: release.id, stopBeforeIso }));
       if (deploymentDecision(await readOptional(stateFile), remote, values.retry ?? false) === 'verify') {
         console.log(JSON.stringify({ status: 'already-submitted', releaseId: release.id, next: '运行 verify；未重复部署' })); return;
       }
@@ -66,6 +71,7 @@ async function main() {
         '--project-name', release.project, '--branch', release.branch, '--commit-dirty=true', '--commit-message', `Publish ${release.id}`],
         { cwd: root, env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: accountId, WRANGLER_SEND_METRICS: 'false' }, stdio: 'inherit' });
       const state = { status: result.status === 0 ? 'submitted' : 'uncertain', exitCode: result.status,
+        signal: result.signal ?? null, ...(result.error ? { error: result.error.message } : {}),
         releaseId: release.id, project: release.project, finishedAt: new Date().toISOString() };
       await writeState(stateFile, state);
       if (result.status !== 0) throw new ToolError('部署结果尚未确认；先核对 Pages 部署列表及线上 release.json，不要盲目重试', { code: 'pages.deploy.uncertain', retryable: true });

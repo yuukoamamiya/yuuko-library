@@ -1,10 +1,11 @@
-import { readFile, stat } from 'node:fs/promises';
+import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import yauzl, { type Entry, type ZipFile } from 'yauzl';
 import { XMLParser } from 'fast-xml-parser';
 import { SyntaxValidator } from 'fast-xml-validator';
 import { convert } from 'html-to-text';
 import { extractIsbns } from './id.ts';
+import { hashFile } from '../fs-inventory.ts';
 import { sha256Hex } from '../hash.ts';
 
 const XML_LIMIT = 4 * 1024 * 1024;
@@ -23,8 +24,8 @@ const xml = (buffer: Buffer) => {
 
 export const sha256 = sha256Hex;
 
-function openZip(buffer: Buffer): Promise<ZipFile> {
-  return new Promise((resolve, reject) => yauzl.fromBuffer(buffer,
+function openZipFile(filename: string): Promise<ZipFile> {
+  return new Promise((resolve, reject) => yauzl.open(filename,
     { lazyEntries: true, autoClose: false, validateEntrySizes: true }, (error, zip) => error ? reject(error) : resolve(zip!)));
 }
 function entriesOf(zip: ZipFile): Promise<Map<string, Entry>> {
@@ -54,7 +55,9 @@ function readEntry(zip: ZipFile, entries: Map<string, Entry>, name: string, limi
   }));
 }
 function zipPath(base: string, href: string) {
-  const decoded = decodeURIComponent(href);
+  let decoded: string;
+  try { decoded = decodeURIComponent(href); }
+  catch { throw new Error('EPUB 路径编码无效'); }
   if (/[\\\0]/u.test(decoded) || /^[a-z]+:/iu.test(decoded) || decoded.startsWith('/')) throw new Error('EPUB 路径不合法');
   const joined = path.posix.normalize(path.posix.join(base, decoded));
   if (joined === '..' || joined.startsWith('../')) throw new Error('EPUB 路径超出根目录');
@@ -69,10 +72,9 @@ function imageExtension(bytes: Buffer): string | null {
 }
 
 export async function extractEpub(filename: string) {
-  if ((await stat(filename)).size > 256 * 1024 * 1024) throw new Error('EPUB 超过 256 MB 上限');
-  const bytes = await readFile(filename);
-  if (bytes.length > 256 * 1024 * 1024) throw new Error('EPUB 超过 256 MB 上限');
-  const zip = await openZip(bytes);
+  const info = await stat(filename);
+  if (info.size > 256 * 1024 * 1024) throw new Error('EPUB 超过 256 MB 上限');
+  const [fileSha256, zip] = await Promise.all([hashFile(filename), openZipFile(filename)]);
   try {
     const entries = await entriesOf(zip);
     const container = xml(await readEntry(zip, entries, 'META-INF/container.xml'));
@@ -95,11 +97,11 @@ export async function extractEpub(filename: string) {
     const warnings: string[] = [];
     if (!authors.length) warnings.push('作者未提供');
     if (!description) warnings.push('简介未提供');
-    if (!subjects.length) warnings.push('分类未提供，将显示“未分类”');
+    if (!subjects.length) warnings.push('标签未提供');
     const items = array<Record<string, string>>(opf.manifest?.item);
-    const coverId = array<Record<string, string>>(metadata.meta).find(m => m['@_name'] === 'cover')?.['@_content'];
-    const coverItem = items.find(item => item['@_properties']?.split(/\s+/u).includes('cover-image'))
-      ?? items.find(item => coverId && item['@_id'] === coverId);
+    const coverId = array<Record<string, string>>(metadata.meta).find(m => m?.['@_name'] === 'cover')?.['@_content'];
+    const coverItem = items.find(item => item?.['@_properties']?.split(/\s+/u).includes('cover-image'))
+      ?? items.find(item => coverId && item?.['@_id'] === coverId);
     let cover: { bytes: Buffer; extension: string } | null = null;
     if (coverItem?.['@_href']) {
       const image = await readEntry(zip, entries, zipPath(path.posix.dirname(opfPath), coverItem['@_href']), COVER_LIMIT);
@@ -107,6 +109,6 @@ export async function extractEpub(filename: string) {
       if (extension) cover = { bytes: image, extension };
       else warnings.push('封面不是支持的位图格式，使用占位封面');
     } else warnings.push('封面未提供');
-    return { title, authors, description, subjects, isbns, cover, warnings, bytes: bytes.length, sha256: sha256(bytes) };
+    return { title, authors, description, subjects, isbns, cover, warnings, bytes: info.size, sha256: fileSha256 };
   } finally { zip.close(); }
 }

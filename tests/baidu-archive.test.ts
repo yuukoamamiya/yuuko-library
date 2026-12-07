@@ -18,13 +18,16 @@ async function setup() {
   await writeFile(path.join(root, '.local/plans/p1/inputs/sample.epub'), epub);
   return { root, b, cleanup: () => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }) };
 }
-function rarMock(listingCode = 11): { runner: RarRunner; creates: () => number } {
+function rarMock(listingCode = 11, epubName = '书.epub'): { runner: RarRunner; creates: () => number } {
   let createCount = 0;
   return { creates: () => createCount, runner: async args => {
     if (args[0] === 'a') { createCount++; await writeFile(args.at(-2)!, rarBytes); return { code: 0, stdout: '', stderr: '' }; }
-    if (args[0] === 'lb') return { code: listingCode, stdout: '', stderr: '' };
+    if (args[0] === 'lb') {
+      if (args.includes('-p-')) return { code: listingCode, stdout: '', stderr: '' };
+      return { code: 0, stdout: `${epubName}\n`, stderr: '' };
+    }
     if (args[0] === 't') return { code: 0, stdout: '', stderr: '' };
-    if (args[0] === 'x') { const dest = args.at(-1)!; await mkdir(dest, { recursive: true }); await writeFile(path.join(dest, '书.epub'), epub); return { code: 0, stdout: '', stderr: '' }; }
+    if (args[0] === 'x') { const dest = args.at(-1)!; await mkdir(dest, { recursive: true }); await writeFile(path.join(dest, epubName), epub); return { code: 0, stdout: '', stderr: '' }; }
     throw new Error(`unexpected RAR command ${args[0]}`);
   } };
 }
@@ -85,7 +88,10 @@ test('new EPUB SHA gets a separate RAR archive share while the older archive rec
   const t = await setup(); let shareSerial = 0;
   const makeRar = (payload: Buffer, epubName: string): RarRunner => async args => {
     if (args[0] === 'a') { await writeFile(args.at(-2)!, rarBytes); return { code: 0, stdout: '', stderr: '' }; }
-    if (args[0] === 'lb') return { code: 11, stdout: '', stderr: '' };
+    if (args[0] === 'lb') {
+      if (args.includes('-p-')) return { code: 11, stdout: '', stderr: '' };
+      return { code: 0, stdout: `${epubName}\n`, stderr: '' };
+    }
     if (args[0] === 't') return { code: 0, stdout: '', stderr: '' };
     if (args[0] === 'x') { await mkdir(args.at(-1)!, { recursive: true }); await writeFile(path.join(args.at(-1)!, epubName), payload); return { code: 0, stdout: '', stderr: '' }; }
     throw new Error(`unexpected RAR command ${args[0]}`);
@@ -172,5 +178,20 @@ test('verified archive manifest imports after remote meta, full download, inner 
     assert.equal(metadataReuse.completed, 1);
     const rawResult = await runPublish(t.root, [current], async () => { throw new Error('raw publish must not overwrite a verified archive'); });
     assert.equal(rawResult.completed, 1);
+  } finally { await t.cleanup(); }
+});
+
+test('verifyArchive rejects extra non-EPUB entries in RAR and prepareArchive rejects whitespace-only password', async () => {
+  const t = await setup();
+  try {
+    const rar = rarMock();
+    await assert.rejects(prepareArchive(t.root, t.b, 'space-pass.rar', '   ', rar.runner), /密码无效/u);
+    const extraRar: RarRunner = async args => {
+      if (args[0] === 'a') { await writeFile(args.at(-2)!, rarBytes); return { code: 0, stdout: '', stderr: '' }; }
+      if (args[0] === 'lb' && args.includes('-p-')) return { code: 11, stdout: '', stderr: '' };
+      if (args[0] === 'lb') return { code: 0, stdout: '书.epub\npayload.exe\n', stderr: '' };
+      return rar.runner(args);
+    };
+    await assert.rejects(prepareArchive(t.root, t.b, 'extra.rar', '114514', extraRar), /只含正式文件名对应的一个 EPUB/u);
   } finally { await t.cleanup(); }
 });

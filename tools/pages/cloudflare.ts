@@ -1,22 +1,29 @@
 import { readPagesConfig } from './config.ts';
 import { loadEnvFile } from 'node:process';
+import { parseArgs } from 'node:util';
 import { readWranglerToken, requestCloudflare } from './cloudflare-api.ts';
-import { ToolError } from '../errors.ts';
+import { assertSingleCommand } from '../cli-args.ts';
+import { ToolError, exitCodeOf } from '../errors.ts';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 async function main() {
+  const { values, positionals } = parseArgs({ allowPositionals: true, strict: true, options: { help: { type: 'boolean' } } });
+  if (values.help || !positionals.length) {
+    console.log('Cloudflare Pages/DNS 工具：\n  domain-status | domain-add | dns-status | dns-add | project-status');
+    return;
+  }
+  const command = assertSingleCommand(positionals);
+  if (!['domain-status', 'domain-add', 'dns-status', 'dns-add', 'project-status'].includes(command)) {
+    throw new ToolError('接受 domain-status / domain-add / dns-status / dns-add / project-status', { code: 'pages.cli' });
+  }
   try { loadEnvFile(path.join(root, '.env.local')); } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw new ToolError('无法读取本地环境配置');
   }
   const config = await readPagesConfig(root);
   const account = config.cloudflareAccountId;
   const hostname = new URL(config.siteUrl).hostname;
-  if (!/^[a-f0-9]{32}$/u.test(account) || !/^[a-z0-9-]+$/u.test(config.pagesProject)
-    || !/^[a-z0-9.-]+$/u.test(config.cloudflareZone) || !hostname.endsWith('.' + config.cloudflareZone)) throw new ToolError('Cloudflare 目标配置无效');
-  const command = process.argv[2];
-  if (!['domain-status', 'domain-add', 'dns-status', 'dns-add', 'project-status'].includes(command)) throw new ToolError('接受 domain-status / domain-add / dns-status / dns-add / project-status');
   const token = readWranglerToken(root);
   const api = (endpoint: string, method = 'GET', payload?: unknown): Promise<any> => requestCloudflare(endpoint, token, { method, payload, apiToken: endpoint.includes('/dns_records') ? process.env.CLOUDFLARE_DNS_API_TOKEN ?? token : token });
   const projectPath = `accounts/${account}/pages/projects/${encodeURIComponent(config.pagesProject)}`;
@@ -47,4 +54,4 @@ async function main() {
   console.log(JSON.stringify({ hostname, expected, records: records.map((item: { type: string; name: string; content: string; proxied: boolean }) =>
     ({ type: item.type, name: item.name, content: item.content, proxied: item.proxied })) }, null, 2));
 }
-main().catch(error => { console.error((error as Error).message); process.exitCode = 1; });
+main().catch(error => { console.error((error as Error).message); process.exitCode = exitCodeOf(error, 1); });
