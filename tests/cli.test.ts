@@ -19,7 +19,9 @@ async function isolatedRoot() {
   await mkdir(path.join(root, 'catalog/books'), { recursive: true });
   await mkdir(path.join(root, 'public'), { recursive: true });
   await mkdir(path.join(root, 'tools'), { recursive: true });
-  await cp(path.join(ROOT, 'public/favicon.svg'), path.join(root, 'public/favicon.svg'));
+  for (const name of ['favicon.ico', 'favicon-32x32.png', 'favicon-192x192.png', 'apple-touch-icon.png']) {
+    await cp(path.join(ROOT, 'public', name), path.join(root, 'public', name));
+  }
   await cp(path.join(ROOT, 'public/about'), path.join(root, 'public/about'), { recursive: true });
   await cp(path.join(ROOT, 'src'), path.join(root, 'src'), { recursive: true });
   for (const name of ['astro.config.mjs', 'site.config.json', 'package.json', 'tsconfig.json']) {

@@ -65,7 +65,10 @@ const articleAuthors = (authorUrls ?? []).map(url => new URL(url, SITE_URL).href
     <meta name="twitter:image" content={ogImage} />
     <meta name="theme-color" content="#f7f3ec" />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE_TITLE} · 新书订阅`} href="/rss.xml" />
     {jsonLdList.map(value => <script type="application/ld+json" is:inline set:html={serializeJsonLd(value)} />)}
     <title>{title}</title>
