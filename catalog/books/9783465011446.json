@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "9783465011446",
+  "title": "黑格尔《逻辑科学》中的导论问题",
+  "authors": [
+    "Hans Friedrich Fulda"
+  ],
+  "description": "本书是德国哲学家汉斯·弗里德里希·富尔达研究黑格尔《逻辑科学》导论问题的代表作，1965年初版，1975年由法兰克福的维多里奥·克洛斯特曼出版社收入《哲学论丛》第27卷再版。全书分两部分：第一部分考察黑格尔在《哲学全书》《精神现象学》及黑格尔学派中的导论构想，第二部分探讨导论的系统论基础，围绕怀疑论、意识史与体系开端的关系，论证《精神现象学》作为《逻辑科学》导论的必要性与限度。",
+  "subjects": [
+    "黑格尔",
+    "逻辑学",
+    "精神现象学",
+    "德国观念论",
+    "认识论"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9783465011446/36565577ce3489e1369d72817827596c62df486c9cf0198de57adfcc61e7ef22.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "6aad3293cabfd280e23aa50327b573ac9ad24874ad64ee1f016a104040c71da4",
+    "bytes": 345163,
+    "filename": "黑格尔《逻辑科学》中的导论问题 - Hans Friedrich Fulda.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783465011446/6aad3293cabfd280e23aa50327b573ac9ad24874ad64ee1f016a104040c71da4.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783465011446/6aad3293cabfd280e23aa50327b573ac9ad24874ad64ee1f016a104040c71da4.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1ZWQGubwfFFUZR5_6edR-7w",
+        "code": "7hyp",
+        "fileSha256": "6aad3293cabfd280e23aa50327b573ac9ad24874ad64ee1f016a104040c71da4",
+        "verifiedAt": "2026-12-20T15:45:22.216Z",
+        "meta": {
+          "fsId": "39629083589501",
+          "shareId": "30797830432",
+          "path": "/yuuko-library/books/9783465011446/6aad3293cabfd280e23aa50327b573ac9ad24874ad64ee1f016a104040c71da4/黑格尔《逻辑科学》中的导论问题 - Hans Friedrich Fulda.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-20T15:40:08.335Z",
+  "updatedAt": "2026-12-20T15:40:08.335Z"
+}

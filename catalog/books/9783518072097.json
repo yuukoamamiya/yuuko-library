@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "9783518072097",
+  "title": "存在与假象：黑格尔逻辑学的批判功能",
+  "authors": [
+    "Michael Theunissen"
+  ],
+  "description": "本书由 Michael Theunissen 著，聚焦黑格尔《逻辑学》的批判功能。作者认为，以往研究或仅满足于阐明其形式结构，或过于直接地将其套用于逻辑之外的内容；本书则力图兑现黑格尔以全部真理内容充实逻辑抽象基础的要求，在逻辑自身中发掘其揭示现实世界的力量。作者从黑格尔的自我理解出发并跃出其外，更加突出“扬弃”中的破坏性环节，将辩证逻辑阐释为对包括先验哲学在内的形而上学传统的批判性呈现，并由此阐明马克思从中汲取政治经济学批判方法论的根源。全书围绕呈现与批判的统一展开，探讨假象概念、肯定与否定的区分，并以“交往自由”确立批判的尺度。",
+  "subjects": [
+    "黑格尔哲学",
+    "辩证逻辑",
+    "形而上学批判",
+    "德国古典哲学"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9783518072097/de8d5e401591a2277342e528405b1a7c1f596fbf73f9fc63d8c9f1ec07492bb5.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "1f4c815273c30ff8c03c31dbdf51ff4da4c976b76b2b13c6b6727bf4cf9d47fb",
+    "bytes": 2674000,
+    "filename": "存在与假象：黑格尔逻辑学的批判功能 - Michael Theunissen.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783518072097/1f4c815273c30ff8c03c31dbdf51ff4da4c976b76b2b13c6b6727bf4cf9d47fb.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783518072097/1f4c815273c30ff8c03c31dbdf51ff4da4c976b76b2b13c6b6727bf4cf9d47fb.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1E4Q5pPj3ISVSdPQO5FUBDQ",
+        "code": "qg47",
+        "fileSha256": "1f4c815273c30ff8c03c31dbdf51ff4da4c976b76b2b13c6b6727bf4cf9d47fb",
+        "verifiedAt": "2026-12-20T15:43:50.658Z",
+        "meta": {
+          "fsId": "44020018356096",
+          "shareId": "53992041",
+          "path": "/yuuko-library/books/9783518072097/1f4c815273c30ff8c03c31dbdf51ff4da4c976b76b2b13c6b6727bf4cf9d47fb/存在与假象：黑格尔逻辑学的批判功能 - Michael Theunissen.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-20T15:40:08.335Z",
+  "updatedAt": "2026-12-20T15:40:08.335Z"
+}

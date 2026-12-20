@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "9783787315109",
+  "title": "黑格尔在耶拿：体系的发展与和谢林的合作",
+  "authors": [
+    "Dieter Henrich",
+    "Klaus Düsing"
+  ],
+  "description": "本书是1977年在奥地利茨韦特尔举行的黑格尔研讨会（Hegel-Tage Zwettl 1977）论文集，由迪特·亨利希与克劳斯·迪辛主编，收入《黑格尔研究》附刊第20辑。全书收录蒂利耶特、迪辛、翁格尔、亨利希、珀格勒等学者的十五篇论文，围绕黑格尔1801—1803年在耶拿的体系形成及其与谢林的合作，考察思辨唯心论、绝对者与有限者的逻辑、自然哲学、法哲学、承认概念和美学等论题，是研究黑格尔耶拿时期思想发展的重要文献。",
+  "subjects": [
+    "黑格尔",
+    "谢林",
+    "德国观念论",
+    "德国古典哲学",
+    "哲学史"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9783787315109/e4ea8e8fc2dc8a5d569967783a127b6602722bc621c4ffd16fe497d3935e296d.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "1bc31d5d5ca1d039c34cae95367d3adf6b37fc684a568b76da6ad17a13691a04",
+    "bytes": 547369,
+    "filename": "黑格尔在耶拿：体系的发展与和谢林的合作 - Dieter Henrich & Klaus Düsing.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783787315109/1bc31d5d5ca1d039c34cae95367d3adf6b37fc684a568b76da6ad17a13691a04.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783787315109/1bc31d5d5ca1d039c34cae95367d3adf6b37fc684a568b76da6ad17a13691a04.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1TlV8ZvPc6654ipvwPBVRNA",
+        "code": "1ei6",
+        "fileSha256": "1bc31d5d5ca1d039c34cae95367d3adf6b37fc684a568b76da6ad17a13691a04",
+        "verifiedAt": "2026-12-20T15:46:22.319Z",
+        "meta": {
+          "fsId": "220391965549139",
+          "shareId": "26163507626",
+          "path": "/yuuko-library/books/9783787315109/1bc31d5d5ca1d039c34cae95367d3adf6b37fc684a568b76da6ad17a13691a04/黑格尔在耶拿：体系的发展与和谢林的合作 - Dieter Henrich & Klaus Düsing.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-20T15:40:08.335Z",
+  "updatedAt": "2026-12-20T15:40:08.335Z"
+}

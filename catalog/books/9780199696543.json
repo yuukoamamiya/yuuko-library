@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "9780199696543",
+  "title": "牛津十九世纪德国哲学手册",
+  "authors": [
+    "Michael N. Forster",
+    "Kristin Gjesdal"
+  ],
+  "description": "本书是牛津大学出版社2015年出版的十九世纪德国哲学研究手册，由迈克尔·N. 福斯特与克里斯汀·耶斯达尔主编。全书分哲学家、哲学运动、哲学领域与哲学专题四编，除费希特、黑格尔、谢林、叔本华、克尔凯郭尔、马克思、尼采、弗雷格等专章外，还涵盖唯心论、浪漫主义、新康德主义、存在主义、自然哲学、心灵哲学、语言哲学、逻辑学、诠释学、伦理学、美学、政治哲学、辩证法、进化论与教育等专题，由四十余位学者撰写的四十一章构成，兼顾通识导引与专题研究。",
+  "subjects": [
+    "德国哲学",
+    "哲学史",
+    "德国观念论",
+    "哲学手册"
+  ],
+  "categories": [
+    "philosophy"
+  ],
+  "cover": "/covers/9780199696543/9ddbadb65407970d1e3f505e9af4b7e670eec7517d61bf7a18bc6b71039f0a13.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "b91633c29065c37fc8de6426c48450262beeb7ee2e37b80fe3de4d8b765985f3",
+    "bytes": 2759805,
+    "filename": "牛津十九世纪德国哲学手册 - Michael N. Forster & Kristin Gjesdal.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9780199696543/b91633c29065c37fc8de6426c48450262beeb7ee2e37b80fe3de4d8b765985f3.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780199696543/b91633c29065c37fc8de6426c48450262beeb7ee2e37b80fe3de4d8b765985f3.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1ryYf1Ubi-QEVhqQv_95CIA",
+        "code": "mdzz",
+        "fileSha256": "b91633c29065c37fc8de6426c48450262beeb7ee2e37b80fe3de4d8b765985f3",
+        "verifiedAt": "2026-12-20T15:44:57.440Z",
+        "meta": {
+          "fsId": "213317895086747",
+          "shareId": "2802503760",
+          "path": "/yuuko-library/books/9780199696543/b91633c29065c37fc8de6426c48450262beeb7ee2e37b80fe3de4d8b765985f3/牛津十九世纪德国哲学手册 - Michael N. Forster & Kristin Gjesdal.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-20T15:40:08.335Z",
+  "updatedAt": "2026-12-20T15:40:08.335Z"
+}
