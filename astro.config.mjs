@@ -130,6 +130,8 @@ export default defineConfig({
   site: siteUrl,
   output: 'static',
   trailingSlash: 'always',
+  // Keep scripts external to satisfy the same-origin script-src in public/_headers.
+  vite: { build: { assetsInlineLimit: (file) => file.endsWith('.js') ? false : undefined } },
   server: { host: '127.0.0.1', port: 4321 },
   integrations: [
     sitemap({
