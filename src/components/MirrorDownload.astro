@@ -41,7 +41,10 @@ const { mirrors, preview = false } = Astro.props;
   .mirror-download button.download-button { appearance: none; cursor: pointer; }
   .mirror-fallback { font-size: 12px; overflow-wrap: anywhere; }
   .mirror-fallback > summary { list-style: none; cursor: pointer; }
+  .mirror-fallback > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 5px; }
   .mirror-fallback > summary::-webkit-details-marker { display: none; }
+  .mirror-fallback[open] > summary span { display: inline-block; transform: rotate(180deg); }
+  .mirror-fallback[open] > .mirror-entry:first-of-type { margin-top: 12px; }
   .mirror-dialog { width: min(440px, calc(100vw - 32px)); max-width: calc(100vw - 32px); padding: 0; border: 1px solid #d7dacc; background: #f7f6ef; color: var(--ink); box-shadow: 0 15px 55px #20272244; }
   .mirror-dialog::backdrop { background: #1f2922a8; }
   .mirror-dialog-content { position: relative; padding: 28px; min-width: 0; }
