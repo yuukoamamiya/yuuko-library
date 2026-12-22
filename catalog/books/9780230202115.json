@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "9780230202115",
+  "title": "重读马克思：历史考证版之后的新视角",
+  "authors": [
+    "Riccardo Bellofiore",
+    "Roberto Fineschi"
+  ],
+  "description": "本书由里卡多·贝洛菲奥雷与罗伯托·菲内斯基主编，围绕《马克思恩格斯全集》历史考证版第二版（MEGA²）的出版，重新评估马克思思想与政治经济学批判的理论图景。长期以来，读者主要透过恩格斯的视角阅读马克思；随着全部马克思手稿的整理出版，依循马克思本人文本重新阅读马克思成为可能。本书汇聚学界重要学者，依托新近公开的手稿资料，剖析马克思政治经济学批判中的核心议题，并梳理近几十年来德国马克思主义理论界的相关争论，为当代马克思主义分析与理论研究提供重要参考。",
+  "subjects": [
+    "马克思主义政治经济学",
+    "政治经济学批判",
+    "价值形式",
+    "马克思主义文献学",
+    "新马克思阅读"
+  ],
+  "categories": [
+    "political-economy"
+  ],
+  "cover": "/covers/9780230202115/456990aa69efc96e078b968d3efbef15d269c43fbb25042987b60d3f2c5df339.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 hydrogen"
+  },
+  "file": {
+    "sha256": "96bbed91794058bd801ee3ef7645b088ac93d567676095b1fab0654924d176c1",
+    "bytes": 884933,
+    "filename": "重读马克思：历史考证版之后的新视角 - Riccardo Bellofiore & Roberto Fineschi.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9780230202115/96bbed91794058bd801ee3ef7645b088ac93d567676095b1fab0654924d176c1.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780230202115/96bbed91794058bd801ee3ef7645b088ac93d567676095b1fab0654924d176c1.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1b9MlSwCyAMzs7zRdTOB1bw",
+        "code": "9vfv",
+        "fileSha256": "96bbed91794058bd801ee3ef7645b088ac93d567676095b1fab0654924d176c1",
+        "verifiedAt": "2026-12-22T09:37:46.360Z",
+        "meta": {
+          "fsId": "409964690281825",
+          "shareId": "22405668812",
+          "path": "/yuuko-library/books/9780230202115/96bbed91794058bd801ee3ef7645b088ac93d567676095b1fab0654924d176c1/重读马克思：历史考证版之后的新视角 - Riccardo Bellofiore & Roberto Fineschi.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-22T09:35:28.341Z",
+  "updatedAt": "2026-12-22T09:35:28.341Z"
+}
