@@ -46,8 +46,8 @@ async function checkDocumentLinks(root: string): Promise<string[]> {
 }
 
 /** Run local verification using injected command runners; importing this service does no work. */
-export async function verify(root: string, docOnly: boolean, runner: StepRunner, gitRunner: GitCheckRunner) {
-  const steps = verificationSteps(docOnly);
+export async function verify(root: string, docOnly: boolean, runner: StepRunner, gitRunner: GitCheckRunner, browser = false) {
+  const steps = verificationSteps(docOnly, browser);
   const checked = await runChecks(steps, runner);
   if (checked.status !== 'passed') return { ...checked, status: 'failed' as const };
   const bad = await checkDocumentLinks(root);

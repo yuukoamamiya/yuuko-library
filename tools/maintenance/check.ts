@@ -1,5 +1,10 @@
 export type StepRunner = (name: string, args: string[]) => Promise<{ code: number; signal?: string | null }>;
-export const verificationSteps = (docOnly: boolean): [string, string[]][] => docOnly ? [] : [['check', ['run', 'check']], ['test', ['test']], ['build', ['run', 'build']]];
+export function verificationSteps(docOnly: boolean, browser = false): [string, string[]][] {
+  if (docOnly) return [];
+  const steps: [string, string[]][] = [['check', ['run', 'check']], ['test', ['test']], ['build', ['run', 'build']]];
+  if (browser) steps.push(['browser', ['run', 'test:browser']]);
+  return steps;
+}
 export async function runChecks(steps: [string, string[]][], runner: StepRunner) {
   const results: { step: string; exitCode: number; signal: string | null }[] = [];
   for (const [step, args] of steps) {

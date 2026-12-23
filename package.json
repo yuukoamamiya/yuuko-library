@@ -14,6 +14,7 @@
     "test": "tsx --test --test-concurrency=4 tests/*.test.ts",
     "test:unit": "tsx --test tests/atomic.test.ts tests/baidu-archive.test.ts tests/baidu-download.test.ts tests/baidu-tools.test.ts tests/book-id.test.ts tests/book-plan.test.ts tests/book-workflow.test.ts tests/catalog.test.ts tests/comments.test.ts tests/comments-worker.test.ts tests/epub.test.ts tests/locks.test.ts tests/maintenance-baidu-health.test.ts tests/maintenance-check.test.ts tests/maintenance-cleanup.test.ts tests/maintenance-cli.test.ts tests/maintenance-health.test.ts tests/maintenance-verify.test.ts tests/mirrors.test.ts tests/pages-config.test.ts tests/pages-deployment.test.ts tests/pages.test.ts tests/r2-transfer.test.ts tests/r2-workflow.test.ts tests/r2.test.ts tests/rss.test.ts tests/search.test.ts tests/seo.test.ts",
     "test:e2e": "tsx --test --test-concurrency=2 tests/cli.test.ts tests/mirrors-prepare.test.ts",
+    "test:browser": "tsx --test tests/browser/*.test.ts",
     "r2": "tsx tools/r2/cli.ts",
     "pages": "tsx tools/pages/cli.ts",
     "maintenance": "tsx tools/maintenance/cli.ts",
@@ -25,7 +26,7 @@
   "//scripts": {
     "mirror": "单数入口保留：npm run mirror -- <status|prepare|publish|recover> --provider baidu。复数 mirrors 只是 tools/mirrors 目录名，不另设 npm 命令。",
     "help": "六个入口均支持 `npm run <book|r2|pages|maintenance|baidu|mirror> -- --help`；mirror 的 provider 帮助用 `npm run mirror -- --help --provider baidu`。",
-    "tests": "test 运行全部测试；test:unit 排除需要真实 Astro 构建的 cli/mirrors-prepare 端到端测试；test:e2e 仅运行这两项。"
+    "tests": "test 运行单元和 CLI 端到端测试，分别可用 test:unit 和 test:e2e。test:browser 在构建后的 dist 上运行，设置 BOOK_TEST_BROWSER 指定 Chromium 可执行文件后也会随 verify 执行。"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.5",
@@ -34,6 +35,7 @@
     "fast-xml-parser": "5.12.0",
     "fast-xml-validator": "1.4.2",
     "html-to-text": "10.0.1",
+    "htmlparser2": "10.1.0",
     "yauzl": "3.4.0"
   },
   "devDependencies": {
@@ -42,6 +44,7 @@
     "@types/node": "26.6.6",
     "@types/yauzl": "3.4.0",
     "@types/yazl": "3.3.1",
+    "playwright-core": "1.65.0",
     "sharp": "0.35.5",
     "tsx": "4.23.15",
     "typescript": "6.0.3",

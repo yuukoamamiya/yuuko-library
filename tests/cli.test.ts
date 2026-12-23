@@ -92,7 +92,8 @@ test('批量准备真实快照，转录本无模型，校验通过，源文件�
     const validation = run(['validate', '--plan', id], root);
     assert.equal(validation.status, 0, validation.stderr + validation.stdout);
     await writeFile(epub, '原文件已经变化');
-    assert.equal(run(['status', '--plan', id], root).status, 0);
+    const frozen = run(['status', '--plan', id], root);
+    assert.equal(frozen.status, 0, frozen.stderr + frozen.stdout);
     assert.equal(run(['publish', '--plan', id], root).status, 2);
     const index = await readFile(path.join(planDir, 'site/dist/index.html'), 'utf8');
     assert.match(index, /同名书籍/u); assert.match(index, /中文出版物转录/u);

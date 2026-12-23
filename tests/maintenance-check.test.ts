@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runChecks, verificationSteps } from '../tools/maintenance/check.ts';
 
+test('浏览器交互测试只在完整构建后运行，文档模式不启动浏览器', () => {
+  assert.deepEqual(verificationSteps(false, true), [...verificationSteps(false), ['browser', ['run', 'test:browser']]]);
+  assert.deepEqual(verificationSteps(true, true), []);
+});
+
 test('统一验收在首个失败时停止并返回步骤、退出码', async () => {
   const visited: string[] = [];
   const result = await runChecks([['check', []], ['test', []], ['build', []]], async name => {

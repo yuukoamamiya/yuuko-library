@@ -1,4 +1,5 @@
 import test, { type TestContext } from 'node:test';
+import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
 import worker, { type WorkerEnv } from '../workers/comments/index';
 
@@ -58,11 +59,12 @@ function cron(t: TestContext, initial: string | null = null) {
       get: async () => stored,
       put: async (key, value) => { assert.equal(key, 'comments:v1'); stored = value; },
     },
-    GITHUB_TOKEN: 'private-test-token',
+    GITHUB_TOKEN: randomUUID(),
   };
   const calls: Call[] = [];
   const fetchMock = t.mock.method(globalThis, 'fetch');
   return {
+    credential: env.GITHUB_TOKEN!,
     read: (id = isbn) => worker.fetch(new Request(`https://x/api/comments/${id}`), env),
     raw: () => stored,
     async run(reply: (request: Call) => Response) {
@@ -131,7 +133,8 @@ test('GET validates the whole v1 snapshot and never forwards corrupt fields', as
   for (const raw of [null, '{', ...malformed.map(value => JSON.stringify(value))]) {
     const response = await worker.fetch(new Request(`https://x/api/comments/${isbn}`), { COMMENTS_CACHE: cache(raw) });
     assert.equal(response.status, 503, raw ?? 'missing');
-    assert.deepEqual(await response.json(), { error: 'unavailable' });
+    const message = await response.json();
+    assert.deepEqual(message, { error: 'unavailable' });
   }
 });
 
@@ -250,5 +253,6 @@ test('upstream failures leave the snapshot untouched and never log response or c
   }
   const logs = JSON.stringify(errors.mock.calls.map(call => call.arguments));
   assert.match(logs, /503/u);
-  assert.doesNotMatch(logs, /private-body|private-test-token/u);
+  assert.doesNotMatch(logs, /private-body/u);
+  assert.ok(!logs.includes(job.credential));
 });

@@ -27,6 +27,12 @@ npm run verify
 
 `npm run verify` 依次执行 check、test、build 和 diff 空白检查。纯文档变更使用 `npm run verify -- --docs`，它只检查 Markdown 本地链接和 diff 空白。正式书目、封面已在 Git 中，本地浏览无需 EPUB 或云凭据。
 
+要在完整验收时加跑浏览器交互测试，请将 `BOOK_TEST_BROWSER` 指向本机 Chromium 或 Chrome 可执行文件。已有最新的 `dist/` 时，也可单独执行 `npm run test:browser`。测试通过 Playwright 在独立的无头浏览器中读取静态产物，模拟评论 API 和编辑器，不登录 GitHub 或下载 EPUB。
+
+```bash
+BOOK_TEST_BROWSER='D:/PortableApps/ChromiumPortable/App/Chromium/chrome.exe' npm run verify
+```
+
 电子书 EPUB 由维护者手动保存在 Calibre；本仓库不集成 Calibre，不管理原书备份。不要将 EPUB、`.env.local`、Wrangler 凭据或 `.local/` 维护数据提交到 Git。
 
 ## 维护代码边界
@@ -35,7 +41,7 @@ npm run verify
 
 ## 新增或更新图书
 
-每本图书使用 ISBN-13 作为 ID（13 位数字且校验位有效）；没有 ISBN 的作品先在 `catalog/no-isbn.json` 登记原文标题，再使用原文标题的 slug（保持原文语种，转写为小写 ASCII），不得根据中文书名自拟描述性 ID。`prepare` 会读取 EPUB OPF 的 ISBN 标识：metadata 缺失时给出警告，与 `--id` 不一致时也会警告；出现警告应回到刮削/书目流程核对，不能凭书名猜 ID。历史 ID 迁移只改变详情页地址；已上传的 R2/网盘对象路径保持不变，避免重复上传和分享失效，旧页面地址不再保留兼容跳转。AI 译本需填维护者提供的模型名；中文出版物转录用 `transcription`，不填模型。新增图书须选择 1–2 个 `src/lib/categories.ts` 中定义的分类。原始 EPUB subjects 会作为标签保留。
+站点、维护工具和评论 Worker 共用 `src/lib/book-id.ts` 的 ID 格式校验，长度上限为 80 个字符。每本图书使用 ISBN-13 作为 ID（13 位数字且校验位有效）；没有 ISBN 的作品先在 `catalog/no-isbn.json` 登记原文标题，再使用原文标题的 slug（保持原文语种，转写为小写 ASCII），不得根据中文书名自拟描述性 ID。`prepare` 会读取 EPUB OPF 的 ISBN 标识：metadata 缺失时给出警告，与 `--id` 不一致时也会警告；出现警告应回到刮削/书目流程核对，不能凭书名猜 ID。历史 ID 迁移只改变详情页地址；已上传的 R2/网盘对象路径保持不变，避免重复上传和分享失效，旧页面地址不再保留兼容跳转。AI 译本需填维护者提供的模型名；中文出版物转录用 `transcription`，不填模型。新增图书须选择 1–2 个 `src/lib/categories.ts` 中定义的分类。原始 EPUB subjects 会作为标签保留。
 
 ```bash
 npm run book -- prepare --id 9787305231148 --epub 'D:/Books/example.epub' --model '模型名称' --category philosophy
@@ -65,6 +71,8 @@ npm run book -- status --plan PLAN
 工作区源码、依赖、配置、正式书目或计划快照变化可能使 plan stale；重新 prepare，不绕过检查。原始 EPUB 在冻结后变化不会自动进入计划。
 
 常规上架流程从 EPUB metadata 准备页面，完成 R2 上传并验证公开文件的完整 SHA-256 后，再用上传报告准备 Pages 快照、部署并验证线上页面。常规流程只写 R2；网盘镜像不属于常规上架流程，只有用户另行要求时才发布。ID、版本类型、模型和分类按 EPUB metadata 与既有规则确定，资料不足时再向维护者确认，不猜测。
+
+首页可检索书名、作者署名、作者别名、ISBN-13、简介和标签。ISBN 可带空格或连字符。站点生成索引与 `maintenance health` 核对索引共用 `src/lib/search-entries.ts`，保留原始署名，把补充检索名放在 `authorAliases`，简介最多取前 500 个 Unicode 码点。
 
 首页默认按首次上架时间排序（最新上传）；切换到“最近更新”后按最近一次内容更新时间排序，更新旧书的元数据不会改变其首次上架位置。
 
@@ -162,7 +170,7 @@ MSYS_NO_PATHCONV=1 BAIDUPCS_GO_CONFIG_DIR="$CONFIG" "$APP" rm "/yuuko-library/bo
 
 ## 封面与缓存
 
-正式封面的原件在 `public/covers/<ID>/<SHA>.<ext>`，由书目中的 `cover` 字段引用；文件名带内容哈希，同名文件不得覆盖，更换封面只新增文件。构建时会按正式书目自动在 `dist` 生成 `<SHA>-180`、`<SHA>-360`、`<SHA>-540` 三档 WebP 和 AVIF 变体，不写入 Git；书架卡片和详情页通过 `<picture>` 依次尝试 AVIF、WebP，最后回退原图。书架卡片还会内联一张 24px 的高斯模糊 WebP 占位图（构建时由原图生成，不落盘），真实封面使用原生 `loading="lazy"`，未加载时显示模糊占位，加载完成后覆盖。缩略图生成逻辑在 `astro.config.mjs`，占位图在 `src/lib/cover-variants.ts`，均依赖 `sharp`。
+正式封面的原件在 `public/covers/<ID>/<SHA>.<ext>`，由书目中的 `cover` 字段引用；文件名带内容哈希，同名文件不得覆盖，更换封面只新增文件。构建时会按正式书目自动在 `dist` 生成 `<SHA>-180`、`<SHA>-360`、`<SHA>-540` 三档 WebP 和 AVIF 变体，不写入 Git；书架卡片和详情页通过 `<picture>` 依次尝试 AVIF、WebP，正式构建的 `<img>` 回退到 540px 档 WebP。每个书架页面的前四张书卡优先加载封面，仅在 24px 模糊 WebP 的数据 URL 不超过 1024 个字符时内联占位图。其余书卡保留封面尺寸和背景色，使用原生 `loading="lazy"`。缩略图生成逻辑在 `astro.config.mjs`，占位图在 `src/lib/cover-variants.ts`，均依赖 `sharp`。
 
 `public/_headers` 对 `/covers/*` 和 `/_astro/*` 设置一年 `immutable` 缓存；因为路径由内容哈希决定，文件内容变化会得到新 URL。新增或更换封面后照常构建、部署即可，不需要单独运行生成命令；验证时确认构建日志出现 `generated N cover variants`，且线上封面响应带 `immutable`。
 
@@ -243,6 +251,10 @@ HTTPS_PROXY=http://127.0.0.1:10809 HTTP_PROXY=http://127.0.0.1:10809 NODE_USE_EN
 HTTPS_PROXY=http://127.0.0.1:10809 HTTP_PROXY=http://127.0.0.1:10809 NODE_USE_ENV_PROXY=1 npm run pages -- verify --release RELEASE --url https://library.amamiyayuuko.com
 ```
 
+准备快照、线上验证和日常体检都核对详情页的下载链接。直链必须是同一个 `a.download-button` 元素的 `href`，且与本书 R2 地址一致。预览标记或禁止索引的页面无法通过验收。
+
+只有在 `site.config.json` 的生产域名上验证通过，才会同步正式书目、记录 `published` 并解除对应的发布占用。对其他 HTTPS 域名验证成功会返回 `verified-read-only` 和 `localCatalogSynced: false`，仍需在生产域名执行同一版本的 verify。
+
 | 中断位置 | 下一步 |
 | --- | --- |
 | 本地审核 | `book status` / `validate`；stale 时重新 prepare |
@@ -272,6 +284,10 @@ npm run maintenance -- cleanup-preview
 ## 评论区管理
 
 详情页评论由独立 Worker 提供读取 API，评论仍存放在公开仓库 [`yuukoamamiya/yuuko-library-comments`](https://github.com/yuukoamamiya/yuuko-library-comments)。列表在滚动接近评论区时才请求 `GET /api/comments/<id>`；API 返回 `bookId`、已知 `issueNumber`（否则 `null`）、`locked`、`count`、评论列表和 `syncedAt`。GitHub Issues 每五分钟同步到绑定 `COMMENTS_CACHE` 的 KV key `comments:v1`；同步失败不会覆盖上次快照，API 对缺失、超过 24 小时或无效快照返回 `503`。Worker 路由为 `library.amamiyayuuko.com/api/comments/*`，配置在 `workers/comments/wrangler.jsonc`，与 Pages 发布独立。不要添加公开刷新入口。
+
+Worker 在读取 KV 时校验书籍 ID、线程、评论、时间及重复记录。若同一本书对应多个同名 issue，日志会记录 `comments issue conflict`、书籍 ID 和冲突编号。该书的 API 暂时返回 `503`，其余书照常同步。核对后只为正确的 issue 保留 `book:<稳定书籍 ID>` 标题，等待下一次成功同步。
+
+当 issue 和评论列表都不足一整页、没有后续页且均有有效 ETag 时，下一轮同步会发送条件请求。两边都返回 `304` 时只更新快照时间。任一列表变化时会补取另一侧所需的数据，避免遗漏编辑、删除、锁定或改名。多页、缺少 ETag 或旧快照失效时重新完整读取。同步失败可在日志中按 `comments sync failed` 排查。
 
 读取评论使用匿名 GitHub API；如遇速率限制，可在 Worker secret 中配置可选 `GITHUB_TOKEN`。该 token 应是仅针对评论公开仓库的 fine-grained token，权限只给 Issues: read；不得复用 `gh` 凭据。列表与 utterances 均不需要站点保存 GitHub 凭据。utterances 只在读者点击“发表评论”后加载，读者用 GitHub 登录发表。
 

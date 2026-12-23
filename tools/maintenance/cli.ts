@@ -25,7 +25,7 @@ async function main() {
   if (cmd !== 'verify' && values.docs) throw new Error('--docs 仅用于 verify');
   if (cmd !== 'health' && (values.book || values.url || values['full-download'] || values['skip-baidu'] || values['skip-provider'] || values.timeout)) throw new Error('--book、--url、--full-download、--skip-provider、--skip-baidu、--timeout 仅用于 health');
   if (cmd === 'verify') {
-    const result = await runVerify(root, values.docs ?? false, async (name, args) => { console.error(`verify: ${name}`); return runNpm(args); }, async args => { console.error(`verify: git ${args.join(' ')}`); return runGit(args); });
+    const result = await runVerify(root, values.docs ?? false, async (name, args) => { console.error(`verify: ${name}`); return runNpm(args); }, async args => { console.error(`verify: git ${args.join(' ')}`); return runGit(args); }, Boolean(process.env.BOOK_TEST_BROWSER));
     console.log(JSON.stringify(result)); process.exitCode = result.status === 'passed' ? 0 : 1; return;
   }
   if (cmd === 'cleanup-preview') { const result = await makeCleanupPreview(root); console.log(JSON.stringify(result, null, 2)); process.exitCode = result.unknown.length ? 1 : 0; return; }
