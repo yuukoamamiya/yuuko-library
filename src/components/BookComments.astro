@@ -6,13 +6,12 @@ const issueTerm = commentIssueTerm(bookId);
 const issueSearchUrl = commentIssueSearchUrl(issueTerm);
 ---
 <section class="book-comments" aria-labelledby="comments-heading" data-comments data-preview={preview ? 'true' : 'false'} data-book-id={bookId} data-issue-term={issueTerm} data-issue-search={issueSearchUrl} data-comments-repository={COMMENTS_REPOSITORY}>
-  <header class="comments-header"><h2 id="comments-heading"><span class="section-number">03</span> 读者评论 <span class="comments-count" data-count aria-label="评论数">…</span></h2>{!preview && <button class="comments-write" type="button" data-write disabled>发表评论</button>}</header>
+  <header class="comments-header"><h2 id="comments-heading"><span aria-hidden="true">03</span> 读者评论 <span class="comments-count" data-count aria-label="评论数">…</span></h2>{!preview && <button class="comments-write" type="button" data-write disabled>发表评论</button>}</header>
   {preview ? <p class="comments-status">本地预览不加载评论。</p> : <>
-    <p class="comments-status" data-status role="status" aria-live="polite">评论尚未加载。</p>
-    <div class="comments-list" data-list>
-      <a class="comments-search" data-search href={issueSearchUrl} target="_blank" rel="noopener noreferrer">在 GitHub 查看</a>
-    </div>
-    <p class="comments-sync" data-sync hidden>新评论同步后会显示在这里。</p>
+    <p class="comments-status" data-status role="status" aria-live="polite" hidden></p>
+    <div class="comments-list" data-list></div>
+    <a class="comments-search" data-search href={issueSearchUrl} target="_blank" rel="noopener noreferrer" hidden>在 GitHub 查看</a>
+    <p class="comments-sync" data-sync hidden>新评论通常在几分钟内同步。</p>
     <div class="comments-utterances" data-utterances hidden>
       <button class="comments-back" type="button" data-back>返回评论列表</button>
       <p class="comments-status" data-embed-status role="status" aria-live="polite"></p>
@@ -48,10 +47,16 @@ const issueSearchUrl = commentIssueSearchUrl(issueTerm);
     let embedObserver: MutationObserver | undefined;
     let embedScript: HTMLScriptElement | undefined;
     let embedLoaded = false;
-    let callbackSession: string | null = null;
+    let editorOpened = false;
+    let readStatus = '';
+    let readFailed = false;
 
     const setFailure = (message: string) => {
       status.textContent = message;
+      readStatus = message;
+      readFailed = true;
+      status.hidden = !embedPanel.hidden;
+      search.hidden = !embedPanel.hidden;
       const retry = document.createElement('button');
       retry.className = 'comments-retry';
       retry.type = 'button';
@@ -63,6 +68,7 @@ const issueSearchUrl = commentIssueSearchUrl(issueTerm);
     const renderComments = (data: CommentResponse) => {
       payload = data;
       loaded = true;
+      readFailed = false;
       count.textContent = String(data.count);
       list.querySelectorAll('.comment, .comments-empty').forEach((item) => item.remove());
       if (data.comments.length === 0) {
@@ -108,20 +114,26 @@ const issueSearchUrl = commentIssueSearchUrl(issueTerm);
           list.append(article);
         }
       }
-      status.textContent = data.locked ? '此讨论已关闭。' : '评论已加载。';
+      readStatus = data.locked ? '此讨论已关闭。' : '';
+      status.textContent = readStatus;
+      status.hidden = !readStatus || !embedPanel.hidden;
       write.disabled = data.locked;
       write.setAttribute('aria-label', data.locked ? '此讨论已关闭' : '发表评论');
       search.href = data.issueNumber ? `https://github.com/${root.dataset.commentsRepository}/issues/${data.issueNumber}` : root.dataset.issueSearch ?? '#';
+      search.hidden = !embedPanel.hidden || (data.comments.length === 0 && !data.locked);
+      if (data.locked && !embedPanel.hidden) showList();
     };
 
     async function loadComments(retry = false) {
       if (loading || (loaded && !retry)) return;
       loading = true;
+      readFailed = false;
       status.textContent = '正在加载评论…';
+      status.hidden = !embedPanel.hidden;
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 5000);
       try {
-        const response = await fetch(`/api/comments/${encodeURIComponent(bookId)}`, { signal: controller.signal, headers: { Accept: 'application/json' } });
+        const response = await fetch(`/api/comments/${encodeURIComponent(bookId)}`, { signal: controller.signal, headers: { Accept: 'application/json' }, referrerPolicy: 'no-referrer' });
         if (!response.ok) throw new Error(response.status === 503 ? '评论暂时无法显示，请稍后重试。' : '评论加载失败，请重试。');
         const data = await response.json() as CommentResponse;
         if (data.bookId !== bookId || !Array.isArray(data.comments) || typeof data.count !== 'number' || typeof data.locked !== 'boolean') throw new Error('评论数据格式有误，请重试。');
@@ -136,25 +148,35 @@ const issueSearchUrl = commentIssueSearchUrl(issueTerm);
     }
 
     const showList = () => {
-      window.clearTimeout(embedTimer);
-      embedObserver?.disconnect();
       embedPanel.hidden = true;
       list.hidden = false;
       write.hidden = false;
-      search.hidden = false;
+      search.hidden = !readFailed && (!payload || (payload.comments.length === 0 && !payload.locked));
+      if (readFailed) setFailure(readStatus);
+      else {
+        status.textContent = readStatus;
+        status.hidden = !readStatus;
+      }
+      syncNote.hidden = !editorOpened;
       write.focus();
     };
 
     const startUtterances = () => {
       if (payload?.locked) return;
+      editorOpened = true;
       list.hidden = true;
       write.hidden = true;
       search.hidden = true;
+      status.hidden = true;
       syncNote.hidden = true;
       embedPanel.hidden = false;
+      back.focus();
       if (embedLoaded || embedScript) return;
       embedStatus.textContent = '正在连接评论…';
+      let settled = false;
       const done = (failed: boolean, message: string) => {
+        if (settled) return;
+        settled = true;
         window.clearTimeout(embedTimer);
         embedObserver?.disconnect();
         if (failed) {
@@ -168,7 +190,7 @@ const issueSearchUrl = commentIssueSearchUrl(issueTerm);
           retry.textContent = '重试';
           retry.addEventListener('click', startUtterances, { once: true });
           embedStatus.append(' ', retry);
-        } else { embedLoaded = true; embedStatus.textContent = '新评论同步后会显示在这里。'; syncNote.hidden = false; }
+        } else { embedLoaded = true; embedStatus.textContent = ''; }
       };
       const watchFrame = () => {
         const frame = embed.querySelector('iframe');
@@ -195,18 +217,20 @@ const issueSearchUrl = commentIssueSearchUrl(issueTerm);
 
     write.disabled = false;
     write.addEventListener('click', () => {
-      if (payload || callbackSession !== null) startUtterances();
-      else void loadComments().then(startUtterances);
+      if (!payload && !loading) void loadComments();
+      startUtterances();
     });
     back.addEventListener('click', showList);
     const params = new URLSearchParams(window.location.search);
     const authCallback = params.has('utterances');
     if (authCallback) {
-      callbackSession = params.get('utterances');
-      if (callbackSession) window.localStorage.setItem('utterances-session', callbackSession);
-      params.delete('utterances');
-      const query = params.toString();
-      window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+      const session = params.get('utterances');
+      try { if (session) window.localStorage.setItem('utterances-session', session); } catch { /* Always remove the session from the visible URL. */ }
+      finally {
+        params.delete('utterances');
+        const query = params.toString();
+        window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+      }
     }
 
     const begin = () => {
@@ -222,7 +246,8 @@ const issueSearchUrl = commentIssueSearchUrl(issueTerm);
       } else void loadComments();
     };
     if (authCallback) {
-      void loadComments().then(() => { if (!payload?.locked) startUtterances(); });
+      void loadComments();
+      startUtterances();
     }
     else begin();
   });
@@ -230,24 +255,23 @@ const issueSearchUrl = commentIssueSearchUrl(issueTerm);
 <style>
   .book-comments{border-top:1px solid var(--line);margin-top:36px;padding-top:24px;min-width:0;overflow-wrap:anywhere}
   .comments-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-  .book-comments h2{font-size:16px;font-weight:600;margin:0;display:flex;align-items:baseline;gap:9px;min-width:0}
-  .section-number{font-family:var(--font-serif,Georgia,serif);font-size:12px;color:var(--terracotta,#a56a50)}
+  .book-comments h2{margin:0;min-width:0}
   .comments-count{font:400 12px var(--font-sans,system-ui,sans-serif);color:var(--muted);font-variant-numeric:tabular-nums}
   .book-comments p,.comments-search{font-size:13px;line-height:1.8;color:var(--muted)}
   .comments-list{min-width:0}
-  :global(.comment){padding:14px 0;border-top:1px solid var(--line);min-width:0}
-  :global(.comment-meta){margin:0 0 6px!important;font-size:12px!important;color:var(--muted)}
-  :global(.comment-meta a){color:var(--green);text-decoration:underline;text-underline-offset:2px}
-  :global(.comment-edited){color:var(--muted)}
-  :global(.comment-body){margin:0;color:var(--ink,#34352f)!important;font-size:14px!important;white-space:pre-wrap;overflow-wrap:anywhere}
-  :global(.comment-permalink){color:var(--muted)}
-  .comments-write,.comments-back,.comments-retry{border:1px solid #cbd2c4;background:#e9ece3;color:var(--green);padding:9px 14px;font:inherit;font-size:13px;cursor:pointer}
-  .comments-write:focus-visible,.comments-back:focus-visible,.comments-retry:focus-visible,.comments-search:focus-visible{outline:3px solid #849876;outline-offset:3px}
+  .book-comments :global(.comment){padding:14px 0;border-top:1px solid var(--line);min-width:0}
+  .book-comments :global(.comment-meta){margin:0 0 6px;font-size:12px;color:var(--muted)}
+  .book-comments :global(.comment-meta a){color:var(--green);text-decoration:underline;text-underline-offset:2px}
+  .book-comments :global(.comment-edited){color:var(--muted)}
+  .book-comments :global(.comment-body){margin:0;color:var(--ink,#34352f);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .book-comments :global(.comment-permalink){color:var(--muted)}
+  .comments-write,.comments-back,.book-comments :global(.comments-retry){border:1px solid #cbd2c4;background:#e9ece3;color:var(--green);padding:9px 14px;font:inherit;font-size:13px;cursor:pointer}
+  .comments-write:focus-visible,.comments-back:focus-visible,.book-comments :global(.comments-retry:focus-visible),.comments-search:focus-visible{outline:3px solid #849876;outline-offset:3px}
   .comments-write:disabled{cursor:not-allowed;opacity:.65}
   .comments-search{display:inline-block}
-  .comments-sync{margin:8px 0 0;font-size:12px!important}
+  .book-comments .comments-sync{margin:8px 0 0;font-size:12px}
   .comments-status{min-height:1.8em}
-  :global(.comments-empty){margin:0}
+  .book-comments :global(.comments-empty){margin:0;font-size:13px;line-height:1.8;color:var(--muted)}
   .comments-utterances{min-width:0}
   .comments-back{margin-bottom:12px}
   .comments-embed{min-width:0;max-width:100%;overflow:hidden}
