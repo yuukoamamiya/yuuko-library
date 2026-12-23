@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "yuuko-library-comments",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "library.amamiyayuuko.com/api/comments/*", "zone_name": "amamiyayuuko.com" }
+  ],
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "kv_namespaces": [
+    { "binding": "COMMENTS_CACHE" }
+  ]
+}
