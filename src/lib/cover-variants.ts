@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
@@ -24,8 +23,7 @@ export interface CoverSources {
   fallback: string;
 }
 
-export interface CoverPlaceholder {
-  src: string;
+interface CoverDimensions {
   width: number;
   height: number;
 }
@@ -44,42 +42,41 @@ export function coverSources(cover: string | null, sizes: string): CoverSources 
   };
 }
 
-const placeholders = new Map<string, Promise<CoverPlaceholder | null>>();
+const dimensions = new Map<string, Promise<CoverDimensions | null>>();
+const placeholders = new Map<string, Promise<string | null>>();
 
-export function coverPlaceholder(cover: string | null): Promise<CoverPlaceholder | null> {
+function readCover<T>(cover: string | null, cache: Map<string, Promise<T | null>>,
+  read: (source: string) => Promise<T>): Promise<T | null> {
   if (!cover || !cover.startsWith('/covers/')) return Promise.resolve(null);
   const root = process.env.BOOK_SITE_ROOT ?? process.cwd();
-  const key = `${root}\0${cover}`;
-  let pending = placeholders.get(key);
+  const coversDir = path.resolve(root, 'public', 'covers');
+  const source = path.resolve(root, 'public', cover.replace(/^\/+/u, ''));
+  if (!source.startsWith(coversDir + path.sep)) {
+    console.warn(`封面路径越界：${cover}`);
+    return Promise.resolve(null);
+  }
+  let pending = cache.get(source);
   if (!pending) {
-    pending = buildPlaceholder(root, cover).then(result => {
-      if (result === null && placeholders.get(key) === pending) placeholders.delete(key);
-      return result;
+    pending = read(source).catch(error => {
+      cache.delete(source);
+      console.warn(`封面读取失败：${cover}（${(error as Error).message}）`);
+      return null;
     });
-    placeholders.set(key, pending);
+    cache.set(source, pending);
   }
   return pending;
 }
 
-async function buildPlaceholder(root: string, cover: string): Promise<CoverPlaceholder | null> {
-  try {
-    const coversDir = path.resolve(root, 'public', 'covers');
-    const source = path.resolve(root, 'public', cover.replace(/^\/+/u, ''));
-    if (!source.startsWith(coversDir + path.sep)) {
-      console.warn(`封面路径越界：${cover}`);
-      return null;
-    }
-    const bytes = await readFile(source);
-    const image = sharp(bytes);
-    const metadata = await image.metadata();
-    const placeholder = await image.clone().resize({ width: 24 }).blur(1.6).webp({ quality: 38 }).toBuffer();
-    return {
-      src: `data:image/webp;base64,${placeholder.toString('base64')}`,
-      width: metadata.width ?? 180,
-      height: metadata.height ?? 260,
-    };
-  } catch (error) {
-    console.warn(`封面缩略图生成失败：${cover}（${(error as Error).message}）`);
-    return null;
-  }
+export function coverDimensions(cover: string | null): Promise<CoverDimensions | null> {
+  return readCover(cover, dimensions, async source => {
+    const { width, height } = await sharp(source).metadata();
+    return { width, height };
+  });
+}
+
+export function coverPlaceholder(cover: string | null): Promise<string | null> {
+  return readCover(cover, placeholders, async source => {
+    const placeholder = await sharp(source).resize({ width: 24 }).blur(1.6).webp({ quality: 38 }).toBuffer();
+    return `data:image/webp;base64,${placeholder.toString('base64')}`;
+  });
 }

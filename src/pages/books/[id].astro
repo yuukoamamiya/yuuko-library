@@ -5,7 +5,7 @@ import MirrorDownload from '../../components/MirrorDownload.astro';
 import { loadBooks, sizeLabel } from '../../lib/books';
 import { editionLabel, glossaryStatus, GLOSSARY_URL } from '../../lib/edition';
 import { mirrorList } from '../../lib/mirrors';
-import { DETAIL_SIZES, coverPlaceholder, coverSources } from '../../lib/cover-variants';
+import { DETAIL_SIZES, coverDimensions, coverSources } from '../../lib/cover-variants';
 import { isPreviewRoot } from '../../lib/preview';
 import type { Book } from '../../lib/book';
 import { SITE_TITLE, SITE_URL } from '../../lib/site';
@@ -39,7 +39,7 @@ const { book, preview, authorGroups, taggedSubjects } = Astro.props as {
   taggedSubjects: string[];
 };
 const sources = coverSources(book.cover, DETAIL_SIZES);
-const placeholder = await coverPlaceholder(book.cover);
+const dimensions = await coverDimensions(book.cover);
 const description = truncateText(book.description, 160) || book.title;
 const images = book.cover ? sources?.fallback ?? book.cover : undefined;
 const ogImage = book.cover ?? undefined;
@@ -78,7 +78,7 @@ const jsonLd = [
         <div class="detail-cover">{book.cover ? <picture>
           {sources && <source type="image/avif" srcset={sources.avif} sizes={sources.sizes} />}
           {sources && <source type="image/webp" srcset={sources.webp} sizes={sources.sizes} />}
-          <img src={images} alt={`${book.title}封面`} width={placeholder?.width ?? 300} height={placeholder?.height ?? 430} fetchpriority="high" />
+          <img src={images} alt={`${book.title}封面`} width={dimensions?.width ?? 300} height={dimensions?.height ?? 430} fetchpriority="high" />
         </picture> : <div class="cover-fallback"><span>馆藏书籍</span><strong>{book.title}</strong><small>{book.authors.join(' / ')}</small></div>}</div>
         <div class="file-summary"><span>EPUB</span><span>{sizeLabel(book.file.bytes)}</span></div>
         {available ? <a class="download-button" href={book.downloads.r2Url!}>直链下载 <span aria-hidden="true">↓</span></a>

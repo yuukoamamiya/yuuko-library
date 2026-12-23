@@ -1,11 +1,12 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { copyFile, mkdir, readFile, readdir, rename, rm, stat } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rename, rm, stat } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { readCatalogBooks } from './src/lib/catalog.server.ts';
 import { AVIF_QUALITY, COVER_WIDTHS, coverVariantName } from './src/lib/cover-variants.ts';
 
 const siteRoot = path.dirname(fileURLToPath(import.meta.url));
@@ -15,19 +16,6 @@ const COVER_CONCURRENCY = Math.min(8, os.cpus().length || 1);
 /** Read catalog/books once; both the sitemap lastmods and the cover hook share this scan. */
 let catalogScan;
 const scanCatalog = () => catalogScan ??= readCatalogBooks(siteRoot);
-
-async function readCatalogBooks(root) {
-  const directory = path.join(root, 'catalog/books');
-  let entries;
-  try { entries = await readdir(directory, { withFileTypes: true }); }
-  catch (error) { if (error.code === 'ENOENT') return []; throw error; }
-  const books = [];
-  for (const entry of entries) {
-    if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
-    books.push(JSON.parse(await readFile(path.join(directory, entry.name), 'utf8')));
-  }
-  return books;
-}
 
 let lastmodScan;
 const bookLastmods = () => lastmodScan ??= buildLastmods();

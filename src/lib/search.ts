@@ -1,7 +1,10 @@
+import { isIsbn13 } from './isbn';
+
 export interface SearchEntry {
   id: string;
   title: string;
   authors: string[];
+  authorAliases?: string[];
   description: string;
   subjects: string[];
   categories: string[];
@@ -27,11 +30,16 @@ export function compareByUploadDate(a: Pick<SearchEntry, 'id' | 'title' | 'publi
 export const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase('en');
 
 export function normalizeQuery(query: string): PreparedQuery {
-  return { words: normalize(query).trim().split(/\s+/u).filter(Boolean) };
+  const normalized = normalize(query).replace(/(?<![\p{L}\p{N}])\d(?:[\p{Pd}\s]*\d){12}(?![\p{L}\p{N}])/gu, value => {
+    const isbn = value.replace(/[\p{Pd}\s]/gu, '');
+    return isIsbn13(isbn) ? isbn : value;
+  });
+  return { words: normalized.trim().split(/\s+/u).filter(Boolean) };
 }
 
 export function buildHaystack(entry: SearchEntry): string {
-  return normalize([entry.title, ...entry.authors, entry.description, ...entry.subjects].join(' '));
+  const isbn = isIsbn13(entry.id) ? entry.id : '';
+  return normalize([entry.title, ...entry.authors, ...(entry.authorAliases ?? []), entry.description, ...entry.subjects, isbn].join(' '));
 }
 
 export function indexEntry(entry: SearchEntry): IndexedEntry {

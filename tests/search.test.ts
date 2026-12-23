@@ -4,8 +4,10 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { loadBooks, type Book } from '../src/lib/books.ts';
-import { compareByUploadDate, matches } from '../src/lib/search.ts';
+import { compareByUploadDate, indexEntry, matches, normalizeQuery } from '../src/lib/search.ts';
+import { buildAuthors } from '../src/lib/authors.ts';
 import { validateCategories } from '../src/lib/categories.ts';
+import { buildSearchEntries } from '../src/lib/search-entries.ts';
 import { loadSearchIndex } from '../src/lib/search-index.ts';
 
 const entry = { id: 'example', title: '资本主义的起源：长远视角', authors: ['Ellen Meiksins Wood'], description: '历史与社会关系。', subjects: ['政治经济学'], categories: ['political-economy', 'history'] };
@@ -46,6 +48,46 @@ test('分类与原始标签独立，关键词、分类、标签取交集', () =>
   for (const categories of [[], ['unknown'], ['history', 'history'], ['history', 'political-economy', 'philosophy'], 'history']) {
     assert.throws(() => validateCategories(categories), /分类/u);
   }
+});
+
+test('ISBN 支持连字符、空格和全角输入，仍与关键词、分类和标签取交集', () => {
+  const isbnEntry = indexEntry({ ...entry, id: '9780306406157' });
+  for (const isbn of ['9780306406157', '978-0-306-40615-7', '978 0 306 40615 7', '９７８－０‑３０６－４０６１５－７']) {
+    assert.equal(matches(isbnEntry, normalizeQuery(`wood ${isbn}`), '政治经济学', 'history'), true);
+    assert.equal(matches(isbnEntry, isbn, '政治经济学', 'philosophy'), false);
+    assert.equal(matches(isbnEntry, isbn, '哲学', 'history'), false);
+    assert.equal(matches(entry, isbn), false);
+  }
+  assert.equal(matches(isbnEntry, '978-0-306-40615-8'), false);
+  assert.equal(matches({ ...entry, id: 'example' }, 'example'), false);
+});
+
+test('索引保留原署名、支持登记姓名与别名，并按码点截断简介', () => {
+  const sha256 = 'a'.repeat(64);
+  const book: Book = {
+    ...entry,
+    schemaVersion: 1,
+    authors: ['米夏埃尔·海因里希'],
+    description: `${'文'.repeat(499)}🙂索引外内容`,
+    cover: null,
+    edition: { kind: 'transcription', model: null },
+    file: { sha256, bytes: 1, filename: 'example.epub' },
+    downloads: { r2Key: `books/example/${sha256}.epub`, r2Url: null, mirrors: {} },
+    publishedAt: null,
+    updatedAt: null,
+  };
+  const books = [book, { ...book, id: 'another', authors: ['Michael Heinrich'] }];
+  const authors = buildAuthors(books, {
+    schemaVersion: 1,
+    authors: [{ name: 'Michael Heinrich', aliases: ['米夏埃尔·海因里希', 'M. Heinrich'] }],
+  });
+  const [first, second] = buildSearchEntries(books, authors);
+  assert.deepEqual(first.authors, ['米夏埃尔·海因里希']);
+  assert.deepEqual(second.authors, ['Michael Heinrich']);
+  assert.equal(first.description, `${'文'.repeat(499)}🙂`);
+  assert.equal(matches(first, 'michael heinrich', '政治经济学', 'history'), true);
+  assert.equal(matches(first, 'm. heinrich'), true);
+  assert.equal(matches(second, '米夏埃尔·海因里希'), true);
 });
 
 test('loadBooks orders by updatedAt, falls back to publishedAt, then title and ID', async () => {

@@ -1,17 +1,21 @@
 ---
 import { editionLabel } from '../lib/edition';
-import { CARD_SIZES, coverPlaceholder, coverSources } from '../lib/cover-variants';
+import { CARD_SIZES, coverDimensions, coverPlaceholder, coverSources } from '../lib/cover-variants';
 import type { Book } from '../lib/book';
 import { categoryLabel } from '../lib/categories';
 import { bookPath } from '../lib/paths';
 const { book, index = 0, headingLevel = 2 } = Astro.props as { book: Book; index?: number; headingLevel?: 2 | 3 };
 const sources = coverSources(book.cover, CARD_SIZES);
-const placeholder = await coverPlaceholder(book.cover);
+const eager = index < 4;
+const [dimensions, placeholder] = await Promise.all([
+  coverDimensions(book.cover),
+  eager ? coverPlaceholder(book.cover) : null,
+]);
 const url = bookPath(book.id);
 const Heading = headingLevel === 3 ? 'h3' : 'h2';
-// Only inline small blurred placeholders; larger ones bloat every card, so the hue colour wins.
-const inlineStyle = placeholder && placeholder.src.length <= 1024
-  ? `background-image: url(${placeholder.src})`
+// Keep the color placeholder when the blurred image exceeds the inline size budget.
+const inlineStyle = placeholder && placeholder.length <= 1024
+  ? `background-image: url(${placeholder})`
   : null;
 const stageStyle = [
   `--book-hue: ${[40, 100, 20, 175, 220][index % 5]}`,
@@ -23,7 +27,7 @@ const stageStyle = [
     {book.cover ? <picture>
       {sources && <source type="image/avif" srcset={sources.avif} sizes={sources.sizes} />}
       {sources && <source type="image/webp" srcset={sources.webp} sizes={sources.sizes} />}
-      <img src={sources?.fallback ?? book.cover} alt="" loading={index < 4 ? 'eager' : 'lazy'} decoding="async" fetchpriority={index === 0 ? 'high' : undefined} width={placeholder?.width ?? 180} height={placeholder?.height ?? 260} />
+      <img src={sources?.fallback ?? book.cover} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={index === 0 ? 'high' : undefined} width={dimensions?.width ?? 180} height={dimensions?.height ?? 260} />
     </picture>
       : <div class="cover-fallback"><span>馆藏书籍</span><strong>{book.title}</strong><small>{book.authors.join(' / ')}</small></div>}
     <span class="cover-arrow" aria-hidden="true">↗</span>

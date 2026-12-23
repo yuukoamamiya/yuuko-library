@@ -1,11 +1,10 @@
 import type { APIRoute } from 'astro';
+import { loadAuthors } from '../lib/authors.server';
 import { loadBooks } from '../lib/books';
-
-const truncate = (value: string, limit: number) => Array.from(value).slice(0, limit).join('');
+import { buildSearchEntries } from '../lib/search-entries';
 
 export const GET: APIRoute = async () => {
-  const books = await loadBooks();
-  return new Response(JSON.stringify(books.map(({ id, title, authors, description, subjects, categories, publishedAt }) =>
-    ({ id, title, authors, description: truncate(description, 500), subjects, categories, publishedAt }))),
-  { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+  const [books, authors] = await Promise.all([loadBooks(), loadAuthors()]);
+  return new Response(JSON.stringify(buildSearchEntries(books, authors)),
+    { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 };

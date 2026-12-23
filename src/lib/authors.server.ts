@@ -6,7 +6,7 @@ import { buildAuthors, validateAuthorRegistry, type AuthorGroup, type AuthorRegi
 const EMPTY_REGISTRY: AuthorRegistry = { schemaVersion: 1, authors: [] };
 const INVALID = 'catalog/authors.json 格式无效';
 
-async function readRegistry(root: string): Promise<AuthorRegistry> {
+export async function readRegistry(root: string): Promise<AuthorRegistry> {
   let text: string;
   try {
     text = await readFile(path.join(root, 'catalog/authors.json'), 'utf8');
