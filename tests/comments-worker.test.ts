@@ -247,6 +247,9 @@ test('upstream failures leave the snapshot untouched and never log response or c
   const job = cron(t, previous);
   const errors = t.mock.method(console, 'error', () => {});
   for (const failure of [
+    () => new Response('private-body', { status: 403, headers: {
+      'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1800000000', 'retry-after': 'private-body',
+    } }),
     () => new Response('private-body', { status: 503 }),
     () => new Response('private-body', { headers: { 'Content-Type': 'application/json' } }),
     () => { throw new Error('private-body'); },
@@ -260,6 +263,7 @@ test('upstream failures leave the snapshot untouched and never log response or c
   }
   const logs = JSON.stringify(errors.mock.calls.map(call => call.arguments));
   assert.match(logs, /503/u);
+  assert.match(logs, /403 x-ratelimit-remaining=0 x-ratelimit-reset=1800000000/u);
   assert.doesNotMatch(logs, /private-body/u);
   assert.ok(!logs.includes(job.credential));
 });

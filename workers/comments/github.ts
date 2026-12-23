@@ -31,7 +31,15 @@ export async function githubLists(token?: string, etags?: Snapshot['etags']) {
       if (next || (etag !== null && etag !== validator)) return fetchPage(resource, page);
       return null;
     }
-    if (response.status !== 200) throw new SyncError(`${context} returned ${response.status}`);
+    if (response.status !== 200) {
+      // Report only the numeric rate-limit headers. Never log the request, credentials or response body.
+      const limits = ['x-ratelimit-remaining', 'x-ratelimit-reset', 'retry-after'].flatMap(name => {
+        const value = response.headers.get(name);
+        return value && /^\d{1,12}$/u.test(value) ? [`${name}=${value}`] : [];
+      });
+      await response.body?.cancel().catch(() => undefined);
+      throw new SyncError([`${context} returned ${response.status}`, ...limits].join(' '));
+    }
     if (!response.headers.get('content-type')?.includes('application/json') ||
       Number(response.headers.get('content-length')) > MAX_UPSTREAM_RESPONSE_BYTES) throw new SyncError(`${context} invalid response`);
     const text = await response.text().catch(() => { throw new SyncError(`${context} read failed`); });
