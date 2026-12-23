@@ -29,7 +29,7 @@ function mock(books: any[], overrides: Record<string, (url: URL, init: RequestIn
     const u = new URL(input.toString()), route = u.pathname, override = overrides[route]; if (override) return override(u, init);
     if (route === '/') return response('<h1>雨宫优子图书馆</h1>');
     if (route === '/release.json') return response(JSON.stringify({ schemaVersion: 2, books: books.length, catalogDigest: hash(canonical([...books].sort((a,b) => a.id.localeCompare(b.id, 'en')).map(({ _bytes, ...b }) => b))) }));
-    if (route === '/search-index.json') return response(JSON.stringify(books.map(({ _bytes, ...b }) => b)));
+    if (route === '/search-index.json') return response(JSON.stringify(books.map(({ _bytes, ...b }) => ({ ...b, authorAliases: [] }))));
     const detail = /^\/books\/([^/]+)\/$/u.exec(route);
     if (detail) { const b = books.find(x => x.id === detail[1]); return response(`<h1>${b.title.replaceAll('&','&amp;')}</h1><a class="download-button" href="${b.downloads.r2Url}">下载</a>`); }
     const b = books.find(x => x.downloads.r2Url && route === new URL(x.downloads.r2Url).pathname);
@@ -44,6 +44,25 @@ test('health validates entire index while checking selected sample details', asy
     const request = mock([a,b]);
     const result = await runHealth(root, clean([a]), undefined, false, 20000, request as any, clean([a,b]));
     assert.equal(result.status, 'passed', JSON.stringify(result.failures)); assert.equal(result.warnings.length, 1);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+test('health checks generated aliases, publication date, and real download href', async () => {
+  const root = await setup();
+  try {
+    const a = book('alias', '署名');
+    await mkdir(path.join(root, 'catalog'));
+    await writeFile(path.join(root, 'catalog/authors.json'), JSON.stringify({ schemaVersion: 1, authors: [{ name: '作者', aliases: ['Author'] }] }));
+    const index = { ...clean([a])[0], authorAliases: ['Author'] };
+    const valid = await runHealth(root, clean([a]), undefined, false, 20000, mock([a], {
+      '/search-index.json': () => response(JSON.stringify([index])),
+    }));
+    assert.equal(valid.status, 'passed', JSON.stringify(valid.failures));
+    const invalid = await runHealth(root, clean([a]), undefined, false, 20000, mock([a], {
+      '/search-index.json': () => response(JSON.stringify([{ ...index, authorAliases: [], publishedAt: 'wrong' }])),
+      '/books/alias/': () => response(`<h1>署名</h1><a class="download-button" href="wrong">下载</a><p>${a.downloads.r2Url}</p>`),
+    }));
+    for (const field of ['authorAliases', 'publishedAt']) assert.ok(invalid.failures.some(f => f.reason.includes(field)));
+    assert.ok(invalid.failures.some(f => f.check === 'detail-download'));
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 test('health continues after malformed index and checks subsequent books', async () => {
@@ -199,7 +218,7 @@ test('health matches 500-char truncated index description, ignores non-meta noin
     const escapedPassword = 'p&amp;w&quot;1';
     const request = mock([a], {
       '/': () => response('<h1>雨宫优子图书馆</h1><p>简介含 noindex 字样</p>'),
-      '/search-index.json': () => response(JSON.stringify([{ ...clean([a])[0], description: '字'.repeat(500) }])),
+      '/search-index.json': () => response(JSON.stringify([{ ...clean([a])[0], authorAliases: [], description: '字'.repeat(500) }])),
       '/books/long-desc/': () => response(
         `<h1>${a.title}</h1><p>内容含 noindex</p><a class="download-button" href="${a.downloads.r2Url}">下载</a>`
         + `<a href="${a.downloads.mirrors.baidu.url}">百度</a>`

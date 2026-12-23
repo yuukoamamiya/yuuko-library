@@ -3,6 +3,13 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { convert } from 'html-to-text';
 import type { Book } from '../../src/lib/book.ts';
+import { isBookId } from '../../src/lib/book-id.ts';
+import { buildAuthors } from '../../src/lib/authors.ts';
+import { readRegistry } from '../../src/lib/authors.server.ts';
+import { compareByUpdated } from '../../src/lib/books.ts';
+import { buildSearchEntries } from '../../src/lib/search-entries.ts';
+import type { SearchEntry } from '../../src/lib/search.ts';
+import { inspectPublishedPage } from '../published-page.ts';
 import { mirrorLabel } from '../../src/lib/mirrors.ts';
 import { canonical, catalogDigest, digest } from '../catalog.ts';
 import { assertHttpsOrigin } from '../site-config.ts';
@@ -15,19 +22,7 @@ type CheckResult = { status: 'passed' | 'failed'; checks: number; failures: Fail
 const MAX_COVER_BYTES = 20 * 1024 * 1024;
 const safeReason = (e: unknown) => e instanceof Error && e.name === 'TimeoutError' ? '请求超时' : '请求失败或响应格式无效';
 const decodeHtml = (s: string) => convert(s, { wordwrap: false, selectors: [{ selector: 'a', options: { hideLinkHrefIfSameAsText: true } }] }).trim();
-const decodeEntities = (s: string) => s
-  .replace(/&amp;/giu, '&')
-  .replace(/&quot;/giu, '"')
-  .replace(/&#39;|&apos;/giu, "'")
-  .replace(/&lt;/giu, '<')
-  .replace(/&gt;/giu, '>');
-const parseAttrs = (html: string) => [...html.matchAll(/([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/gu)]
-  .map(m => [m[1].toLowerCase(), decodeEntities(m[2] ?? m[3] ?? m[4] ?? '')] as const);
-const hasNoindexMeta = (html: string) => [...html.matchAll(/<meta\b([^>]*)>/giu)]
-  .map(m => Object.fromEntries(parseAttrs(m[1])))
-  .some(attrs => attrs.name?.toLowerCase() === 'robots' && /\bnoindex\b/iu.test(attrs.content ?? ''));
-const truncateText = (value: string, limit: number) => Array.from(value).slice(0, limit).join('');
-const strictPath = /^\/covers\/[a-z0-9][a-z0-9-]{0,79}\/[a-f0-9]{64}\.(?:jpg|png|gif|webp)$/u;
+const coverFilename = /^[a-f0-9]{64}\.(?:jpg|png|gif|webp)$/u;
 async function walkCoverFiles(dir: string, prefix = '/covers'): Promise<string[]> {
   let entries;
   try { entries = await readdir(dir, { withFileTypes: true }); }
@@ -48,7 +43,7 @@ function dispositionFilename(value: string): string | null {
   try { return decodeURIComponent(encoded); } catch { return null; }
 }
 function checkBookShape(book: any): string | null {
-  if (!book || typeof book !== 'object' || typeof book.id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,79}$/u.test(book.id)) return '书目结构或 ID 无效';
+  if (!book || typeof book !== 'object' || !isBookId(book.id)) return '书目结构或 ID 无效';
   if (typeof book.title !== 'string' || !book.file || !Number.isSafeInteger(book.file.bytes) || book.file.bytes < 0
     || !/^[a-f0-9]{64}$/u.test(book.file.sha256 ?? '') || typeof book.file.filename !== 'string'
     || !book.downloads || typeof book.downloads !== 'object'
@@ -75,7 +70,7 @@ export async function runHealth(root: string, selectedBooks: Book[], suppliedUrl
   if (home) try {
     if (home.status !== 200) fail('homepage', site.origin, `HTTP ${home.status}`);
     const html = await home.text();
-    if (hasNoindexMeta(html) || !decodeHtml(html).includes(config.title)) fail('homepage-content', '/', '首页缺少站名或为预览页面');
+    if (inspectPublishedPage(html).preview || !decodeHtml(html).includes(config.title)) fail('homepage-content', '/', '首页缺少站名或为预览页面');
   } catch { fail('homepage', site.origin, '响应正文无法读取'); }
   const markerResponse = await fetcher(new URL('/release.json', site)).catch(e => { fail('release', '/release.json', safeReason(e)); return null; });
   let marker: any = null;
@@ -113,15 +108,22 @@ export async function runHealth(root: string, selectedBooks: Book[], suppliedUrl
   for (const cover of await walkCoverFiles(path.join(root, 'public/covers'))) {
     if (!referencedCovers.has(cover)) warnings.push(`发现未被引用的孤立封面：${cover}`);
   }
-  if (index) {
+  if (Array.isArray(index)) {
+    const entries = new Map<string, SearchEntry>();
+    try {
+      const books = [...expected.values()].sort(compareByUpdated);
+      const authors = buildAuthors(books, await readRegistry(root));
+      for (const entry of buildSearchEntries(books, authors)) entries.set(entry.id, entry);
+    } catch { fail('catalog', '/search-index.json', '无法根据本地书目与作者登记表生成检索索引'); }
     const seen = new Set<string>();
     for (const item of index) {
       if (!item || typeof item !== 'object' || typeof item.id !== 'string' || seen.has(item.id)) { fail('index-entry', '/search-index.json', '索引条目无效或 ID 重复'); continue; }
-      seen.add(item.id); const book = expected.get(item.id); if (!book) { fail('index-id-set', item.id, '线上索引包含未知 ID'); continue; }
-      for (const key of ['title', 'authors', 'description', 'subjects', 'categories']) {
-        const expectedValue = key === 'description' ? truncateText(book.description, 500) : (book as any)[key];
-        const actualValue = key === 'description' && typeof item[key] === 'string' ? item[key] : item[key];
-        if (canonical(actualValue) !== canonical(expectedValue)) fail('metadata', item.id, `索引字段 ${key} 不匹配`);
+      seen.add(item.id);
+      if (!expected.has(item.id)) { fail('index-id-set', item.id, '线上索引包含未知 ID'); continue; }
+      const entry = entries.get(item.id);
+      if (!entry) continue;
+      for (const [key, value] of Object.entries(entry)) {
+        if (canonical(item[key]) !== canonical(value)) fail('metadata', item.id, `索引字段 ${key} 不匹配`);
       }
     }
     for (const id of expected.keys()) if (!seen.has(id)) fail('index-id-set', id, '线上索引缺少书目 ID');
@@ -140,14 +142,12 @@ export async function runHealth(root: string, selectedBooks: Book[], suppliedUrl
       const page = await fetcher(new URL(target, site)).catch(e => { fail('detail', id, safeReason(e)); return null; });
       if (page) try {
         if (page.status !== 200) throw new Error(`HTTP ${page.status}`); const html = await page.text();
-        if (hasNoindexMeta(html)) fail('detail-preview', id, '详情页包含 noindex');
+        const { preview, download, anchors, inputs } = inspectPublishedPage(html, book.downloads.r2Url);
+        if (preview) fail('detail-preview', id, '详情页包含 noindex 或预览提示');
         const titleText = decodeHtml((/<h1\b[^>]*>([\s\S]*?)<\/h1>/iu.exec(html)?.[1] ?? '').replace(/<[^>]*>/gu, ''));
         if (titleText !== book.title) fail('detail-title', id, '详情页标题与书目不匹配');
-        const anchors = [...html.matchAll(/<a\b([^>]*)>/giu)].map(m => Object.fromEntries(parseAttrs(m[1])));
-        const expectedUrl = book.downloads.r2Url;
-        if (!anchors.some(a => a.href === expectedUrl && /(?:^|\s)download-button(?:\s|$)/u.test(a.class ?? ''))) fail('detail-download', id, '缺少匹配 URL 的 download-button 链接');
+        if (!download) fail('detail-download', id, '缺少匹配 URL 的 download-button 链接');
         if (mirrorsEnabled) {
-          const inputs = [...html.matchAll(/<input\b([^>]*)>/giu)].map(m => Object.fromEntries(parseAttrs(m[1])));
           const visibleDetail = decodeHtml(html);
           for (const [provider, mirror] of Object.entries(book.downloads.mirrors ?? {}) as Array<[string, any]>) {
             if (skipProviders.has(provider) || !mirror || typeof mirror !== 'object') continue;
@@ -163,7 +163,8 @@ export async function runHealth(root: string, selectedBooks: Book[], suppliedUrl
         }
       } catch (e) { fail('detail', id, e instanceof Error ? e.message : '详情页响应无效'); }
       if (book.cover) {
-        if (typeof book.cover !== 'string' || !strictPath.test(book.cover) || !book.cover.startsWith(`/covers/${id}/`)) fail('cover-path', id, '封面路径不安全或不属于该书');
+        const prefix = `/covers/${id}/`;
+        if (typeof book.cover !== 'string' || !book.cover.startsWith(prefix) || !coverFilename.test(book.cover.slice(prefix.length))) fail('cover-path', id, '封面路径不安全或不属于该书');
         else {
           const response = await fetcher(new URL(book.cover, site)).catch(e => { fail('cover', id, safeReason(e)); return null; });
           if (response) try {

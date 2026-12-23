@@ -1,9 +1,8 @@
 import { parseArgs } from 'node:util';
 import { spawnSync } from 'node:child_process';
-import { unlink } from 'node:fs/promises';
 import path from 'node:path';
-import { assertCatalogSyncable, assertDeployable, makeRelease, makeSiteRelease, readRelease, releaseDir, syncCatalog } from './release.ts';
-import { siteUrl, verifyRelease } from './verify.ts';
+import { assertCatalogSyncable, assertDeployable, makeRelease, makeSiteRelease, readRelease, releaseDir } from './release.ts';
+import { verifyDeployment } from './verify.ts';
 import { readPagesConfig } from './config.ts';
 import { PlanError } from '../book/plan.ts';
 import { deploymentDecision, matchingDeployments, projectStateDir, readOptional, remoteDeployments, withProjectLock, writeState } from './deployment.ts';
@@ -19,7 +18,7 @@ async function main() {
     'site-only': { type: 'boolean' },
     retry: { type: 'boolean' },
   } });
-  if (values.help || !positionals.length) { console.log('Pages CLI:\n  prepare --plan PLAN --report UPLOAD_REPORT\n  prepare --site-only\n  status --release RELEASE\n  deploy --release RELEASE [--retry]\n  verify --release RELEASE --url HTTPS_URL\nprepare 仅生成本地正式构建；status 只读查询；deploy 会发布网站；verify 通过后同步正式书目。'); return; }
+  if (values.help || !positionals.length) { console.log('Pages CLI:\n  prepare --plan PLAN --report UPLOAD_REPORT\n  prepare --site-only\n  status --release RELEASE\n  deploy --release RELEASE [--retry]\n  verify --release RELEASE --url HTTPS_URL\nprepare 仅生成本地正式构建；status 只读查询；deploy 会发布网站；verify 仅在生产域名通过后同步正式书目，其他 HTTPS 域名只读验证。'); return; }
   const command = assertSingleCommand(positionals);
   const config = await readPagesConfig(root);
   if (command !== 'prepare' && (values.plan || values.report || values['site-only'])) throw new ToolError('本命令不接受 prepare 参数', { code: 'pages.cli' });
@@ -53,40 +52,33 @@ async function main() {
       next: remote.some(item => item.status === 'success') ? '运行 verify 核对线上并恢复本地同步' : '核对远端状态；未确定结果时禁止重试' }, null, 2));
     return;
   }
-  if (command === 'deploy') assertDeployable(release, root);
-  await withProjectLock(root, release.project, async () => {
-    if (command === 'deploy') {
-      await assertCatalogSyncable(root, release);
-      const active = await readOptional(activeFile);
-      if (active && active.releaseId !== release.id) throw new ToolError(`项目仍有未完成发布 ${active.releaseId}；先运行该发布的 status 和 verify`, { code: 'pages.deploy.pending' });
-      const stopBeforeIso = new Date(Date.parse(release.createdAt) - 3_600_000).toISOString();
-      const remote = matchingDeployments(release, await remoteDeployments(root, accountId, release.project, { matchReleaseId: release.id, stopBeforeIso }));
-      if (deploymentDecision(await readOptional(stateFile), remote, values.retry ?? false) === 'verify') {
-        console.log(JSON.stringify({ status: 'already-submitted', releaseId: release.id, next: '运行 verify；未重复部署' })); return;
-      }
-      const submitting = { status: 'submitting', releaseId: release.id, startedAt: new Date().toISOString() };
-      await writeState(activeFile, submitting);
-      await writeState(stateFile, submitting);
-      const result = spawnSync(process.execPath, [path.join(root, 'node_modules/wrangler/bin/wrangler.js'), 'pages', 'deploy', path.join(dir, 'site/dist'),
-        '--project-name', release.project, '--branch', release.branch, '--commit-dirty=true', '--commit-message', `Publish ${release.id}`],
-        { cwd: root, env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: accountId, WRANGLER_SEND_METRICS: 'false' }, stdio: 'inherit' });
-      const state = { status: result.status === 0 ? 'submitted' : 'uncertain', exitCode: result.status,
-        signal: result.signal ?? null, ...(result.error ? { error: result.error.message } : {}),
-        releaseId: release.id, project: release.project, finishedAt: new Date().toISOString() };
-      await writeState(stateFile, state);
-      if (result.status !== 0) throw new ToolError('部署结果尚未确认；先核对 Pages 部署列表及线上 release.json，不要盲目重试', { code: 'pages.deploy.uncertain', retryable: true });
-      console.log(JSON.stringify({ ...state, next: '运行 verify 核对线上发布标识并同步正式书目' }, null, 2)); return;
-    }
+  if (command === 'verify') {
     if (!values.url) throw new ToolError('verify 需要实际的 --url', { code: 'pages.cli' });
-    const url = siteUrl(values.url);
-    await verifyRelease(release, url);
-    await syncCatalog(root, release);
-    const result = { status: 'published', releaseId: release.id, url: url.origin, books: release.catalog.length, changedBooks: release.books.length,
-      verifiedAt: new Date().toISOString(), localCatalogSynced: true };
-    await writeState(stateFile, result);
+    console.log(JSON.stringify(await verifyDeployment(root, release, values.url), null, 2));
+    return;
+  }
+  assertDeployable(release, root);
+  await withProjectLock(root, release.project, async () => {
+    await assertCatalogSyncable(root, release);
     const active = await readOptional(activeFile);
-    if (active?.releaseId === release.id) await unlink(activeFile);
-    console.log(JSON.stringify(result, null, 2));
+    if (active && active.releaseId !== release.id) throw new ToolError(`项目仍有未完成发布 ${active.releaseId}；先运行该发布的 status 和 verify`, { code: 'pages.deploy.pending' });
+    const stopBeforeIso = new Date(Date.parse(release.createdAt) - 3_600_000).toISOString();
+    const remote = matchingDeployments(release, await remoteDeployments(root, accountId, release.project, { matchReleaseId: release.id, stopBeforeIso }));
+    if (deploymentDecision(await readOptional(stateFile), remote, values.retry ?? false) === 'verify') {
+      console.log(JSON.stringify({ status: 'already-submitted', releaseId: release.id, next: '运行 verify；未重复部署' })); return;
+    }
+    const submitting = { status: 'submitting', releaseId: release.id, startedAt: new Date().toISOString() };
+    await writeState(activeFile, submitting);
+    await writeState(stateFile, submitting);
+    const result = spawnSync(process.execPath, [path.join(root, 'node_modules/wrangler/bin/wrangler.js'), 'pages', 'deploy', path.join(dir, 'site/dist'),
+      '--project-name', release.project, '--branch', release.branch, '--commit-dirty=true', '--commit-message', `Publish ${release.id}`],
+      { cwd: root, env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: accountId, WRANGLER_SEND_METRICS: 'false' }, stdio: 'inherit' });
+    const state = { status: result.status === 0 ? 'submitted' : 'uncertain', exitCode: result.status,
+      signal: result.signal ?? null, ...(result.error ? { error: result.error.message } : {}),
+      releaseId: release.id, project: release.project, finishedAt: new Date().toISOString() };
+    await writeState(stateFile, state);
+    if (result.status !== 0) throw new ToolError('部署结果尚未确认；先核对 Pages 部署列表及线上 release.json，不要盲目重试', { code: 'pages.deploy.uncertain', retryable: true });
+    console.log(JSON.stringify({ ...state, next: '运行 verify 核对线上发布标识并同步正式书目' }, null, 2)); return;
   });
 }
 main().catch(error => { console.error((error as Error).message); process.exitCode = exitCodeOf(error, 1); });

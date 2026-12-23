@@ -12,6 +12,7 @@ import { hashTree } from '../fs-inventory.ts';
 import { PLAN_ID_RE, RELEASE_ID_RE, SHA256_HEX } from '../ids.ts';
 import { PAGES_PROJECT_RE, PRODUCTION_BRANCH_RE } from '../site-config.ts';
 import { ToolError } from '../errors.ts';
+import { inspectPublishedPage } from '../published-page.ts';
 
 export interface UploadRecord { id: string; sha256: string; bytes: number; key: string; url: string }
 export interface Release {
@@ -174,10 +175,12 @@ async function finishRelease(root: string, site: string, id: string, planId: str
   const indexBytes = await readFile(path.join(site, 'dist/search-index.json'));
   const index = JSON.parse(indexBytes.toString('utf8')) as { id: string }[];
   assertIndex(catalog, index);
+  const home = await readFile(path.join(site, 'dist/index.html'), 'utf8');
+  if (inspectPublishedPage(home).preview) throw new ToolError('正式首页包含预览标记');
   for (const book of catalog) {
     const html = await readFile(path.join(site, 'dist/books', book.id, 'index.html'), 'utf8');
-    if (!book.downloads.r2Url || !html.includes('class="download-button"') || !html.includes(book.downloads.r2Url)
-      || html.includes('下载将在发布后开放') || html.includes('noindex, nofollow')) throw new ToolError(`正式页面校验失败：${book.id}`);
+    const { preview, download } = inspectPublishedPage(html, book.downloads.r2Url);
+    if (preview || !download) throw new ToolError(`正式页面校验失败：${book.id}`);
   }
   const release: Release = { schemaVersion: 2, id, planId, project: config.pagesProject, branch: config.productionBranch,
     createdAt: timestamp, books, catalog, catalogDigest: marker.catalogDigest, indexDigest: digest(indexBytes), files, digest: digest(JSON.stringify(files)),

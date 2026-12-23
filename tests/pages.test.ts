@@ -5,7 +5,8 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { verifiedBooks, readRelease, inventory, digest, makeRelease, makeSiteRelease, catalogDigest, assertIndex, syncCatalog, sourceDigest, assertDeployable } from '../tools/pages/release.ts';
-import { verifyRelease } from '../tools/pages/verify.ts';
+import { verifyDeployment, verifyRelease } from '../tools/pages/verify.ts';
+import { inspectPublishedPage } from '../tools/published-page.ts';
 import type { Book } from '../src/lib/books.ts';
 import { inventory as planInventory, sourceFingerprint } from '../tools/book/plan.ts';
 
@@ -13,6 +14,22 @@ const book: Book = { schemaVersion: 1, id: 'sample', title: '示例', authors: [
   edition: { kind: 'transcription', model: null }, file: { sha256: 'a'.repeat(64), bytes: 100, filename: 'sample.epub' },
   downloads: { r2Key: 'books/sample/file.epub', r2Url: 'https://books.example.com/file.epub', mirrors: {} }, publishedAt: null, updatedAt: null };
 const report = { status: 'verified', expected: 1, failures: [], verified: [{ id: book.id, sha256: book.file.sha256, bytes: 100, key: book.downloads.r2Key, url: book.downloads.r2Url! }] };
+test('详情校验只接受同一实际下载链接的 class 和 href，识别预览标记', () => {
+  const url = 'https://example.org/?a=1&b=2';
+  const link = `<A HREF = 'https://example.org/?a=1&amp;b=2' class='extra\tdownload-button\nprimary'>下载</A>`;
+  assert.ok(inspectPublishedPage(link, url).download);
+  for (const html of [
+    `<a class="download-button" href="wrong">下载</a><a href="${url}">原文</a>`,
+    `<a class="other-download-button" href="${url}">下载</a>`,
+    `<a class="download-button" data-href="${url}">下载</a>`,
+    `<a class="download-button" href="wrong" href="${url}">下载</a>`,
+    `<!--${link}--><script>const sample = "${link}";</script><template>${link}</template>`,
+  ]) assert.equal(inspectPublishedPage(html, url).download, false);
+  assert.equal(inspectPublishedPage('<p>noindex, nofollow</p>').preview, false);
+  for (const html of ['<meta content="NOINDEX" NAME=Robots>', '本地预览 · 尚未发布', '下载将在发布后开放']) {
+    assert.ok(inspectPublishedPage(html).preview);
+  }
+});
 test('正式书目只接受完整且一致的上传验证；保留转录本类型', () => {
   const books = verifiedBooks([book], report, '2026-11-06T00:00:00.000Z');
   assert.equal(books[0].edition.model, null); assert.equal(books[0].publishedAt, books[0].updatedAt);
@@ -68,7 +85,7 @@ test('增量发布：65 本新增至 66 本、更新仍为 65 本；验证拒绝
     writeFileSync(path.join(dist, 'search-index.json'), JSON.stringify(records.map(({ id, title }) => ({ id, title }))));
     for (const record of records) {
       mkdirSync(path.join(dist, 'books', record.id), { recursive: true });
-      writeFileSync(path.join(dist, 'books', record.id, 'index.html'), `<a class="download-button" href="${record.downloads.r2Url}">下载</a>`);
+      writeFileSync(path.join(dist, 'books', record.id, 'index.html'), `<a class="primary download-button" href="${record.downloads.r2Url}">下载</a>`);
     }
   };
   try {
@@ -114,8 +131,27 @@ test('增量发布：65 本新增至 66 本、更新仍为 65 本；验证拒绝
         const filename = name.endsWith('/') ? `${name}index.html` : name;
         return new Response(await readFile(path.join(dir, filename)));
       }) as typeof fetch;
-      await verifyRelease(release, new URL('https://library.example/'), request);
-      await syncCatalog(root, release);
+      const activeDir = path.join(root, '.local/pages', release.project);
+      const active = path.join(activeDir, 'active.json');
+      const state = path.join(root, '.local/releases', release.id, 'deployment.json');
+      const pending = JSON.stringify({ releaseId: release.id, status: 'uncertain' });
+      await mkdir(activeDir, { recursive: true });
+      await writeFile(active, pending);
+      await writeFile(state, pending);
+      const production = new URL(JSON.parse(await readFile(path.join(root, 'site.config.json'), 'utf8')).siteUrl).origin;
+      const recordPath = path.join(root, 'catalog/books', `${change.id}.json`);
+      const before = await readFile(recordPath, 'utf8').catch(() => null);
+      const preview = await verifyDeployment(root, release, `${production}.preview.example`, request);
+      assert.equal(preview.status, 'verified-read-only');
+      assert.equal(preview.localCatalogSynced, false);
+      assert.equal(await readFile(active, 'utf8'), pending);
+      assert.equal(await readFile(state, 'utf8'), pending);
+      assert.equal(await readFile(recordPath, 'utf8').catch(() => null), before);
+      const published = await verifyDeployment(root, release, new URL(production).href, request);
+      assert.equal(published.localCatalogSynced, true);
+      assert.equal(JSON.parse(await readFile(state, 'utf8')).status, 'published');
+      await assert.rejects(readFile(active), { code: 'ENOENT' });
+      assert.deepEqual(JSON.parse(await readFile(recordPath, 'utf8')), release.books[0]);
       await syncCatalog(root, release);
       await writeFile(path.join(root, 'catalog/books', `${change.id}.json`), JSON.stringify({ ...change, title: '维护者的新修改' }));
       await assert.rejects(syncCatalog(root, release), /本地书目已被修改/u);
@@ -126,7 +162,8 @@ test('增量发布：65 本新增至 66 本、更新仍为 65 本；验证拒绝
       await writeFile(indexPath, JSON.stringify(release.catalog.filter(item => item.id !== catalog[1].id)));
       await assert.rejects(verifyRelease(release, new URL('https://library.example/'), request), /ID 集合/u);
       await writeFile(indexPath, original);
-      await writeFile(path.join(dir, 'books', catalog[1].id, 'index.html'), '损坏的旧书详情');
+      await writeFile(path.join(dir, 'books', catalog[1].id, 'index.html'),
+        `<a class="download-button" href="wrong">下载</a><a href="${book.downloads.r2Url}">别的链接</a>`);
       await assert.rejects(verifyRelease(release, new URL('https://library.example/'), request), /详情/u);
     }
     for (const directory of ['src', 'public']) await mkdir(path.join(root, directory), { recursive: true });
@@ -174,6 +211,15 @@ test('repositoryState detects staged, untracked, and public changes as dirty', a
     const cleanRelease = await makeSiteRelease(root, build);
     assert.equal(cleanRelease.provenance.dirty, false);
     assert.doesNotThrow(() => assertDeployable(cleanRelease, root));
+    await assert.rejects(makeSiteRelease(root, site => {
+      build(site);
+      writeFileSync(path.join(site, 'dist/index.html'), '<meta name="robots" content="noindex">');
+    }), /正式首页包含预览标记/u);
+    await assert.rejects(makeSiteRelease(root, site => {
+      build(site);
+      writeFileSync(path.join(site, 'dist/books/sample/index.html'),
+        `<a class="download-button" href="wrong">下载</a><p>${book.downloads.r2Url}</p>`);
+    }), /正式页面校验失败/u);
 
     // Staged change in catalog
     await writeFile(path.join(root, 'catalog/books/sample.json'), JSON.stringify({ ...published, title: '暂存改动' }));
