@@ -5,91 +5,253 @@ const { bookId, preview = false } = Astro.props;
 const issueTerm = commentIssueTerm(bookId);
 const issueSearchUrl = commentIssueSearchUrl(issueTerm);
 ---
-<section class="book-comments" aria-labelledby="comments-heading" data-comments data-preview={preview ? 'true' : 'false'} data-issue-term={issueTerm} data-issue-search={issueSearchUrl} data-comments-repository={COMMENTS_REPOSITORY}>
-  <h2 id="comments-heading">读者评论</h2>
-  {preview ? <p>本地预览不加载评论。</p> : <>
-    <p class="comments-login">评论需要使用 GitHub 登录。</p>
-    <button class="comments-load" type="button" data-load>加载评论</button>
-    <p class="comments-status" data-status role="status" aria-live="polite">点击后加载 GitHub 评论。</p>
-    <a class="comments-search" href={issueSearchUrl} target="_blank" rel="noopener noreferrer">在 GitHub 查看或搜索此书的评论</a>
-    <noscript><p>启用 JavaScript 后可加载嵌入评论；也可 <a href={issueSearchUrl} target="_blank" rel="noopener noreferrer">在 GitHub 查看或搜索此书的评论</a>。</p></noscript>
+<section class="book-comments" aria-labelledby="comments-heading" data-comments data-preview={preview ? 'true' : 'false'} data-book-id={bookId} data-issue-term={issueTerm} data-issue-search={issueSearchUrl} data-comments-repository={COMMENTS_REPOSITORY}>
+  <header class="comments-header"><h2 id="comments-heading"><span class="section-number">03</span> 读者评论 <span class="comments-count" data-count aria-label="评论数">…</span></h2>{!preview && <button class="comments-write" type="button" data-write disabled>发表评论</button>}</header>
+  {preview ? <p class="comments-status">本地预览不加载评论。</p> : <>
+    <p class="comments-status" data-status role="status" aria-live="polite">评论尚未加载。</p>
+    <div class="comments-list" data-list>
+      <a class="comments-search" data-search href={issueSearchUrl} target="_blank" rel="noopener noreferrer">在 GitHub 查看</a>
+    </div>
+    <p class="comments-sync" data-sync hidden>新评论同步后会显示在这里。</p>
+    <div class="comments-utterances" data-utterances hidden>
+      <button class="comments-back" type="button" data-back>返回评论列表</button>
+      <p class="comments-status" data-embed-status role="status" aria-live="polite"></p>
+      <div class="comments-embed" data-embed></div>
+    </div>
+    <noscript><p>评论列表需要 JavaScript。也可 <a href={issueSearchUrl} target="_blank" rel="noopener noreferrer">在 GitHub 查看或搜索此书的评论</a>。</p></noscript>
   </>}
 </section>
 <script>
+  type CommentRecord = { id: number; author: string; body: string; createdAt: string; edited: boolean };
+  type CommentResponse = { bookId: string; issueNumber: number | null; locked: boolean; count: number; comments: CommentRecord[]; syncedAt: string };
+
   document.querySelectorAll<HTMLElement>('[data-comments][data-preview="false"]').forEach((root) => {
-    const button = root.querySelector<HTMLButtonElement>('[data-load]');
+    if (root.dataset.commentsInitialized) return;
+    root.dataset.commentsInitialized = 'true';
+    const bookId = root.dataset.bookId ?? '';
+    const list = root.querySelector<HTMLElement>('[data-list]');
+    const count = root.querySelector<HTMLElement>('[data-count]');
     const status = root.querySelector<HTMLElement>('[data-status]');
-    if (!button || !status) return;
-    const term = root.dataset.issueTerm ?? '';
-    let attempt = 0;
+    const write = root.querySelector<HTMLButtonElement>('[data-write]');
+    const search = root.querySelector<HTMLAnchorElement>('[data-search]');
+    const syncNote = root.querySelector<HTMLElement>('[data-sync]');
+    const embedPanel = root.querySelector<HTMLElement>('[data-utterances]');
+    const embedStatus = root.querySelector<HTMLElement>('[data-embed-status]');
+    const embed = root.querySelector<HTMLElement>('[data-embed]');
+    const back = root.querySelector<HTMLButtonElement>('[data-back]');
+    if (!list || !count || !status || !write || !search || !syncNote || !embedPanel || !embedStatus || !embed || !back) return;
 
-    button.addEventListener('click', () => {
-      if (button.disabled) return;
-      attempt += 1;
-      const currentAttempt = attempt;
-      button.disabled = true;
-      button.textContent = '正在加载…';
-      status.textContent = '正在连接评论服务…';
+    let loaded = false;
+    let loading = false;
+    let payload: CommentResponse | undefined;
+    let embedTimer = 0;
+    let embedObserver: MutationObserver | undefined;
+    let embedScript: HTMLScriptElement | undefined;
+    let embedLoaded = false;
+    let callbackSession: string | null = null;
 
-      const container = document.createElement('div');
-      container.className = 'comments-embed';
-      root.append(container);
-      let settled = false;
-      let observer: MutationObserver | undefined;
-      let timeout: number;
-      const finish = (message: string, failed: boolean) => {
-        if (settled || currentAttempt !== attempt) return;
-        settled = true;
-        window.clearTimeout(timeout);
-        observer?.disconnect();
-        if (failed) {
-          container.remove();
-          status.textContent = message;
-          button.disabled = false;
-          button.textContent = '重试加载评论';
-        } else {
-          status.textContent = message;
-          button.remove();
+    const setFailure = (message: string) => {
+      status.textContent = message;
+      const retry = document.createElement('button');
+      retry.className = 'comments-retry';
+      retry.type = 'button';
+      retry.textContent = '重试';
+      retry.addEventListener('click', () => loadComments(true), { once: true });
+      status.append(' ', retry);
+    };
+
+    const renderComments = (data: CommentResponse) => {
+      payload = data;
+      loaded = true;
+      count.textContent = String(data.count);
+      list.querySelectorAll('.comment, .comments-empty').forEach((item) => item.remove());
+      if (data.comments.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'comments-empty';
+        empty.textContent = '暂无评论。';
+        list.append(empty);
+      } else {
+        for (const item of data.comments) {
+          const article = document.createElement('article');
+          article.className = 'comment';
+          const meta = document.createElement('p');
+          meta.className = 'comment-meta';
+          const author = document.createElement('a');
+          author.href = `https://github.com/${encodeURIComponent(item.author)}`;
+          author.target = '_blank';
+          author.rel = 'noopener noreferrer';
+          author.textContent = item.author;
+          const date = document.createElement('time');
+          date.dateTime = item.createdAt;
+          const parsed = new Date(item.createdAt);
+          date.textContent = Number.isNaN(parsed.getTime()) ? item.createdAt : new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium' }).format(parsed);
+          meta.append(author, ' · ', date);
+          if (data.issueNumber) {
+            const permalink = document.createElement('a');
+            permalink.className = 'comment-permalink';
+            permalink.href = `https://github.com/${root.dataset.commentsRepository}/issues/${data.issueNumber}#issuecomment-${item.id}`;
+            permalink.target = '_blank';
+            permalink.rel = 'noopener noreferrer';
+            permalink.textContent = '查看';
+            meta.append(' · ', permalink);
+          }
+          if (item.edited) {
+            const edited = document.createElement('span');
+            edited.className = 'comment-edited';
+            edited.textContent = ' · 已编辑';
+            meta.append(edited);
+          }
+          const body = document.createElement('p');
+          body.className = 'comment-body';
+          body.textContent = item.body;
+          article.append(meta, body);
+          list.append(article);
         }
+      }
+      status.textContent = data.locked ? '此讨论已关闭。' : '评论已加载。';
+      write.disabled = data.locked;
+      write.setAttribute('aria-label', data.locked ? '此讨论已关闭' : '发表评论');
+      search.href = data.issueNumber ? `https://github.com/${root.dataset.commentsRepository}/issues/${data.issueNumber}` : root.dataset.issueSearch ?? '#';
+    };
+
+    async function loadComments(retry = false) {
+      if (loading || (loaded && !retry)) return;
+      loading = true;
+      status.textContent = '正在加载评论…';
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 5000);
+      try {
+        const response = await fetch(`/api/comments/${encodeURIComponent(bookId)}`, { signal: controller.signal, headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(response.status === 503 ? '评论暂时无法显示，请稍后重试。' : '评论加载失败，请重试。');
+        const data = await response.json() as CommentResponse;
+        if (data.bookId !== bookId || !Array.isArray(data.comments) || typeof data.count !== 'number' || typeof data.locked !== 'boolean') throw new Error('评论数据格式有误，请重试。');
+        renderComments(data);
+      } catch (error) {
+        const message = error instanceof DOMException && error.name === 'AbortError' ? '评论加载超时，请重试。' : '评论暂时无法显示，请重试。';
+        setFailure(message);
+      } finally {
+        window.clearTimeout(timeout);
+        loading = false;
+      }
+    }
+
+    const showList = () => {
+      window.clearTimeout(embedTimer);
+      embedObserver?.disconnect();
+      embedPanel.hidden = true;
+      list.hidden = false;
+      write.hidden = false;
+      search.hidden = false;
+      write.focus();
+    };
+
+    const startUtterances = () => {
+      if (payload?.locked) return;
+      list.hidden = true;
+      write.hidden = true;
+      search.hidden = true;
+      syncNote.hidden = true;
+      embedPanel.hidden = false;
+      if (embedLoaded || embedScript) return;
+      embedStatus.textContent = '正在连接评论…';
+      const done = (failed: boolean, message: string) => {
+        window.clearTimeout(embedTimer);
+        embedObserver?.disconnect();
+        if (failed) {
+          embedScript?.remove();
+          embedScript = undefined;
+          embed.replaceChildren();
+          embedStatus.textContent = message;
+          const retry = document.createElement('button');
+          retry.className = 'comments-retry';
+          retry.type = 'button';
+          retry.textContent = '重试';
+          retry.addEventListener('click', startUtterances, { once: true });
+          embedStatus.append(' ', retry);
+        } else { embedLoaded = true; embedStatus.textContent = '新评论同步后会显示在这里。'; syncNote.hidden = false; }
       };
-      const watchFrame = (node: ParentNode) => {
-        const frame = node.querySelector<HTMLIFrameElement>('iframe');
+      const watchFrame = () => {
+        const frame = embed.querySelector('iframe');
         if (!frame || frame.dataset.commentsWatched) return;
         frame.dataset.commentsWatched = 'true';
-        frame.addEventListener('load', () => finish('评论已加载。', false), { once: true });
-        frame.addEventListener('error', () => finish('评论加载失败，请重试或在 GitHub 查看。', true), { once: true });
+        frame.addEventListener('load', () => done(false, ''), { once: true });
+        frame.addEventListener('error', () => done(true, '评论区加载失败，请重试。'), { once: true });
       };
-      observer = new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
-        if (node instanceof HTMLElement) {
-          if (node.matches('iframe')) watchFrame(container);
-          watchFrame(node);
-        }
-      })));
-      observer.observe(container, { childList: true, subtree: true });
-      timeout = window.setTimeout(() => finish('评论服务响应超时，请重试或在 GitHub 查看。', true), 20000);
-
+      embedObserver = new MutationObserver(watchFrame);
+      embedObserver.observe(embed, { childList: true, subtree: true });
+      embedTimer = window.setTimeout(() => done(true, '评论区响应超时，请重试。'), 20000);
       const script = document.createElement('script');
+      embedScript = script;
       script.src = 'https://utteranc.es/client.js';
       script.async = true;
       script.crossOrigin = 'anonymous';
       script.setAttribute('repo', root.dataset.commentsRepository ?? '');
-      script.setAttribute('issue-term', term);
+      if (payload?.issueNumber) script.setAttribute('issue-number', String(payload.issueNumber));
+      else script.setAttribute('issue-term', root.dataset.issueTerm ?? '');
       script.setAttribute('theme', 'github-light');
-      script.addEventListener('error', () => finish('评论脚本加载失败，请重试或在 GitHub 查看。', true), { once: true });
-      container.append(script);
+      script.addEventListener('error', () => done(true, '评论区脚本加载失败，请重试。'), { once: true });
+      embed.append(script);
+    };
+
+    write.disabled = false;
+    write.addEventListener('click', () => {
+      if (payload || callbackSession !== null) startUtterances();
+      else void loadComments().then(startUtterances);
     });
+    back.addEventListener('click', showList);
+    const params = new URLSearchParams(window.location.search);
+    const authCallback = params.has('utterances');
+    if (authCallback) {
+      callbackSession = params.get('utterances');
+      if (callbackSession) window.localStorage.setItem('utterances-session', callbackSession);
+      params.delete('utterances');
+      const query = params.toString();
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+    }
+
+    const begin = () => {
+      if (loaded || loading) return;
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer.disconnect();
+            void loadComments();
+          }
+        }, { rootMargin: '600px' });
+        observer.observe(root);
+      } else void loadComments();
+    };
+    if (authCallback) {
+      void loadComments().then(() => { if (!payload?.locked) startUtterances(); });
+    }
+    else begin();
   });
 </script>
 <style>
   .book-comments{border-top:1px solid var(--line);margin-top:36px;padding-top:24px;min-width:0;overflow-wrap:anywhere}
-  .book-comments h2{font-size:16px;font-weight:600;margin:0 0 12px}
+  .comments-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .book-comments h2{font-size:16px;font-weight:600;margin:0;display:flex;align-items:baseline;gap:9px;min-width:0}
+  .section-number{font-family:var(--font-serif,Georgia,serif);font-size:12px;color:var(--terracotta,#a56a50)}
+  .comments-count{font:400 12px var(--font-sans,system-ui,sans-serif);color:var(--muted);font-variant-numeric:tabular-nums}
   .book-comments p,.comments-search{font-size:13px;line-height:1.8;color:var(--muted)}
-  .comments-load{border:1px solid #cbd2c4;background:#e9ece3;color:var(--green);padding:10px 16px;font:inherit;font-size:13px;cursor:pointer}
-  .comments-load:focus-visible{outline:3px solid #849876;outline-offset:3px}
-  .comments-load:disabled{cursor:wait}
+  .comments-list{min-width:0}
+  :global(.comment){padding:14px 0;border-top:1px solid var(--line);min-width:0}
+  :global(.comment-meta){margin:0 0 6px!important;font-size:12px!important;color:var(--muted)}
+  :global(.comment-meta a){color:var(--green);text-decoration:underline;text-underline-offset:2px}
+  :global(.comment-edited){color:var(--muted)}
+  :global(.comment-body){margin:0;color:var(--ink,#34352f)!important;font-size:14px!important;white-space:pre-wrap;overflow-wrap:anywhere}
+  :global(.comment-permalink){color:var(--muted)}
+  .comments-write,.comments-back,.comments-retry{border:1px solid #cbd2c4;background:#e9ece3;color:var(--green);padding:9px 14px;font:inherit;font-size:13px;cursor:pointer}
+  .comments-write:focus-visible,.comments-back:focus-visible,.comments-retry:focus-visible,.comments-search:focus-visible{outline:3px solid #849876;outline-offset:3px}
+  .comments-write:disabled{cursor:not-allowed;opacity:.65}
+  .comments-search{display:inline-block}
+  .comments-sync{margin:8px 0 0;font-size:12px!important}
   .comments-status{min-height:1.8em}
-  .comments-search{display:inline-block;margin:8px 0}
+  :global(.comments-empty){margin:0}
+  .comments-utterances{min-width:0}
+  .comments-back{margin-bottom:12px}
   .comments-embed{min-width:0;max-width:100%;overflow:hidden}
   .comments-embed iframe{width:100%;max-width:100%;border:0}
+  [hidden]{display:none!important}
   @media(max-width:680px){.book-comments{margin-top:28px;padding-top:20px}.comments-embed{margin-left:-2px;margin-right:-2px}}
 </style>
