@@ -7,7 +7,11 @@ const isbn = '9787305231148';
 const syncedAt = new Date().toISOString();
 
 function cache(value: string | null): WorkerEnv['COMMENTS_CACHE'] {
-  return { get: async (key: string) => key === 'comments:v1' ? value : null, put: async () => undefined };
+  return {
+    get: async key => key === 'comments:v1' ? value : null,
+    getWithMetadata: async () => ({ value, metadata: null }),
+    put: async () => undefined,
+  };
 }
 
 test('worker GET serves an existing thread and a valid ID without a thread', async () => {
@@ -57,6 +61,7 @@ function cron(t: TestContext, initial: string | null = null) {
   const env: WorkerEnv = {
     COMMENTS_CACHE: {
       get: async () => stored,
+      getWithMetadata: async () => ({ value: stored, metadata: null }),
       put: async (key, value) => { assert.equal(key, 'comments:v1'); stored = value; },
     },
     GITHUB_TOKEN: randomUUID(),
@@ -72,6 +77,7 @@ function cron(t: TestContext, initial: string | null = null) {
       fetchMock.mock.mockImplementation(async (input, init) => {
         const url = new URL(input instanceof Request ? input.url : input.toString());
         assert.equal(url.origin, 'https://api.github.com');
+        assert.equal(init?.redirect, 'manual');
         if (url.pathname.endsWith('/issues')) assert.equal(url.searchParams.get('state'), 'all');
         const call: Call = {
           resource: url.pathname.endsWith('/comments') ? 'comments' : 'issues',
@@ -114,6 +120,7 @@ test('scheduled sync rejects corrupt lists and unexpected 304 without writing KV
     await assert.rejects(job.run(({ resource }) => page(resource === 'issues' ? [issue] : items)), /comment/u);
   }
   await assert.rejects(job.run(() => new Response(null, { status: 304 })), /304/u);
+  await assert.rejects(job.run(() => Response.redirect('https://other.example/', 302)), /302/u);
   await assert.rejects(job.run(() => page([], undefined, true)), /request limit/u);
   assert.equal(job.raw(), null);
 });

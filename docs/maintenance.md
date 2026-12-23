@@ -283,7 +283,21 @@ npm run maintenance -- cleanup-preview
 
 ## 评论区管理
 
-详情页评论由独立 Worker 提供读取 API，评论仍存放在公开仓库 [`yuukoamamiya/yuuko-library-comments`](https://github.com/yuukoamamiya/yuuko-library-comments)。列表在滚动接近评论区时才请求 `GET /api/comments/<id>`；API 返回 `bookId`、已知 `issueNumber`（否则 `null`）、`locked`、`count`、评论列表和 `syncedAt`。GitHub Issues 每五分钟同步到绑定 `COMMENTS_CACHE` 的 KV key `comments:v1`；同步失败不会覆盖上次快照，API 对缺失、超过 24 小时或无效快照返回 `503`。Worker 路由为 `library.amamiyayuuko.com/api/comments/*`，配置在 `workers/comments/wrangler.jsonc`，与 Pages 发布独立。不要添加公开刷新入口。
+详情页评论由独立 Worker 提供读取 API，评论仍存放在公开仓库 [`yuukoamamiya/yuuko-library-comments`](https://github.com/yuukoamamiya/yuuko-library-comments)。列表在滚动接近评论区时才请求 `GET /api/comments/<id>`；API 返回 `bookId`、已知 `issueNumber`（否则 `null`）、`locked`、`count`、评论列表和 `syncedAt`。浏览器可缓存成功响应 30 秒，页面不会轮询。GitHub Webhook 触发同步，另在每天 UTC 00、06、12、18 时各执行一次兜底同步（北京时间 02、08、14、20 时）。快照保存在 `COMMENTS_CACHE` 的 `comments:v1`。同步失败保留上次快照，缺失、超过 24 小时或无效快照返回 `503`。Worker 路由为 `library.amamiyayuuko.com/api/comments/*`，配置在 `workers/comments/wrangler.jsonc`，与 Pages 发布独立。不要添加公开刷新入口。
+
+### 启用 GitHub Webhook
+
+以下配置涉及线上变更，取得本次发布授权后执行。仅提交代码不会启用 Webhook。
+
+1. 用密码管理器生成一份独立的高强度随机密钥。通过 `npx wrangler secret put GITHUB_WEBHOOK_SECRET --config workers/comments/wrangler.jsonc` 的交互提示设置 Worker secret，随后按下方流程部署 Worker。不要把密钥写进命令行、仓库或日志，也不要复用 `GITHUB_TOKEN`。
+2. 在评论仓库的 **Settings → Webhooks** 中添加或更新同一条 Webhook。Payload URL 填 `https://library.amamiyayuuko.com/api/comments/hooks/github`，Content type 选 `application/json`，Secret 填相同密钥。启用 SSL 验证和 Active，仅订阅 **Issues** 和 **Issue comments**。
+3. 在 **Recent Deliveries** 确认签名 `ping` 返回 `200`。它会触发首次同步，无需发布测试评论。检查 Worker 日志和已有讨论的 `syncedAt`、评论内容。后续图书讨论变更应返回 `202`，重送已成功处理的同一通知可能被去重。
+
+Worker 只接受签名有效、来自指定评论仓库的 JSON 通知，按原始请求体验证 `X-Hub-Signature-256`，请求体上限 1 MiB。相关评论的新增、编辑、删除及讨论的创建、改名、锁定、解锁、关闭、重开、转移、删除会触发回读 GitHub API。PR、无关标题和其他事件返回 `204`。缺失密钥返回 `503`，签名错误返回 `401`，仓库不符返回 `403`。
+
+`202` 表示已接收，更新在后台执行。单个 Worker 实例会合并 1.5 秒内的通知，正在读取时收到的变更会在之后再同步。KV 元数据只保留最近 12 个成功处理的请求体摘要，重复通知不会重复拉取。跨实例去重受 KV 最终一致性限制。后台失败时检查 `comments sync failed` 日志，排除问题后可在 GitHub 重送失败的事件，或等待兜底同步。没有配置 Webhook 时，只有每 6 小时一次的定时同步。
+
+### 快照与故障恢复
 
 Worker 在读取 KV 时校验书籍 ID、线程、评论、时间及重复记录。若同一本书对应多个同名 issue，日志会记录 `comments issue conflict`、书籍 ID 和冲突编号。该书的 API 暂时返回 `503`，其余书照常同步。核对后只为正确的 issue 保留 `book:<稳定书籍 ID>` 标题，等待下一次成功同步。
 
@@ -295,7 +309,7 @@ utterances 使用 `issue-term` 回退匹配：已知对应 issue number 时，�
 
 Wrangler 按配置中的 `COMMENTS_CACHE` binding 自动创建并关联 KV namespace；不依赖或假设 namespace 的显示名称。数据 key 固定为 `comments:v1`。首次发布前做 dry run：检查 wrangler 配置、route/zone、binding、凭据来源和待部署 diff；`npx wrangler deploy --dry-run --config workers/comments/wrangler.jsonc` 仅检查打包，不发布。正式 Worker 部署需本次会话明确授权，使用 `npx wrangler deploy --config workers/comments/wrangler.jsonc`；这不部署 Pages。部署后分别检查 worker 日志、匿名 `GET /api/comments/<有效 ID>` 状态与 JSON 字段、评论计数和 `syncedAt`。响应 `503` 时先看 Cron 执行与 GitHub API 状态；快照超过 24 小时即视为 stale，不要用手工写入伪造快照或增加公开刷新接口。
 
-若评论内容需隐藏或删除，在 GitHub 评论仓库对应 issue 中按 GitHub 流程处理；已删除或被最小化的评论会在下一次成功同步时从列表消失。误关或误锁可在 GitHub 重新打开或解锁；GitHub 删除的 issue/comment 通常无法恢复，需新建 issue 并按原 `book:<稳定书籍 ID>` term 关联，或接受其不再显示。若确认 KV 中仍有必须立即隐藏的旧评论，可在 GitHub 审核后通过已认证 Wrangler 只删除 `comments:v1`，使读取暂时 fail-closed 返回 `503`，等待下一次成功 Cron 重建快照：
+若评论内容需隐藏或删除，在 GitHub 评论仓库对应 issue 中按 GitHub 流程处理；已删除或被最小化的评论会在下一次成功同步时从列表消失。误关或误锁可在 GitHub 重新打开或解锁；GitHub 删除的 issue/comment 通常无法恢复，需新建 issue 并按原 `book:<稳定书籍 ID>` term 关联，或接受其不再显示。若确认 KV 中仍有必须立即隐藏的旧评论，可在 GitHub 审核后通过已认证 Wrangler 只删除 `comments:v1`，使读取暂时 fail-closed 返回 `503`，等待下一次成功的 Webhook 同步或 Cron 重建快照：
 
 ```bash
 npx wrangler kv key delete comments:v1 --binding COMMENTS_CACHE --remote --config workers/comments/wrangler.jsonc

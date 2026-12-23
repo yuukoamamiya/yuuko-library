@@ -22,7 +22,8 @@ export async function githubLists(token?: string, etags?: Snapshot['etags']) {
     const path = resource === 'issues' ? 'issues?state=all&' : 'issues/comments?';
     const url = `${GITHUB_API}/repos/${COMMENTS_REPOSITORY}/${path}per_page=${PAGE_SIZE}&page=${page}`;
     const context = `GitHub ${resource} page ${page}`;
-    const response = await fetch(url, { headers, signal: AbortSignal.timeout(15_000), redirect: 'error' })
+    // Workers supports manual redirects. Reject 3xx below without forwarding credentials.
+    const response = await fetch(url, { headers, signal: AbortSignal.timeout(15_000), redirect: 'manual' })
       .catch(() => { throw new SyncError(`${context} request failed`); });
     const next = /\brel\s*=\s*"?next\b/iu.test(response.headers.get('link') ?? '');
     const etag = response.headers.get('etag');

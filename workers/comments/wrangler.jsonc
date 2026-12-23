@@ -7,7 +7,7 @@
   "routes": [
     { "pattern": "library.amamiyayuuko.com/api/comments/*", "zone_name": "amamiyayuuko.com" }
   ],
-  "triggers": { "crons": ["*/5 * * * *"] },
+  "triggers": { "crons": ["0 */6 * * *"] },
   "kv_namespaces": [
     { "binding": "COMMENTS_CACHE" }
   ]
