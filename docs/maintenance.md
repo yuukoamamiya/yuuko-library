@@ -275,11 +275,17 @@ npm run maintenance -- cleanup-preview
 
 读取评论使用匿名 GitHub API；如遇速率限制，可在 Worker secret 中配置可选 `GITHUB_TOKEN`。该 token 应是仅针对评论公开仓库的 fine-grained token，权限只给 Issues: read；不得复用 `gh` 凭据。列表与 utterances 均不需要站点保存 GitHub 凭据。utterances 只在读者点击“发表评论”后加载，读者用 GitHub 登录发表。
 
-固定 utterances 匹配模式 `issue-term`。已知对应 issue number 时使用 `issue-number`；尚无 issue 时以 `book:<稳定书籍 ID>` 作为 `issue-term`。不要因书名或 URL 变化而改 ID。utterances GitHub App 对评论仓库只需 metadata 只读、Issues 读写；关闭 Issues 会阻止新线程创建。
+utterances 使用 `issue-term` 回退匹配：已知对应 issue number 时，组件将 `issue-term` 替换为 `issue-number`；尚无 issue 时使用 `book:<稳定书籍 ID>`。utterances 创建新 issue 后，Worker 在下一次同步中发现该 term 并返回 issue number，读者点击“发表评论”时据此传入 `issue-number`。不要因书名或 URL 变化而改 ID。utterances GitHub App 对评论仓库只需 metadata 只读、Issues 读写；关闭 Issues 会阻止新线程创建。
 
-Worker 的 KV 绑定应指向既有 `COMMENTS_CACHE` namespace，数据 key 固定为 `comments:v1`。首次发布前做 dry run：检查 wrangler 配置、route/zone、KV 绑定目标、凭据来源和待部署 diff；`npx wrangler deploy --dry-run --config workers/comments/wrangler.jsonc` 仅检查打包，不发布。正式 Worker 部署需本次会话明确授权，使用 `npx wrangler deploy --config workers/comments/wrangler.jsonc`；这不部署 Pages。部署后分别检查 worker 日志、匿名 `GET /api/comments/<有效 ID>` 状态与 JSON 字段、评论计数和 `syncedAt`。响应 `503` 时先看 Cron 执行与 GitHub API 状态；快照超过 24 小时即视为 stale，不应手工覆盖 KV 或增加公开刷新接口。
+Wrangler 按配置中的 `COMMENTS_CACHE` binding 自动创建并关联 KV namespace；不依赖或假设 namespace 的显示名称。数据 key 固定为 `comments:v1`。首次发布前做 dry run：检查 wrangler 配置、route/zone、binding、凭据来源和待部署 diff；`npx wrangler deploy --dry-run --config workers/comments/wrangler.jsonc` 仅检查打包，不发布。正式 Worker 部署需本次会话明确授权，使用 `npx wrangler deploy --config workers/comments/wrangler.jsonc`；这不部署 Pages。部署后分别检查 worker 日志、匿名 `GET /api/comments/<有效 ID>` 状态与 JSON 字段、评论计数和 `syncedAt`。响应 `503` 时先看 Cron 执行与 GitHub API 状态；快照超过 24 小时即视为 stale，不要用手工写入伪造快照或增加公开刷新接口。
 
-若评论内容需隐藏或删除，在 GitHub 评论仓库对应 issue 中按 GitHub 流程处理；已删除或被最小化的评论会在下一次成功同步时从列表消失。若 issue 误关，重新打开后可继续评论；误锁/误删则先在 GitHub 恢复 issue 或评论，再等待下一次同步并核对 API。Worker 回滚使用已审核的 Worker 版本恢复，不回滚 Pages；恢复后检查 GET 与 KV 快照时间。
+若评论内容需隐藏或删除，在 GitHub 评论仓库对应 issue 中按 GitHub 流程处理；已删除或被最小化的评论会在下一次成功同步时从列表消失。误关或误锁可在 GitHub 重新打开或解锁；GitHub 删除的 issue/comment 通常无法恢复，需新建 issue 并按原 `book:<稳定书籍 ID>` term 关联，或接受其不再显示。若确认 KV 中仍有必须立即隐藏的旧评论，可在 GitHub 审核后通过已认证 Wrangler 只删除 `comments:v1`，使读取暂时 fail-closed 返回 `503`，等待下一次成功 Cron 重建快照：
+
+```bash
+npx wrangler kv key delete comments:v1 --binding COMMENTS_CACHE --remote --config workers/comments/wrangler.jsonc
+```
+
+此 KV 删除须本次明确授权；先确认 Wrangler 账号、配置中的 binding 和 key，严禁删除 namespace 或其他 key。不要写入手工拼造的快照。Worker 回滚使用已审核的 Worker 版本恢复，不回滚 Pages；恢复后检查 GET 与 KV 快照时间。
 
 ## 参考配置
 
