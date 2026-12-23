@@ -18,32 +18,32 @@
   "cover": "/covers/9789004300729/50c7132a2c5d51c0e37cbb8e7a0691b76ca19000a6ac6830f3aa473aaec0e98c.jpg",
   "edition": {
     "kind": "ai-translation",
-    "model": "gemini 4 hydrogen"
+    "model": "gpt 6.3 astra"
   },
   "file": {
-    "sha256": "9014841180f147c7930ee3e02dc593977430061a714343b96d010546f534fbce",
-    "bytes": 1307904,
+    "sha256": "68f97cc9756d72d5e91192ed0357dc65c97a859feb6ad2cad9b71c0cff95a04b",
+    "bytes": 1307935,
     "filename": "格奥尔格·威廉·弗里德里希·黑格尔导论 - Thomas Sören Hoffmann.epub"
   },
   "downloads": {
-    "r2Key": "books/9789004300729/9014841180f147c7930ee3e02dc593977430061a714343b96d010546f534fbce.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/9789004300729/9014841180f147c7930ee3e02dc593977430061a714343b96d010546f534fbce.epub",
+    "r2Key": "books/9789004300729/68f97cc9756d72d5e91192ed0357dc65c97a859feb6ad2cad9b71c0cff95a04b.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9789004300729/68f97cc9756d72d5e91192ed0357dc65c97a859feb6ad2cad9b71c0cff95a04b.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1l92DLgT_u_1ipNvEwLYdAA",
-        "code": "psqz",
-        "fileSha256": "9014841180f147c7930ee3e02dc593977430061a714343b96d010546f534fbce",
-        "verifiedAt": "2026-12-03T11:09:50.443Z",
+        "url": "https://pan.baidu.com/s/1jKmuyh4j6gVOQqVPbnOSvQ",
+        "code": "q8ce",
+        "fileSha256": "68f97cc9756d72d5e91192ed0357dc65c97a859feb6ad2cad9b71c0cff95a04b",
+        "verifiedAt": "2026-12-23T07:33:51.036Z",
         "meta": {
-          "fsId": "169018928081312",
-          "shareId": "25842853262",
-          "path": "/yuuko-library/books/9789004300729/9014841180f147c7930ee3e02dc593977430061a714343b96d010546f534fbce/格奥尔格·威廉·弗里德里希·黑格尔导论 - Thomas Sören Hoffmann.epub",
+          "fsId": "624111877816810",
+          "shareId": "47576202692",
+          "path": "/yuuko-library/books/9789004300729/68f97cc9756d72d5e91192ed0357dc65c97a859feb6ad2cad9b71c0cff95a04b/格奥尔格·威廉·弗里德里希·黑格尔导论 - Thomas Sören Hoffmann.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-12-03T11:05:23.515Z",
-  "updatedAt": "2026-12-03T11:05:23.515Z"
+  "updatedAt": "2026-12-23T07:31:43.210Z"
 }
