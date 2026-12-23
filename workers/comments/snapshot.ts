@@ -8,6 +8,7 @@ type Comment = { id: number; author: string; body: string; createdAt: string; ed
 export type Thread = { issueNumber: number; locked: boolean; comments: Comment[] };
 export type Snapshot = {
   syncedAt: string;
+  fullSyncAt?: string;
   books: Record<string, Thread>;
   conflicts?: string[];
   etags?: { issues: string; comments: string };
@@ -35,11 +36,13 @@ function uniqueId(value: unknown, seen: Set<number>): boolean {
   return true;
 }
 
-function validSnapshot(value: unknown): value is Snapshot {
+export function validSnapshot(value: unknown): value is Snapshot {
   if (!record(value) || !isIsoDate(value.syncedAt) || !record(value.books)) return false;
-  if (Object.keys(value).some(key => !['syncedAt', 'books', 'conflicts', 'etags'].includes(key))) return false;
-  const age = Date.now() - Date.parse(value.syncedAt);
-  if (age < 0 || age > MAX_CACHE_AGE_MS) return false;
+  if (Object.keys(value).some(key => !['syncedAt', 'fullSyncAt', 'books', 'conflicts', 'etags'].includes(key))) return false;
+  const { fullSyncAt = value.syncedAt } = value;
+  if (!isIsoDate(fullSyncAt) || Date.parse(fullSyncAt) > Date.parse(value.syncedAt) ||
+    Date.parse(value.syncedAt) > Date.now() || Date.now() - Date.parse(fullSyncAt) > MAX_CACHE_AGE_MS) return false;
+  if (value.fullSyncAt !== undefined && value.etags !== undefined) return false;
 
   const { books, conflicts, etags } = value;
   if (etags !== undefined && (!record(etags) || Object.keys(etags).length !== 2 || !isEtag(etags.issues) || !isEtag(etags.comments))) return false;

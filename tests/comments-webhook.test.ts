@@ -9,7 +9,7 @@ const url = 'https://library.test/api/comments/hooks/github';
 const secret = randomUUID();
 const repository = { full_name: COMMENTS_REPOSITORY };
 const issue = { number: 7, title: 'book:one', locked: false };
-const payload = { action: 'created', repository, issue, comment: { id: 12, body: '正文不直接写入 KV' } };
+const payload = { action: 'created', repository, issue, comment: { id: 12, body: '字段不全的事件需要回读' } };
 
 function signed(event = 'issue_comment', data: unknown = payload, signingKey = secret) {
   const body = typeof data === 'string' ? data : JSON.stringify(data);
@@ -20,9 +20,9 @@ function signed(event = 'issue_comment', data: unknown = payload, signingKey = s
   } });
 }
 
-function fixture(t: TestContext) {
+function fixture(t: TestContext, initial: string | null = null) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  let value: string | null = null;
+  let value = initial;
   let metadata: { recent: string[] } | null = null;
   const tasks: Promise<unknown>[] = [];
   const ctx = { waitUntil(task: Promise<unknown>) { tasks.push(task); } };
@@ -176,4 +176,98 @@ test('retain only bounded delivery metadata and schedule a six-hour fallback', a
   assert.ok(Buffer.byteLength(JSON.stringify(f.metadata())) < 1024);
   const config = JSON.parse(await readFile(new URL('../workers/comments/wrangler.jsonc', import.meta.url), 'utf8'));
   assert.deepEqual(config.triggers.crons, ['0 */6 * * *']);
+});
+
+const lastSync = new Date(Date.now() - 60_000).toISOString();
+const seed = JSON.stringify({ syncedAt: lastSync, books: { one: { issueNumber: 7, locked: false, comments: [] } },
+  etags: { issues: '"one"', comments: '"two"' } });
+function delivery(action: string, count: number, time: string, patch = {}) {
+  return { repository, action, issue: { ...issue, comments: count, updated_at: time },
+    comment: { id: 19, user: { login: 'reader' }, body: 'Hello', created_at: time, updated_at: time,
+      issue_url: `https://api.github.com/repos/${COMMENTS_REPOSITORY}/issues/7`, ...patch } };
+}
+
+test('signed comment creation, edit, deletion and duplicate need no GitHub reads and preserve full sync age', async t => {
+  const f = fixture(t, seed);
+  const get = async () => (await f.send(new Request('https://library.test/api/comments/one'))).json();
+  const created = new Date().toISOString();
+  const first = delivery('created', 1, created);
+  for (let i = 0; i < 2; i++) {
+    assert.equal((await f.send(signed('issue_comment', first))).status, 202);
+    await f.flush();
+  }
+  assert.equal(f.stats.writes, 1);
+  assert.deepEqual((await get()).comments, [{ id: 19, author: 'reader', body: 'Hello', createdAt: created, edited: false }]);
+  const saved = JSON.parse((await f.env.COMMENTS_CACHE.get('comments:v1'))!);
+  assert.equal(saved.fullSyncAt, lastSync);
+  assert.equal(saved.etags, undefined);
+  const edit = delivery('edited', 1, new Date().toISOString(), { created_at: created, body: '新内容', extra: 'private' });
+  await f.send(signed('issue_comment', edit));
+  await f.flush();
+  assert.equal((await get()).comments[0].body, '新内容');
+  assert.equal((await get()).comments[0].extra, undefined);
+  await f.send(signed('issue_comment', delivery('deleted', 0, new Date().toISOString(), { created_at: created, body: null })));
+  await f.flush();
+  assert.equal((await get()).count, 0);
+  assert.equal(f.stats.calls, 0);
+  assert.equal(f.stats.writes, 3);
+  await worker.scheduled({}, f.env, f.ctx);
+  await f.flush();
+  assert.equal(f.stats.calls, 2);
+  assert.equal(JSON.parse((await f.env.COMMENTS_CACHE.get('comments:v1'))!).fullSyncAt, undefined);
+});
+
+test('opening a thread, its first comment and locking it merge without GitHub requests', async t => {
+  const f = fixture(t, JSON.stringify({ syncedAt: lastSync, books: {} }));
+  const time = new Date().toISOString();
+  const opened = { ...issue, comments: 0, updated_at: time };
+  await f.send(signed('issues', { repository, action: 'opened', issue: opened }));
+  await f.send(signed('issue_comment', delivery('created', 1, time)));
+  await f.send(signed('issues', { repository, action: 'locked', issue: { ...opened, locked: true, comments: 1 } }));
+  await f.flush();
+  const data = await (await f.send(new Request('https://library.test/api/comments/one'))).json();
+  assert.equal(data.locked, true);
+  assert.equal(data.count, 1);
+  assert.equal(f.stats.calls, 0);
+  assert.equal(f.stats.writes, 1);
+  await f.send(signed('ping', { repository, zen: 'ping' }));
+  await f.flush();
+  assert.equal(f.stats.calls, 0);
+  assert.equal(f.stats.writes, 1);
+});
+
+test('uncertain events fall back to reconciliation, preserving KV and delivery eligibility on rate limits', async t => {
+  const f = fixture(t, seed);
+  t.mock.method(console, 'error', () => {});
+  const time = new Date().toISOString();
+  const valid = delivery('created', 1, time);
+  f.upstream.mock.mockImplementation(async () => new Response(null, { status: 403 }));
+  for (const event of [
+    delivery('created', 2, time),
+    delivery('created', 1, '2020-01-01T00:00:00Z'),
+    delivery('edited', 1, time),
+    delivery('created', 1, time, { issue_url: valid.comment.issue_url + '2' }),
+    delivery('created', 1, time, { user: { login: ' ' } }),
+    { ...valid, issue: { ...valid.issue, title: 'book:other' } },
+    { ...valid, issue: { ...valid.issue, number: 8 } },
+  ]) {
+    await f.send(signed('issue_comment', event));
+    await assert.rejects(f.flush(), /403/);
+    assert.equal(await f.env.COMMENTS_CACHE.get('comments:v1'), seed);
+    assert.equal(f.metadata(), null);
+  }
+  assert.equal((await f.send(signed('issue_comment', { ...valid, repository: { ...repository, private: true } }))).status, 403);
+  await f.send(signed('issue_comment', valid));
+  await f.flush();
+  assert.equal(f.stats.writes, 1);
+});
+
+test('partial changes never extend the 24 hour cache deadline', async t => {
+  const f = fixture(t, JSON.stringify({ syncedAt: lastSync, fullSyncAt: new Date(Date.now() - 25 * 3600_000).toISOString(), books: {} }));
+  t.mock.method(console, 'warn', () => {});
+  assert.equal((await f.send(new Request('https://library.test/api/comments/one'))).status, 503);
+  await f.send(signed('issue_comment', delivery('created', 1, new Date().toISOString())));
+  await f.flush();
+  assert.equal(f.stats.calls, 2);
+  assert.equal(f.stats.writes, 1);
 });

@@ -1,5 +1,5 @@
 import { COMMENTS_REPOSITORY } from '../../src/lib/comments.ts';
-import { isEtag, utf8Length, type Snapshot } from './snapshot.ts';
+import { isIsoDate, isEtag, utf8Length, type Snapshot } from './snapshot.ts';
 
 export const GITHUB_API = 'https://api.github.com';
 const MAX_UPSTREAM_REQUESTS = 100;
@@ -76,3 +76,29 @@ export async function githubLists(token?: string, etags?: Snapshot['etags']) {
       ? { issues: issuePage.etag, comments: commentPage.etag } : undefined,
   };
 }
+
+type GitHubIssue = { number: number; title: string; locked: boolean; pull_request?: unknown };
+type GitHubComment = {
+  id: number; issue_url: string; user: { login: string }; body?: string | null; body_text?: string | null;
+  created_at: string; updated_at: string; minimized?: unknown;
+};
+
+export function validIssue(input: unknown): input is GitHubIssue {
+  const value = input as GitHubIssue;
+  return Number.isSafeInteger(value?.number) && value.number > 0 && typeof value.title === 'string' && typeof value.locked === 'boolean';
+}
+export function validComment(input: unknown): input is GitHubComment {
+  const value = input as GitHubComment;
+  return Number.isSafeInteger(value?.id) && value.id > 0 && validIssueUrl(value.issue_url) && typeof value.user?.login === 'string' && value.user.login.trim().length > 0 &&
+    (value.body === undefined || typeof value.body === 'string' || value.body === null) &&
+    (value.body_text === undefined || typeof value.body_text === 'string' || value.body_text === null) &&
+    isIsoDate(value.created_at) && isIsoDate(value.updated_at);
+}
+function validIssueUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    return url.origin === GITHUB_API && url.pathname.startsWith(`/repos/${COMMENTS_REPOSITORY}/issues/`) && /^\/repos\/[^/]+\/[^/]+\/issues\/\d+$/u.test(url.pathname) && !url.search && !url.hash;
+  } catch { return false; }
+}
+export function isMinimized(value: unknown): boolean { return value !== undefined && value !== null && value !== false; }

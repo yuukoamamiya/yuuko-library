@@ -1,5 +1,6 @@
 import { isBookId } from '../../src/lib/book-id.ts';
 import { commentIssueTerm, COMMENTS_REPOSITORY } from '../../src/lib/comments.ts';
+import { parseChange, type Change } from './changes.ts';
 
 const MAX_BODY_BYTES = 1024 * 1024;
 const prefix = commentIssueTerm('');
@@ -13,9 +14,10 @@ export function issueBookId(title: unknown): string | null {
 }
 
 type Payload = {
-  repository?: { full_name?: unknown };
+  repository?: { full_name?: unknown; private?: unknown };
   action?: string;
   issue?: { title?: unknown; pull_request?: unknown };
+  comment?: unknown;
   changes?: { title?: { from?: unknown } };
 };
 
@@ -56,8 +58,8 @@ async function readBody(request: Request) {
   return bytes;
 }
 
-/** Verify the exact request bytes. The payload is only a hint to re-read GitHub, never a source of comments. */
-export async function webhook(request: Request, secret: string | undefined, enqueue: (id: string) => void): Promise<Response> {
+/** Only extract changes after verifying the exact request bytes and repository. */
+export async function webhook(request: Request, secret: string | undefined, enqueue: (id: string, change: Change) => void): Promise<Response> {
   const reply = (status: number) => new Response(null, { status, headers: { 'Cache-Control': 'no-store', Allow: 'POST' } });
   if (request.method !== 'POST') return reply(405);
   if (!secret?.trim()) return reply(503);
@@ -74,13 +76,14 @@ export async function webhook(request: Request, secret: string | undefined, enqu
   let payload: Payload;
   try { payload = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
   catch { return reply(400); }
-  if (payload?.repository?.full_name !== COMMENTS_REPOSITORY) return reply(403);
+  if (payload?.repository?.full_name !== COMMENTS_REPOSITORY || payload.repository.private === true) return reply(403);
   const event = request.headers.get('x-github-event');
   // A signed repository ping initializes the cache on setup without a public test comment.
   if (event !== 'ping' && !relevant(event, payload)) return reply(204);
 
   // Delivery headers aren't signed. Fingerprint the authenticated body, without persisting it or its signature.
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  enqueue(Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join(''));
+  const change = event === 'ping' ? 'ping' : parseChange(event, issueBookId(payload.issue?.title), payload.action, payload.issue, payload.comment);
+  enqueue(Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join(''), change);
   return reply(event === 'ping' ? 200 : 202);
 }

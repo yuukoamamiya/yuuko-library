@@ -291,9 +291,9 @@ npm run maintenance -- cleanup-preview
 
 1. 用密码管理器生成一份独立的高强度随机密钥。通过 `npx wrangler secret put GITHUB_WEBHOOK_SECRET --config workers/comments/wrangler.jsonc` 的交互提示设置 Worker secret，随后按下方流程部署 Worker。不要把密钥写进命令行、仓库或日志，也不要复用 `GITHUB_TOKEN`。
 2. 在评论仓库的 **Settings → Webhooks** 中添加或更新同一条 Webhook。Payload URL 填 `https://library.amamiyayuuko.com/api/comments/hooks/github`，Content type 选 `application/json`，Secret 填相同密钥。启用 SSL 验证和 Active，仅订阅 **Issues** 和 **Issue comments**。
-3. 在 **Recent Deliveries** 确认签名 `ping` 返回 `200`。它会触发首次同步，无需发布测试评论。检查 Worker 日志和已有讨论的 `syncedAt`、评论内容。后续图书讨论变更应返回 `202`，重送已成功处理的同一通知可能被去重。
+3. 在 **Recent Deliveries** 确认签名 `ping` 返回 `200`。没有可用快照时它会触发首次同步，已有有效快照时只检查缓存，无需发布测试评论。检查 Worker 日志和已有讨论的 `syncedAt`、评论内容。后续图书讨论变更应返回 `202`，重送已成功处理的同一通知可能被去重。
 
-Worker 只接受签名有效、来自指定评论仓库的 JSON 通知，按原始请求体验证 `X-Hub-Signature-256`，请求体上限 1 MiB。相关评论的新增、编辑、删除及讨论的创建、改名、锁定、解锁、关闭、重开、转移、删除会触发回读 GitHub API。PR、无关标题和其他事件返回 `204`。缺失密钥返回 `503`，签名错误返回 `401`，仓库不符返回 `403`。
+Worker 只接受签名有效、来自指定评论仓库的 JSON 通知，按原始请求体验证 `X-Hub-Signature-256`，请求体上限 1 MiB。快照有效且事件字段完整时，评论的新增、编辑、删除和讨论的创建、锁定、解锁可直接更新 KV，无需请求 GitHub API。Worker 会核对讨论编号、评论所属地址、时间顺序和评论数。快照过期、事件不完整、计数或关联冲突，以及讨论改名、关闭、重开、转移或删除时，会回读 GitHub API。PR、无关标题和其他事件返回 `204`。缺失密钥返回 `503`，签名错误返回 `401`，仓库不符返回 `403`。
 
 `202` 表示已接收，更新在后台执行。单个 Worker 实例会合并 1.5 秒内的通知，正在读取时收到的变更会在之后再同步。KV 元数据只保留最近 12 个成功处理的请求体摘要，重复通知不会重复拉取。跨实例去重受 KV 最终一致性限制。后台失败时检查 `comments sync failed` 日志，排除问题后可在 GitHub 重送失败的事件，或等待兜底同步。没有配置 Webhook 时，只有每 6 小时一次的定时同步。
 
@@ -301,9 +301,11 @@ Worker 只接受签名有效、来自指定评论仓库的 JSON 通知，按原�
 
 Worker 在读取 KV 时校验书籍 ID、线程、评论、时间及重复记录。若同一本书对应多个同名 issue，日志会记录 `comments issue conflict`、书籍 ID 和冲突编号。该书的 API 暂时返回 `503`，其余书照常同步。核对后只为正确的 issue 保留 `book:<稳定书籍 ID>` 标题，等待下一次成功同步。
 
+增量更新只改变最近同步时间 `syncedAt`，保留上次完整核对时间 `fullSyncAt`，并清除旧 ETag。若连续 24 小时没有成功和 GitHub API 核对，即使有新通知也停止提供过期快照。增量通知中的 Markdown 源文以纯文本显示，完整核对时使用 GitHub 提供的纯文本。
+
 当 issue 和评论列表都不足一整页、没有后续页且均有有效 ETag 时，下一轮同步会发送条件请求。两边都返回 `304` 时只更新快照时间。任一列表变化时会补取另一侧所需的数据，避免遗漏编辑、删除、锁定或改名。多页、缺少 ETag 或旧快照失效时重新完整读取。同步失败可在日志中按 `comments sync failed` 排查。
 
-读取评论使用匿名 GitHub API；如遇速率限制，可在 Worker secret 中配置可选 `GITHUB_TOKEN`。该 token 应是仅针对评论公开仓库的 fine-grained token，权限只给 Issues: read；不得复用 `gh` 凭据。列表与 utterances 均不需要站点保存 GitHub 凭据。utterances 只在读者点击“发表评论”后加载，读者用 GitHub 登录发表。
+兜底核对默认使用匿名 GitHub API。若日志中出现 `403` 且 `x-ratelimit-remaining=0`，可根据 `x-ratelimit-reset`（Unix 秒）检查配额恢复时间。若经常受限，可在 Worker secret 中配置可选 `GITHUB_TOKEN`。该 token 应是仅针对评论公开仓库的 fine-grained token，权限只给 Issues: read；不得复用 `gh` 凭据。列表与 utterances 均不需要站点保存 GitHub 凭据。utterances 只在读者点击“发表评论”后加载，读者用 GitHub 登录发表。
 
 utterances 使用 `issue-term` 回退匹配：已知对应 issue number 时，组件将 `issue-term` 替换为 `issue-number`；尚无 issue 时使用 `book:<稳定书籍 ID>`。utterances 创建新 issue 后，Worker 在下一次同步中发现该 term 并返回 issue number，读者点击“发表评论”时据此传入 `issue-number`。不要因书名或 URL 变化而改 ID。utterances GitHub App 对评论仓库只需 metadata 只读、Issues 读写；关闭 Issues 会阻止新线程创建。
 
