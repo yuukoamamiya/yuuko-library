@@ -219,7 +219,7 @@ Wrangler 登录失效时先检查身份，需要时重新登录：
 
 ```bash
 HTTPS_PROXY=http://127.0.0.1:10809 HTTP_PROXY=http://127.0.0.1:10809 npx wrangler whoami
-HTTPS_PROXY=http://127.0.0.1:10809 HTTP_PROXY=http://127.0.0.1:10809 npx wrangler login --device --scopes account:read user:read pages:write zone:read
+HTTPS_PROXY=http://127.0.0.1:10809 HTTP_PROXY=http://127.0.0.1:10809 npx wrangler login --device --scopes account:read user:read pages:write zone:read workers_scripts:write workers_routes:write workers_kv:write
 ```
 
 OAuth 凭据由 Wrangler 保存在仓库外。
@@ -271,7 +271,15 @@ npm run maintenance -- cleanup-preview
 
 ## 评论区管理
 
-详情页按需加载 utterances，评论存放在公开仓库 [`yuukoamamiya/yuuko-library-comments`](https://github.com/yuukoamamiya/yuuko-library-comments)。固定匹配模式 `issue-term`，每本使用 `book:<稳定书籍 ID>` term；不要因书名或 URL 变化而改 ID。utterances GitHub App 仅需对评论仓库 metadata 只读、Issues 读写；关闭 Issues 会阻止新线程创建。浏览已有评论不需要站点保存 GitHub 凭据，发表评论需读者用 GitHub 登录。
+详情页评论由独立 Worker 提供读取 API，评论仍存放在公开仓库 [`yuukoamamiya/yuuko-library-comments`](https://github.com/yuukoamamiya/yuuko-library-comments)。列表在滚动接近评论区时才请求 `GET /api/comments/<id>`；API 返回 `bookId`、已知 `issueNumber`（否则 `null`）、`locked`、`count`、评论列表和 `syncedAt`。GitHub Issues 每五分钟同步到绑定 `COMMENTS_CACHE` 的 KV key `comments:v1`；同步失败不会覆盖上次快照，API 对缺失、超过 24 小时或无效快照返回 `503`。Worker 路由为 `library.amamiyayuuko.com/api/comments/*`，配置在 `workers/comments/wrangler.jsonc`，与 Pages 发布独立。不要添加公开刷新入口。
+
+读取评论使用匿名 GitHub API；如遇速率限制，可在 Worker secret 中配置可选 `GITHUB_TOKEN`。该 token 应是仅针对评论公开仓库的 fine-grained token，权限只给 Issues: read；不得复用 `gh` 凭据。列表与 utterances 均不需要站点保存 GitHub 凭据。utterances 只在读者点击“发表评论”后加载，读者用 GitHub 登录发表。
+
+固定 utterances 匹配模式 `issue-term`。已知对应 issue number 时使用 `issue-number`；尚无 issue 时以 `book:<稳定书籍 ID>` 作为 `issue-term`。不要因书名或 URL 变化而改 ID。utterances GitHub App 对评论仓库只需 metadata 只读、Issues 读写；关闭 Issues 会阻止新线程创建。
+
+Worker 的 KV 绑定应指向既有 `COMMENTS_CACHE` namespace，数据 key 固定为 `comments:v1`。首次发布前做 dry run：检查 wrangler 配置、route/zone、KV 绑定目标、凭据来源和待部署 diff；`npx wrangler deploy --dry-run --config workers/comments/wrangler.jsonc` 仅检查打包，不发布。正式 Worker 部署需本次会话明确授权，使用 `npx wrangler deploy --config workers/comments/wrangler.jsonc`；这不部署 Pages。部署后分别检查 worker 日志、匿名 `GET /api/comments/<有效 ID>` 状态与 JSON 字段、评论计数和 `syncedAt`。响应 `503` 时先看 Cron 执行与 GitHub API 状态；快照超过 24 小时即视为 stale，不应手工覆盖 KV 或增加公开刷新接口。
+
+若评论内容需隐藏或删除，在 GitHub 评论仓库对应 issue 中按 GitHub 流程处理；已删除或被最小化的评论会在下一次成功同步时从列表消失。若 issue 误关，重新打开后可继续评论；误锁/误删则先在 GitHub 恢复 issue 或评论，再等待下一次同步并核对 API。Worker 回滚使用已审核的 Worker 版本恢复，不回滚 Pages；恢复后检查 GET 与 KV 快照时间。
 
 ## 参考配置
 
