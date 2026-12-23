@@ -2,11 +2,8 @@ import { commentIssueTerm, COMMENTS_REPOSITORY } from '../../src/lib/comments';
 import { isIsbn13 } from '../../src/lib/isbn';
 
 const CACHE_KEY = 'comments:v1';
-const MAX_ISSUE_PAGES = 100;
-const MAX_COMMENT_PAGES = 500;
 const MAX_UPSTREAM_REQUESTS = 100;
 const MAX_MATCHED_ISSUES = 500;
-const MAX_COMMENTS = 50_000;
 const MAX_UPSTREAM_RESPONSE_BYTES = 2_000_000;
 const MAX_CACHE_AGE_MS = 24 * 60 * 60 * 1000;
 const GITHUB_API = 'https://api.github.com';
@@ -14,7 +11,12 @@ const GITHUB_API = 'https://api.github.com';
 type Comment = { id: number; author: string; body: string; createdAt: string; edited: boolean };
 type Thread = { issueNumber: number; locked: boolean; comments: Comment[] };
 type Snapshot = { syncedAt: string; books: Record<string, Thread> };
-type Env = { COMMENTS_CACHE: KVNamespace; GITHUB_TOKEN?: string };
+export type WorkerEnv = {
+  COMMENTS_CACHE: { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> };
+  GITHUB_TOKEN?: string;
+};
+type ScheduledEventLike = { cron?: string };
+type ExecutionContextLike = { waitUntil(promise: Promise<unknown>): void };
 type GitHubIssue = { number: number; title: string; locked: boolean; pull_request?: unknown };
 type GitHubComment = {
   id: number; issue_url: string; user: { login: string } | null; body?: string | null; body_text?: string | null;
@@ -22,10 +24,10 @@ type GitHubComment = {
 };
 
 export default {
-  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+  async scheduled(_event: ScheduledEventLike, env: WorkerEnv, ctx: ExecutionContextLike): Promise<void> {
     ctx.waitUntil(syncSnapshot(env));
   },
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405, { Allow: 'GET' });
     const url = new URL(request.url);
     const match = url.pathname.match(/^\/api\/comments\/([^/]+)\/?$/u);
@@ -36,13 +38,13 @@ export default {
 
     try {
       const raw = await env.COMMENTS_CACHE.get(CACHE_KEY);
-      if (!raw || raw.length > MAX_UPSTREAM_RESPONSE_BYTES * 10) return json({ error: 'unavailable' }, 503);
+      if (!raw || utf8Length(raw) > MAX_UPSTREAM_RESPONSE_BYTES * 10) return json({ error: 'unavailable' }, 503);
       const snapshot = JSON.parse(raw) as Snapshot;
       const synced = Date.parse(snapshot.syncedAt);
       if (!Number.isFinite(synced) || Date.now() - synced > MAX_CACHE_AGE_MS || Date.now() < synced || !snapshot.books || typeof snapshot.books !== 'object') {
         return json({ error: 'unavailable' }, 503);
       }
-      const thread = snapshot.books[bookId];
+      const thread = Object.hasOwn(snapshot.books, bookId) ? snapshot.books[bookId] : undefined;
       return json({
         bookId,
         issueNumber: thread?.issueNumber ?? null,
@@ -57,13 +59,12 @@ export default {
   },
 };
 
-async function syncSnapshot(env: Env): Promise<void> {
+async function syncSnapshot(env: WorkerEnv): Promise<void> {
   const headers = new Headers({ Accept: 'application/vnd.github.text+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'yuuko-library-comments-worker' });
   if (env.GITHUB_TOKEN) headers.set('Authorization', `Bearer ${env.GITHUB_TOKEN}`);
   const threads: Record<string, Thread> = Object.create(null) as Record<string, Thread>;
   const issueByUrl = new Map<string, string>();
   let issueCount = 0;
-  let commentCount = 0;
   let requestCount = 0;
   const fetchPage = <T>(path: string): Promise<T[]> => {
     requestCount++;
@@ -71,7 +72,7 @@ async function syncSnapshot(env: Env): Promise<void> {
     return githubPage<T>(path, headers);
   };
 
-  for (let page = 1; page <= MAX_ISSUE_PAGES; page++) {
+  for (let page = 1; page <= MAX_UPSTREAM_REQUESTS; page++) {
     const issues = await fetchPage<GitHubIssue>(`/repos/${COMMENTS_REPOSITORY}/issues?state=all&per_page=100&page=${page}`);
     for (const issue of issues) {
       if (!validIssue(issue)) throw new Error('invalid issue data');
@@ -85,11 +86,11 @@ async function syncSnapshot(env: Env): Promise<void> {
       threads[bookId] = { issueNumber: issue.number, locked: issue.locked, comments: [] };
     }
     if (issues.length < 100) break;
-    if (page === MAX_ISSUE_PAGES) throw new Error('issue pagination limit exceeded');
+    if (page === MAX_UPSTREAM_REQUESTS) throw new Error('issue pagination limit exceeded');
   }
 
   const seenCommentIds = new Set<number>();
-  for (let page = 1; page <= MAX_COMMENT_PAGES; page++) {
+  for (let page = 1; page <= MAX_UPSTREAM_REQUESTS; page++) {
     const items = await fetchPage<GitHubComment>(`/repos/${COMMENTS_REPOSITORY}/issues/comments?per_page=100&page=${page}`);
     for (const item of items) {
       if (!validComment(item)) throw new Error('invalid comment data');
@@ -98,19 +99,22 @@ async function syncSnapshot(env: Env): Promise<void> {
       const bookId = issueByUrl.get(item.issue_url);
       if (!bookId || isMinimized(item.minimized)) continue;
       const thread = threads[bookId];
-      const body = item.body_text ?? item.body;
-      if (body === null) continue;
-      thread.comments.push({ id: item.id, author: item.user.login, body, createdAt: item.created_at, edited: item.updated_at !== item.created_at });
-      commentCount++;
-      if (commentCount > MAX_COMMENTS) throw new Error('comment limit exceeded');
+      const author = item.user?.login;
+      if (typeof author !== 'string') throw new Error('missing comment author');
+      const body = typeof item.body_text === 'string' ? item.body_text : item.body;
+      if (typeof body !== 'string') {
+        if (body === null) continue;
+        throw new Error('missing comment body');
+      }
+      thread.comments.push({ id: item.id, author, body, createdAt: item.created_at, edited: item.updated_at !== item.created_at });
     }
     if (items.length < 100) break;
-    if (page === MAX_COMMENT_PAGES) throw new Error('comment pagination limit exceeded');
+    if (page === MAX_UPSTREAM_REQUESTS) throw new Error('comment pagination limit exceeded');
   }
 
   const snapshot: Snapshot = { syncedAt: new Date().toISOString(), books: threads };
   const serialized = JSON.stringify(snapshot);
-  if (serialized.length > MAX_UPSTREAM_RESPONSE_BYTES * 10) throw new Error('snapshot size limit exceeded');
+  if (utf8Length(serialized) > MAX_UPSTREAM_RESPONSE_BYTES * 10) throw new Error('snapshot size limit exceeded');
   await env.COMMENTS_CACHE.put(CACHE_KEY, serialized);
 }
 
@@ -121,7 +125,7 @@ async function githubPage<T>(path: string, headers: Headers): Promise<T[]> {
   const declaredSize = Number(response.headers.get('content-length'));
   if (!contentType.includes('application/json') || (Number.isFinite(declaredSize) && declaredSize > MAX_UPSTREAM_RESPONSE_BYTES)) throw new Error('invalid GitHub response');
   const text = await response.text();
-  if (text.length > MAX_UPSTREAM_RESPONSE_BYTES) throw new Error('GitHub response too large');
+  if (utf8Length(text) > MAX_UPSTREAM_RESPONSE_BYTES) throw new Error('GitHub response too large');
   const value: unknown = JSON.parse(text);
   if (!Array.isArray(value)) throw new Error('invalid GitHub response shape');
   return value as T[];
@@ -145,7 +149,6 @@ function validComment(value: GitHubComment): boolean {
   return Number.isSafeInteger(value?.id) && value.id > 0 && validIssueUrl(value.issue_url) && typeof value.user?.login === 'string' &&
     (value.body === undefined || typeof value.body === 'string' || value.body === null) &&
     (value.body_text === undefined || typeof value.body_text === 'string' || value.body_text === null) &&
-    (typeof value.body === 'string' || typeof value.body_text === 'string' || (value.body === null && value.body_text === null)) &&
     isIsoDate(value.created_at) && isIsoDate(value.updated_at);
 }
 function validIssueUrl(value: unknown): value is string {
@@ -157,6 +160,7 @@ function validIssueUrl(value: unknown): value is string {
 }
 function isMinimized(value: unknown): boolean { return value !== undefined && value !== null && value !== false; }
 function isIsoDate(value: unknown): value is string { return typeof value === 'string' && Number.isFinite(Date.parse(value)); }
+function utf8Length(value: string): number { return new TextEncoder().encode(value).byteLength; }
 function json(value: unknown, status: number, extra: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', ...extra } });
 }
