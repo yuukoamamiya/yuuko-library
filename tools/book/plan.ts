@@ -5,7 +5,7 @@ import { validateBookCore } from '../../src/lib/book.ts';
 import { CliError } from './errors.ts';
 import { hashFile, hashTree } from '../fs-inventory.ts';
 import { sha256Hex } from '../hash.ts';
-import { BOOK_ID_RE, PLAN_ID_RE, SHA256_HEX } from '../ids.ts';
+import { isBookId, PLAN_ID_RE, SHA256_HEX } from '../ids.ts';
 
 export const SOURCE_PATHS = ['src', 'public', 'catalog', 'tools', 'astro.config.mjs', 'site.config.json', 'package.json', 'package-lock.json', 'tsconfig.json'];
 const IGNORED_DIRECTORIES = ['.astro', 'node_modules'];
@@ -126,7 +126,7 @@ function legacyCategoriesStaleStatus(envelope: RawPlanEnvelope): PlanStatus | nu
   for (const rawBook of envelope.books) {
     if (!rawBook || typeof rawBook !== 'object' || Array.isArray(rawBook)) return null;
     const book = rawBook as Record<string, unknown>;
-    if (typeof book.id !== 'string' || !BOOK_ID_RE.test(book.id) || ids.has(book.id)) return null;
+    if (!isBookId(book.id) || ids.has(book.id)) return null;
     ids.add(book.id);
     if (Object.hasOwn(book, 'categories')) return null;
     try { validateBookCore({ ...book, categories: ['history'] }); }

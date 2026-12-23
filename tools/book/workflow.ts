@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { extractEpub } from './epub.ts';
 import { sha256Hex } from '../hash.ts';
-import { BOOK_ID_RE } from '../ids.ts';
+import { isBookId, MAX_BOOK_ID } from '../ids.ts';
 import { assertHttpsOrigin } from '../site-config.ts';
 import { buildSite } from '../astro-build.ts';
 import type { Book } from '../../src/lib/books.ts';
@@ -21,8 +21,8 @@ function checkInput(input: Input) {
     || (input.update !== undefined && typeof input.update !== 'boolean')) {
     throw new CliError('manifest 条目字段类型无效');
   }
-  if (!input.id || input.id.length > 80 || !BOOK_ID_RE.test(input.id)) {
-    throw new CliError('id 必须为不超过 80 字符的小写英文、数字及连字符');
+  if (!isBookId(input.id)) {
+    throw new CliError(`id 必须为有效 ISBN-13 或不超过 ${MAX_BOOK_ID} 字符的小写英文、数字及连字符 slug`);
   }
   if (!input.epub || !input.epub.toLowerCase().endsWith('.epub')) {
     throw new CliError(`${input.id} 需要本地 EPUB 路径`);

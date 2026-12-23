@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { isBookId } from '../ids.ts';
 import { isIsbn13 } from '../../src/lib/isbn.ts';
 
 export { isIsbn13 } from '../../src/lib/isbn.ts';
@@ -36,7 +37,7 @@ export async function readNoIsbnIds(root: string): Promise<Set<string>> {
   }
   if (!Array.isArray(value)) throw new Error('catalog/no-isbn.json 格式无效');
   return new Set(value.map(entry => {
-    if (!entry || typeof entry !== 'object' || typeof entry.id !== 'string' || typeof entry.title !== 'string' || !entry.title.trim()) {
+    if (!entry || typeof entry !== 'object' || !isBookId(entry.id) || typeof entry.title !== 'string' || !entry.title.trim()) {
       throw new Error('catalog/no-isbn.json 格式无效');
     }
     return entry.id;
@@ -44,6 +45,6 @@ export async function readNoIsbnIds(root: string): Promise<Set<string>> {
 }
 
 export function assertBookId(id: string, noIsbnIds: Set<string>): void {
-  if (isIsbn13(id) || noIsbnIds.has(id)) return;
+  if (isBookId(id) && (isIsbn13(id) || noIsbnIds.has(id))) return;
   throw new Error('书籍 ID 必须为 ISBN-13；无 ISBN 的条目需先登记到 catalog/no-isbn.json 并使用原文标题的 slug');
 }

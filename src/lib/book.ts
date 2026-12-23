@@ -1,7 +1,7 @@
-import { validateCategories } from './categories';
+import { isBookId } from './book-id.ts';
+import { validateCategories } from './categories.ts';
 
-export const MAX_BOOK_ID = 80;
-export const BOOK_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+export { BOOK_ID_RE, MAX_BOOK_ID } from './book-id.ts';
 
 export interface MirrorArchive { filename: string; sha256: string; bytes: number; password: string }
 
@@ -75,8 +75,7 @@ function validateArchive(value: unknown) {
 export function validateBookCore(value: unknown): asserts value is Book {
   if (!object(value)) invalid('book');
   if (value.schemaVersion !== 1) invalid('schemaVersion');
-  if (!string(value.id)) invalid('id');
-  if (value.id.length > MAX_BOOK_ID || !BOOK_ID_RE.test(value.id)) invalid('id');
+  if (!isBookId(value.id)) invalid('id');
   if (!string(value.title)) invalid('title');
   if (!Array.isArray(value.authors) || !value.authors.every(string)) invalid('authors');
   if (!string(value.description)) invalid('description');

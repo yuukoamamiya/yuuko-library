@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isBookId, MAX_BOOK_ID } from '../src/lib/book-id.ts';
 import { assertBookId, isIsbn13 } from '../tools/book/id.ts';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -16,6 +17,16 @@ test('书籍 ID 只接受 ISBN-13 或已登记的原文标题 slug', () => {
   assert.doesNotThrow(() => assertBookId('agrarian-class-structure', new Set(['agrarian-class-structure'])));
   assert.throws(() => assertBookId('book-a47f76440942', new Set()), /ISBN-13/u);
   assert.throws(() => assertBookId('invented-chinese-title', new Set()), /ISBN-13/u);
+});
+
+test('书目统一限制 slug 格式与长度，登记也不能绕过 ISBN 校验', () => {
+  assert.equal(MAX_BOOK_ID, 80);
+  assert.equal(isBookId('a'.repeat(80)), true);
+  assert.equal(isBookId('9787305231148'), true);
+  for (const id of ['a'.repeat(81), '9787305231149', 'a--b', '-a', 'a-', 'A', 'a/b', '']) {
+    assert.equal(isBookId(id), false);
+    assert.throws(() => assertBookId(id, new Set([id])), /ISBN-13/u);
+  }
 });
 
 test('正式书目 ID 全部为 ISBN-13，例外均已登记', async () => {

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { Book } from '../../src/lib/books.ts';
 import { httpStatusOf, ToolError } from '../errors.ts';
 import { sha256Hex } from '../hash.ts';
-import { BOOK_ID_RE, SHA256_HEX } from '../ids.ts';
+import { isBookId, SHA256_HEX } from '../ids.ts';
 import { fetchWithRetry } from '../net.ts';
 import { assertHttpsOrigin } from '../site-config.ts';
 
@@ -52,7 +52,7 @@ export async function transferBook(options: {
   readOnly?: boolean; fetcher?: typeof fetch;
 }): Promise<Verification> {
   const { book, bytes, store } = options;
-  if (!BOOK_ID_RE.test(book.id) || !SHA256_HEX.test(book.file.sha256)) {
+  if (!isBookId(book.id) || !SHA256_HEX.test(book.file.sha256)) {
     throw new TransferError('书籍 ID 或 SHA-256 无效');
   }
   const key = `books/${book.id}/${book.file.sha256}.epub`;
