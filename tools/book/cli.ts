@@ -21,6 +21,8 @@ const HELP = `本地上架工具
   status --plan PLAN
   ID 必须是 ISBN-13（13 位数字且校验位有效）；无 ISBN 的条目先登记 catalog/no-isbn.json 再用原文标题的 slug。
   新增书籍必须指定 --category 分类ID，可重复一次；更新未指定时保留原分类。
+  修订时用 --manifest，在对应条目中填写 change.note，change.date 默认取准备当天的北京时间日期。
+  AI 译本的 model 表示翻译模型，proofreader 单独记录校对模型。
   分类ID：philosophy / politics-society / political-economy / history / culture-media / language-translation。
   所有命令可附加 --json；只有本地文件操作，不上传或部署。`;
 

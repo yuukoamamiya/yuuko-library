@@ -88,6 +88,10 @@ test('批量准备真实快照，转录本无模型，校验通过，源文件�
     assert.match(missingCategory.stdout, /新增必须指定 --category/u);
     const existing = JSON.parse(await readFile(bookFile, 'utf8'));
     assert.deepEqual(plan.books[2].changelog, [...existing.changelog, change]);
+    assert.ok(!plan.changes[2].warnings.some((warning: string) => warning.includes('未填写修订说明')));
+    const report = await readFile(path.join(planDir, 'report.md'), 'utf8');
+    assert.ok(report.includes('修订说明：2026-01-02 修正 <标题> 中的错字。'));
+    assert.ok(report.includes('校对模型：校对模型甲'));
     const page = await readFile(path.join(planDir, 'site/dist/books/9780000000026/index.html'), 'utf8');
     assert.match(page, /修正 &lt;标题&gt; 中的错字。.*首次上架。/su);
     const updated = run(['prepare', '--id', existing.id, '--update', '--epub', epub, '--model', '模型'], root);
@@ -97,6 +101,7 @@ test('批量准备真实快照，转录本无模型，校验通过，源文件�
     assert.deepEqual(updatedPlan.books[0].categories, existing.categories);
     assert.deepEqual(updatedPlan.books[0].edition, existing.edition);
     assert.deepEqual(updatedPlan.books[0].changelog, existing.changelog);
+    assert.ok(updatedPlan.changes[0].warnings.some((warning: string) => warning.includes('未填写修订说明')));
     assert.deepEqual(updatedPlan.books[0].downloads.mirrors, {});
     assert.ok(updatedPlan.changes[0].warnings.some((warning: string) => /网盘/u.test(warning)));
     assert.deepEqual(await readdir(path.join(root, 'catalog/books')), beforeCatalog);

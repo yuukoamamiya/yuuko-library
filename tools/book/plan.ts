@@ -1,7 +1,7 @@
 import { readFile, readdir, lstat } from 'node:fs/promises';
 import path from 'node:path';
 import type { Book } from '../../src/lib/books.ts';
-import { validateBookCore, type BookChange } from '../../src/lib/book.ts';
+import { validateBookCore } from '../../src/lib/book.ts';
 import { CliError } from './errors.ts';
 import { hashFile, hashTree } from '../fs-inventory.ts';
 import { sha256Hex } from '../hash.ts';
@@ -11,7 +11,7 @@ export const SOURCE_PATHS = ['src', 'public', 'catalog', 'tools', 'astro.config.
 const IGNORED_DIRECTORIES = ['.astro', 'node_modules'];
 export type Input = {
   id: string; epub: string; model?: string; kind?: 'ai-translation' | 'transcription'; update?: boolean; categories?: string[];
-  proofreader?: string | null; change?: BookChange;
+  proofreader?: string | null; change?: { note: string; date?: string };
 };
 export type Plan = {
   schemaVersion: 1;

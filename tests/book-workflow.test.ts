@@ -6,7 +6,20 @@ import os from 'node:os';
 import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import type { Plan } from '../tools/book/plan.ts';
-import { servePreview } from '../tools/book/workflow.ts';
+import { prepareChangelog, servePreview } from '../tools/book/workflow.ts';
+
+test('首次修订按北京时间补上首次上架，保留历史，重复记录不追加', () => {
+  const previous = { publishedAt: '2026-11-15T23:13:31.471Z' };
+  const change = { note: '补上注释回链。' };
+  const today = '2026-12-01';
+  assert.equal(prepareChangelog(previous, undefined, today), undefined);
+  const changelog = prepareChangelog(previous, change, today);
+  assert.deepEqual(changelog, [{ date: '2026-11-16', note: '首次上架。' }, { date: today, ...change }]);
+  const recorded = { ...previous, changelog };
+  assert.deepEqual(prepareChangelog(recorded, { date: today, ...change }, '2026-12-02'), changelog);
+  const later = { date: '2026-12-03', note: '更正目录。' };
+  assert.deepEqual(prepareChangelog(recorded, later, '2026-12-04'), [...changelog, later]);
+});
 
 function call(port: number, requestPath: string, method = 'GET'): Promise<{ status: number; body: string; headers: Record<string, string | string[] | undefined> }> {
   return new Promise((resolve, reject) => {

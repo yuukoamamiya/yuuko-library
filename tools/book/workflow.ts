@@ -18,6 +18,7 @@ async function jsonWrite(file: string, data: unknown) { await mkdir(path.dirname
 function checkInput(input: Input) {
   if (!input || typeof input !== 'object' || typeof input.id !== 'string' || typeof input.epub !== 'string'
     || (input.model !== undefined && typeof input.model !== 'string')
+    || (input.change !== undefined && typeof input.change?.note !== 'string')
     || (input.update !== undefined && typeof input.update !== 'boolean')) {
     throw new CliError('manifest 条目字段类型无效');
   }
@@ -52,6 +53,21 @@ function prepareEdition(input: Input, previous?: Book['edition']): Book['edition
   }
   return { kind: 'ai-translation', model, ...(proofreader != null && { proofreader }) };
 }
+const shanghaiDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' });
+
+export function prepareChangelog(previous: Pick<Book, 'publishedAt' | 'changelog'> | null, change: Input['change'], today: string) {
+  if (change === undefined) return previous?.changelog;
+  const date = change.date ?? today;
+  const entries = previous?.changelog ?? [];
+  if (entries.some(entry => entry.date === date && entry.note === change.note)) return entries;
+  const result = [...entries];
+  if (!entries.length && previous?.publishedAt) {
+    const published = shanghaiDate.format(new Date(previous.publishedAt));
+    if (published < date) result.push({ date: published, note: '首次上架。' });
+  }
+  result.push({ date, note: change.note });
+  return result;
+}
 function buildCheckedSite(root: string, dir: string) {
   const site = path.join(dir, 'site');
   try { buildSite(site, root); }
@@ -73,6 +89,7 @@ export async function prepareBooks(root:string,inputs:Input[],onProgress:(messag
   const config = await jsonRead(path.join(root, 'site.config.json'));
   const downloadsOrigin = config.downloadsUrl ? assertHttpsOrigin(config.downloadsUrl, 'downloadsUrl').origin : null;
   const changes: Plan['changes'] = []; const books: Book[] = [];
+  const today = shanghaiDate.format(new Date());
   const previousBooks = new Map<string, Book>();
   for (const input of inputs) {
     const existing = await readCatalogBook(root, input.id);
@@ -107,7 +124,7 @@ export async function prepareBooks(root:string,inputs:Input[],onProgress:(messag
       if (!categories?.length) throw new CliError('新增必须指定 --category');
       const r2Key = `books/${input.id}/${metadata.sha256}.epub`;
       const sameFile = Boolean(previous && previous.file.sha256 === metadata.sha256 && previous.file.bytes === metadata.bytes);
-      const changelog = input.change === undefined ? previous?.changelog : [...(previous?.changelog ?? []), input.change];
+      const changelog = prepareChangelog(previous, input.change, today);
       const book: Book = { schemaVersion: 1, id: input.id,
         title: metadata.title, authors: metadata.authors, description: metadata.description, subjects: metadata.subjects,
         categories,
@@ -125,6 +142,7 @@ export async function prepareBooks(root:string,inputs:Input[],onProgress:(messag
         else if (!metadata.isbns.includes(input.id)) warnings.push(`EPUB metadata ISBN 与 ID 不一致：${metadata.isbns.join('、')}`);
       }
       if (previous && Object.keys(previous.downloads.mirrors).length > 0 && !sameFile) warnings.push('新文件不沿用原网盘分享链接');
+      if (previous && !sameFile && !input.change) warnings.push('EPUB 已更换，未填写修订说明。若有内容修订，可在 manifest 的 change.note 中说明。');
       changes.push({ id: book.id, operation: input.update ? 'update' : 'add', warnings });
       books.push(book);
       await jsonWrite(path.join(site, 'catalog/books', `${input.id}.json`), book);
@@ -141,8 +159,10 @@ export async function prepareBooks(root:string,inputs:Input[],onProgress:(messag
     await writeFile(path.join(dir, 'report.md'), [
       `# 本地上架预览 ${id}`, '', `审核摘要：${plan.reviewHash}`, '',
       '尚未上传、创建分享或部署。请先预览并确认具体内容。', '',
-      ...books.flatMap(book => [`## ${book.title}`, `- ID：${book.id}`, `- 作者：${book.authors.join(' / ')}`,
+      ...books.flatMap((book, index) => [`## ${book.title}`, `- ID：${book.id}`, `- 作者：${book.authors.join(' / ')}`,
         `- 版本：${book.edition.kind === 'transcription' ? '中文出版物转录' : book.edition.model}`,
+        ...(book.edition.kind === 'ai-translation' && book.edition.proofreader ? [`- 校对模型：${book.edition.proofreader}`] : []),
+        ...(inputs[index].change ? [`- 修订说明：${inputs[index].change.date ?? today} ${inputs[index].change.note}`] : []),
         `- 分类：${book.categories.map(categoryLabel).join('、')}`, `- 标签：${book.subjects.join('、') || '无'}`, `- 文件：${book.file.bytes} bytes / ${book.file.sha256}`,
         `- 警告：${changes.find(change => change.id === book.id)!.warnings.join('；') || '无'}`, '']),
     ].join('\n'), 'utf8');

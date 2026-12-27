@@ -6,8 +6,8 @@
 
 1. 读取 EPUB OPF 的 ISBN，与 `catalog/books/` 比对：不存在为新增，存在为更新。
 2. 源目录若混有旧文件，用 SHA-256 与正式书目比对，只删除完全匹配的旧文件；新文件和未确认文件保留。
-3. 写 `.local/manifests/<date>-<batch>.json`：更新条目用 `update: true`；AI 译本填维护者给的模型，中文出版物转录用 `kind: "transcription"`；更新省略 `categories` 以保留原分类。
-4. `book prepare --manifest` → `book validate --plan`。
+3. 写 `.local/manifests/<date>-<batch>.json`。更新条目用 `update: true`，省略 `categories` 保留原分类。AI 译本填维护者给的翻译模型，中文出版物转录用 `kind: "transcription"`。有修订的书按[更新日志与校对模型](#更新日志与校对模型)填写 `change.note`。
+4. `book prepare --manifest` → `book validate --plan`。从本地报告核对本次修订说明和模型分工。
 5. `r2 check` → 单本样本 `r2 upload --book` → 整批 `r2 upload --plan`；报告必须 `verified`。
 6. `pages prepare --plan --report` → deploy → verify。这一步先把新书目同步到正式书目，此时网盘镜像为空。
 7. 百度：`baidu status` / `prepare` → `publish`。确认新分享存在后，再删除旧分享和旧文件；旧 R2 对象也在新对象验证后删除。
@@ -62,9 +62,27 @@ npm run book -- prepare --id 9787532182862 --epub 'D:/Books/chinese.epub' --kind
 
 ### 更新日志与校对模型
 
-要在详情页记录一次变动，可在 manifest 的该书条目中加上 `"change": {"date":"2026-12-23","note":"由 GPT 6.3 Astra 校对译文。"}`。日期按北京时间填写。准备时将这条说明追加到书目 `changelog`，省略时保留原记录。详情页按日期从新到旧排列，没有记录的书不显示该栏。
+每次更新先核对维护者说明和新旧版本。可用 Git 中的 `file.sha256` 匹配本地留存的 EPUB，比较正文、注释链接、目录和样式。哈希变化只能证明文件不同，不能证明重新翻译或校对。单纯重打包、站点书目纠正、ID 迁移或下载地址变化不写入日志。
 
-AI 译本的 `model` 填翻译模型，另有校对时可在 manifest 填 `"proofreader":"GPT 6.3 Astra"`。沿用同一翻译模型时默认保留原校对模型，填 `null` 可清除。更换翻译模型时需重新指定适用的校对模型。只补录历史资料时，用 `tools/catalog.ts` 的 `readCatalogBook` 和 `writeCatalogBook` 更新 `changelog` 或 `edition.proofreader`，保留原上架和内容更新时间。
+有可核实的修订时，用 manifest（单本也可）在对应条目的 `change.note` 写清读者能看到的变化。以下是霍夫曼一书的历史示例。
+
+```json
+[
+  {
+    "id": "9789004300729",
+    "epub": "D:/Books/hoffmann.epub",
+    "update": true,
+    "model": "Gemini 4 Hydrogen",
+    "proofreader": "GPT 6.3 Astra",
+    "change": { "date": "2026-12-23", "note": "由 GPT 6.3 Astra 校对译文。" }
+  }
+]
+```
+
+- `change.date` 默认取准备计划当天的北京时间。补录或跨日发布时可指定实际修订日期。首次记录修订时，若首次上架日期更早，工具会一并补上“首次上架”。原日志保留，同日同文不重复追加。
+- AI 译本的 `model` 填翻译模型，`proofreader` 单独记录维护者确认的校对模型。沿用原翻译模型时默认保留原校对模型，填 `null` 可清除。更换翻译模型时不自动沿用原校对模型。
+- EPUB 变化而未填说明时，`prepare` 只提示，保留原日志并继续。无法确认具体改动时不猜测。详情页按日期倒序展示，没有记录的书不显示该栏。
+- 在本地 `report.md` 核对说明和模型，预览详情页，发布后抽查相应页面。只补录历史时，按当次书目时间换算北京时间，用 `tools/catalog.ts` 的 `readCatalogBook` 和 `writeCatalogBook` 追加 `changelog`，保留原文件、下载记录、上架和内容更新时间。
 
 ### 本地预览与校验
 
@@ -87,6 +105,8 @@ npm run book -- status --plan PLAN
 ## 批量新增、更新与替换
 
 ### 判定新增、更新与旧文件
+
+更新时逐本核对[修订说明](#更新日志与校对模型)，只给实际修订的书追加日志。两阶段发布中的网盘同步无需再记一次。
 
 - 从 EPUB OPF 的 `dc:identifier` 取 ISBN，与 `catalog/books/` 比对：不存在是新增，存在是更新；更新条目必须 `update: true`。
 - 源目录可能同时放有已上传的旧文件和新文件。用完整 SHA-256 与正式书目 `file.sha256` 比对：完全相同的才是已上传旧文件，可以清理；其余一律保留。不要按文件名、大小或修改时间猜。
