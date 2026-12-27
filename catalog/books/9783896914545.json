@@ -18,34 +18,9 @@
   "cover": "/covers/9783896914545/cffb9e449105df25440abfffcfc6b30fdf6b7fba4b7061ec822cd78fbb6945c5.jpg",
   "edition": {
     "kind": "ai-translation",
-    "model": "gemini 3.8 flash"
+    "model": "gemini 3.8 flash",
+    "proofreader": "GPT 6.3 Astra"
   },
-  "file": {
-    "sha256": "6ab3af040a89064a79f71c03b53424a6006bfe497d7f0d6b63cce2e36ebea42f",
-    "bytes": 642186,
-    "filename": "价值的科学 - Michael Heinrich.epub"
-  },
-  "downloads": {
-    "r2Key": "books/9783896914545/6ab3af040a89064a79f71c03b53424a6006bfe497d7f0d6b63cce2e36ebea42f.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/9783896914545/6ab3af040a89064a79f71c03b53424a6006bfe497d7f0d6b63cce2e36ebea42f.epub",
-    "mirrors": {
-      "baidu": {
-        "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1Vyeu1Uc3_634o84jjHOtxA",
-        "code": "nuyb",
-        "fileSha256": "6ab3af040a89064a79f71c03b53424a6006bfe497d7f0d6b63cce2e36ebea42f",
-        "verifiedAt": "2026-11-17T10:39:26.894Z",
-        "meta": {
-          "fsId": "493424591526657",
-          "shareId": "59873306602",
-          "path": "/yuuko-library/books/9783896914545/6ab3af040a89064a79f71c03b53424a6006bfe497d7f0d6b63cce2e36ebea42f/价值的科学 - Michael Heinrich.epub",
-          "expiresAt": null
-        }
-      }
-    }
-  },
-  "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-17T10:35:26.737Z",
   "changelog": [
     {
       "date": "2026-11-06",
@@ -54,6 +29,36 @@
     {
       "date": "2026-11-17",
       "note": "调整部分小节的标题和段落分界，统一注号的上标与链接格式。"
+    },
+    {
+      "date": "2026-12-27",
+      "note": "由 GPT 6.3 Astra 校对译文，润色正文与注释，统一术语与公式排版，并修复标题层级、目录链接和重复注释引用。"
     }
-  ]
+  ],
+  "file": {
+    "sha256": "620c053f7eb507105af98d2e6fa1dee531c244f9fbeded740a41a64308fa334e",
+    "bytes": 645450,
+    "filename": "价值的科学 - Michael Heinrich.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783896914545/620c053f7eb507105af98d2e6fa1dee531c244f9fbeded740a41a64308fa334e.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783896914545/620c053f7eb507105af98d2e6fa1dee531c244f9fbeded740a41a64308fa334e.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/11jBCSPqjKDixcj3eTWv5xA",
+        "code": "xoal",
+        "fileSha256": "620c053f7eb507105af98d2e6fa1dee531c244f9fbeded740a41a64308fa334e",
+        "verifiedAt": "2026-12-27T10:59:21.518Z",
+        "meta": {
+          "fsId": "1007627714070622",
+          "shareId": "59411022105",
+          "path": "/yuuko-library/books/9783896914545/620c053f7eb507105af98d2e6fa1dee531c244f9fbeded740a41a64308fa334e/价值的科学 - Michael Heinrich.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-11-06T07:17:10.755Z",
+  "updatedAt": "2026-12-27T10:57:48.541Z"
 }
