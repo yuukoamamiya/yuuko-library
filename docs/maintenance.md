@@ -60,6 +60,14 @@ npm run book -- prepare --id 9787532182862 --epub 'D:/Books/chinese.epub' --kind
 
 保存后运行 `npm run book -- prepare --manifest FILE`。批量 manifest 放在 `.local/manifests/<date>-<batch>.json`，不要提交。更新条目省略 `categories` 时沿用正式书目中的现有分类；清单其他字段和规则见 `npm run book -- --help`。无 ISBN 的例外 ID 以 `catalog/no-isbn.json` 为准。网盘镜像由独立命令管理。
 
+### 更新日志与校对模型
+
+要在详情页记录一次变动，可在 manifest 的该书条目中加上 `"change": {"date":"2026-12-23","note":"由 GPT 6.3 Astra 校对译文。"}`。日期按北京时间填写。准备时将这条说明追加到书目 `changelog`，省略时保留原记录。详情页按日期从新到旧排列，没有记录的书不显示该栏。
+
+AI 译本的 `model` 填翻译模型，另有校对时可在 manifest 填 `"proofreader":"GPT 6.3 Astra"`。沿用同一翻译模型时默认保留原校对模型，填 `null` 可清除。更换翻译模型时需重新指定适用的校对模型。只补录历史资料时，用 `tools/catalog.ts` 的 `readCatalogBook` 和 `writeCatalogBook` 更新 `changelog` 或 `edition.proofreader`，保留原上架和内容更新时间。
+
+### 本地预览与校验
+
 `prepare` 生成冻结的本地审核计划，不修改正式书目，也不上传云端：
 
 ```bash

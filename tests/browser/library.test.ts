@@ -148,6 +148,26 @@ test('评论失败可重试，编辑器按需加载，返回后保留列表与�
   assert.equal(editors, 1);
 });
 
+test('更新日志按日期倒序展示，未记录的书跳过该栏，关闭 JavaScript 后可读', async t => {
+  const page = await openPage(t, false);
+  const recorded = books.find(item => item.changelog?.length && item.edition.kind === 'ai-translation' && item.edition.proofreader);
+  const other = books.find(item => !item.changelog?.length);
+  assert.ok(recorded?.changelog && recorded.edition.kind === 'ai-translation' && other);
+  await page.goto('/books/' + recorded.id + '/');
+  const rows = page.locator('.changelog li');
+  const expected = recorded.changelog.toSorted((a, b) => b.date.localeCompare(a.date));
+  assert.deepEqual(await rows.locator('p').allTextContents(), expected.map(item => item.note));
+  assert.deepEqual(await rows.locator('time').evaluateAll(times => times.map(time => time.getAttribute('datetime'))), expected.map(item => item.date));
+  assert.match(await page.locator('#changelog-heading').innerText(), /03\s*更新日志/u);
+  assert.match(await page.locator('#comments-heading').innerText(), /^04/u);
+  const models = await page.locator('.edition-table .edition-label').allInnerTexts();
+  assert.deepEqual(models.map(text => text.replace('✧', '').trim()), [recorded.edition.model, recorded.edition.proofreader]);
+  await assertFits(page);
+  await page.goto('/books/' + other.id + '/');
+  assert.equal(await page.locator('.changelog').count(), 0);
+  assert.match(await page.locator('#comments-heading').innerText(), /^03/u);
+});
+
 test('关闭 JavaScript 时仍能查看书名和使用直链下载', async t => {
   const page = await openPage(t, false);
   await page.goto(detail);

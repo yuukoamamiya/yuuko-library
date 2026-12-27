@@ -44,6 +44,7 @@ const description = truncateText(book.description, 160) || book.title;
 const images = book.cover ? sources?.fallback ?? book.cover : undefined;
 const ogImage = book.cover ?? undefined;
 const glossary = book.edition.kind === 'ai-translation' ? glossaryStatus(book.edition.model) : null;
+const changelog = book.changelog?.toSorted((a, b) => b.date.localeCompare(a.date)) ?? [];
 const available = !preview && book.downloads.r2Url?.startsWith('https://');
 
 const authorPageUrls = authorGroups.flatMap(group => group ? [group.path] : []);
@@ -99,6 +100,7 @@ const jsonLd = [
         <section class="edition-section" aria-labelledby="edition-heading"><h2 id="edition-heading"><span>02</span> 版本信息</h2>
           <dl class="edition-table"><div><dt>版本来源</dt><dd>{book.edition.kind === 'transcription' ? '中文出版物转录' : 'AI 翻译'}</dd></div>
             {book.edition.kind === 'ai-translation' && <div><dt>翻译模型</dt><dd><span class="edition-label"><span aria-hidden="true">✧</span> {editionLabel(book)}</span></dd></div>}
+            {book.edition.kind === 'ai-translation' && book.edition.proofreader && <div><dt>校对模型</dt><dd><span class="edition-label"><span aria-hidden="true">✧</span> {book.edition.proofreader}</span></dd></div>}
             {isIsbn13(book.id) && <div><dt>ISBN</dt><dd>{book.id}</dd></div>}
             <div><dt>文件格式</dt><dd>EPUB <span class="muted">/ {sizeLabel(book.file.bytes)}</span></dd></div>
             {book.publishedAt && <div><dt>首次上架</dt><dd>{dateFormat.format(new Date(book.publishedAt))}</dd></div>}
@@ -106,7 +108,16 @@ const jsonLd = [
           </dl>
           <p class="edition-disclaimer">{book.edition.kind === 'ai-translation' ? <>{glossary === 'with' ? <>翻译时挂载了 <a href={GLOSSARY_URL} target="_blank" rel="noopener noreferrer">术语表</a>。</> : glossary === 'without' ? '翻译时未挂载术语表。' : null} 本书由 AI 翻译，可能存在术语、理解或表达上的偏差。阅读与引用时，请酌情参照原文。</> : '本书为中文出版物的 EPUB 转录，未使用 AI 翻译。'}</p>
         </section>
-        <BookComments bookId={book.id} preview={preview} />
+        {changelog.length > 0 && <section class="changelog" aria-labelledby="changelog-heading">
+          <h2 id="changelog-heading"><span aria-hidden="true">03</span> 更新日志</h2>
+          <ol>
+            {changelog.map(({ date, note }) => <li>
+              <time datetime={date}>{dateFormat.format(new Date(date))}</time>
+              <p>{note}</p>
+            </li>)}
+          </ol>
+        </section>}
+        <BookComments bookId={book.id} preview={preview} sectionNumber={changelog.length ? '04' : '03'} />
       </article>
     </div>
   </main>

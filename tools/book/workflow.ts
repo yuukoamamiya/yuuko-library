@@ -30,6 +30,7 @@ function checkInput(input: Input) {
   if (input.kind && !['ai-translation', 'transcription'].includes(input.kind)) {
     throw new CliError('无效的版本类型');
   }
+  if (input.kind === 'transcription' && input.proofreader != null) throw new CliError('中文出版物转录不得填写校对模型');
   if (input.kind === 'transcription' ? input.model !== undefined : !input.model?.trim()) {
     throw new CliError('AI 译本必须填写 model；中文出版物转录不得填写 model');
   }
@@ -40,6 +41,16 @@ function checkInput(input: Input) {
     try { validateCategories(input.categories); }
     catch (error) { throw new CliError((error as Error).message); }
   }
+}
+function prepareEdition(input: Input, previous?: Book['edition']): Book['edition'] {
+  if (input.kind === 'transcription') return { kind: 'transcription', model: null };
+  const model = input.model!.trim();
+  let proofreader = input.proofreader;
+  if (proofreader === undefined && previous?.kind === 'ai-translation'
+    && previous.model.trim().toLowerCase() === model.toLowerCase()) {
+    proofreader = previous.proofreader;
+  }
+  return { kind: 'ai-translation', model, ...(proofreader != null && { proofreader }) };
 }
 function buildCheckedSite(root: string, dir: string) {
   const site = path.join(dir, 'site');
@@ -96,11 +107,12 @@ export async function prepareBooks(root:string,inputs:Input[],onProgress:(messag
       if (!categories?.length) throw new CliError('新增必须指定 --category');
       const r2Key = `books/${input.id}/${metadata.sha256}.epub`;
       const sameFile = Boolean(previous && previous.file.sha256 === metadata.sha256 && previous.file.bytes === metadata.bytes);
+      const changelog = input.change === undefined ? previous?.changelog : [...(previous?.changelog ?? []), input.change];
       const book: Book = { schemaVersion: 1, id: input.id,
         title: metadata.title, authors: metadata.authors, description: metadata.description, subjects: metadata.subjects,
         categories,
-        cover, edition: input.kind === 'transcription' ? { kind: 'transcription', model: null }
-          : { kind: 'ai-translation', model: input.model!.trim() },
+        cover, edition: prepareEdition(input, previous?.edition),
+        ...(changelog && { changelog }),
         file: { sha256: metadata.sha256, bytes: metadata.bytes,
           filename: previous?.file.sha256 === metadata.sha256 && previous.file.bytes === metadata.bytes
             ? previous.file.filename : path.basename(input.epub) },

@@ -15,10 +15,13 @@ export interface DownloadMirror {
   meta?: Record<string, string | null>;
 }
 
+export interface BookChange { date: string; note: string }
+
 export interface Book {
   schemaVersion: 1; id: string; title: string; authors: string[]; description: string;
   subjects: string[]; categories: string[]; cover: string | null;
-  edition: { kind: 'ai-translation'; model: string } | { kind: 'transcription'; model: null };
+  edition: { kind: 'ai-translation'; model: string; proofreader?: string } | { kind: 'transcription'; model: null };
+  changelog?: BookChange[];
   file: { sha256: string; bytes: number; filename: string };
   downloads: { r2Key: string; r2Url: string | null; mirrors: Record<string, DownloadMirror> };
   publishedAt: string | null; updatedAt: string | null;
@@ -85,9 +88,19 @@ export function validateBookCore(value: unknown): asserts value is Book {
   if (!string(value.edition.kind)) invalid('edition.kind');
   if (value.edition.kind === 'ai-translation') {
     if (!string(value.edition.model) || value.edition.model.length === 0) invalid('edition.model');
+    const { proofreader } = value.edition;
+    if (proofreader !== undefined && (!string(proofreader) || !proofreader.trim())) invalid('edition.proofreader');
   } else if (value.edition.kind === 'transcription') {
     if (value.edition.model !== null) invalid('edition.model');
+    if (value.edition.proofreader !== undefined) invalid('edition.proofreader');
   } else invalid('edition.kind');
+  if (value.changelog !== undefined) {
+    if (!Array.isArray(value.changelog)) invalid('changelog');
+    for (const entry of value.changelog) {
+      if (!object(entry) || !string(entry.date) || entry.date.length !== 10 || !validDate(entry.date)) invalid('changelog.date');
+      if (!string(entry.note) || !entry.note.trim()) invalid('changelog.note');
+    }
+  }
   if (!object(value.file)) invalid('file');
   if (!string(value.file.sha256) || !SHA256_HEX.test(value.file.sha256)) invalid('file.sha256');
   if (!Number.isSafeInteger(value.file.bytes) || (value.file.bytes as number) <= 0) invalid('file.bytes');

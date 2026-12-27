@@ -16,7 +16,7 @@ const models = new Set<string>();
 for (const book of books) {
   for (const subject of new Set(book.subjects)) subjectCounts.set(subject, (subjectCounts.get(subject) ?? 0) + 1);
   for (const category of book.categories) categoryCounts.set(category, (categoryCounts.get(category) ?? 0) + 1);
-  if (book.edition.kind === 'ai-translation') models.add(book.edition.model);
+  if (book.edition.kind === 'ai-translation') models.add(book.edition.model.trim().toLowerCase());
 }
 const subjects = [...subjectCounts.keys()].sort((a, b) => a.localeCompare(b, 'zh-CN'));
 const preview = isPreviewRoot();

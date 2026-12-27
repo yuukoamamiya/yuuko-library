@@ -35,7 +35,8 @@ async function existingBook() {
   const sha = 'a'.repeat(64);
   return {
     schemaVersion: 1, id: '9780000000026', title: '既有书', authors: ['作者'], description: '', subjects: [], categories: ['history'], cover: null,
-    edition: { kind: 'transcription', model: null },
+    edition: { kind: 'ai-translation', model: '模型', proofreader: '校对模型甲' },
+    changelog: [{ date: '2026-01-01', note: '首次上架。' }],
     file: { sha256: sha, bytes: 1, filename: 'existing.epub' },
     downloads: { r2Key: `books/9780000000026/${sha}.epub`, r2Url: null, mirrors: {
       baidu: { provider: 'baidu', url: 'https://pan.baidu.com/s/Abcde_12', code: 'a1b2', fileSha256: sha,
@@ -66,13 +67,18 @@ test('批量准备真实快照，转录本无模型，校验通过，源文件�
     const beforeCatalog = await readdir(path.join(root, 'catalog/books'));
     const epub = await epubFile(dir);
     const manifest = path.join(dir, 'manifest.json');
-    await writeFile(manifest, JSON.stringify([{ id: '9780000000002', epub, model: '用户指定模型', categories: ['philosophy'] }, { id: '9780000000019', epub, kind: 'transcription', categories: ['history'] }]));
+    const change = { date: '2026-01-02', note: '修正 <标题> 中的错字。' };
+    await writeFile(manifest, JSON.stringify([
+      { id: '9780000000002', epub, model: '用户指定模型', categories: ['philosophy'] },
+      { id: '9780000000019', epub, kind: 'transcription', categories: ['history'] },
+      { id: '9780000000026', epub, model: '模型', update: true, change },
+    ]));
     const prepared = run(['prepare', '--manifest', manifest], root);
     assert.equal(prepared.status, 0, prepared.stderr + prepared.stdout);
     const output = JSON.parse(prepared.stdout); const id = output.planId;
     planDir = path.join(root, '.local/plans', id);
     const plan = JSON.parse(await readFile(path.join(planDir, 'plan.json'), 'utf8'));
-    assert.equal(plan.books.length, 2);
+    assert.equal(plan.books.length, 3);
     assert.deepEqual(plan.books[1].edition, { kind: 'transcription', model: null });
     assert.deepEqual(plan.books[1].categories, ['history']);
     const invalid = run(['prepare', '--id', '9780000000026', '--epub', epub, '--model', '模型', '--category', 'unknown'], root);
@@ -81,11 +87,16 @@ test('批量准备真实快照，转录本无模型，校验通过，源文件�
     assert.equal(missingCategory.status, 2);
     assert.match(missingCategory.stdout, /新增必须指定 --category/u);
     const existing = JSON.parse(await readFile(bookFile, 'utf8'));
+    assert.deepEqual(plan.books[2].changelog, [...existing.changelog, change]);
+    const page = await readFile(path.join(planDir, 'site/dist/books/9780000000026/index.html'), 'utf8');
+    assert.match(page, /修正 &lt;标题&gt; 中的错字。.*首次上架。/su);
     const updated = run(['prepare', '--id', existing.id, '--update', '--epub', epub, '--model', '模型'], root);
     assert.equal(updated.status, 0, updated.stderr + updated.stdout);
     updatePlanDir = path.join(root, '.local/plans', JSON.parse(updated.stdout).planId);
     const updatedPlan = JSON.parse(await readFile(path.join(updatePlanDir, 'plan.json'), 'utf8'));
     assert.deepEqual(updatedPlan.books[0].categories, existing.categories);
+    assert.deepEqual(updatedPlan.books[0].edition, existing.edition);
+    assert.deepEqual(updatedPlan.books[0].changelog, existing.changelog);
     assert.deepEqual(updatedPlan.books[0].downloads.mirrors, {});
     assert.ok(updatedPlan.changes[0].warnings.some((warning: string) => /网盘/u.test(warning)));
     assert.deepEqual(await readdir(path.join(root, 'catalog/books')), beforeCatalog);

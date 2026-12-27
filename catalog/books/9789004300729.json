@@ -18,7 +18,8 @@
   "cover": "/covers/9789004300729/50c7132a2c5d51c0e37cbb8e7a0691b76ca19000a6ac6830f3aa473aaec0e98c.jpg",
   "edition": {
     "kind": "ai-translation",
-    "model": "gpt 6.3 astra"
+    "model": "Gemini 4 Hydrogen",
+    "proofreader": "GPT 6.3 Astra"
   },
   "file": {
     "sha256": "68f97cc9756d72d5e91192ed0357dc65c97a859feb6ad2cad9b71c0cff95a04b",
@@ -45,5 +46,15 @@
     }
   },
   "publishedAt": "2026-12-03T11:05:23.515Z",
-  "updatedAt": "2026-12-23T07:31:43.210Z"
+  "updatedAt": "2026-12-23T07:31:43.210Z",
+  "changelog": [
+    {
+      "date": "2026-12-03",
+      "note": "首次上架，由 Gemini 4 Hydrogen 翻译。"
+    },
+    {
+      "date": "2026-12-23",
+      "note": "由 GPT 6.3 Astra 校对译文。"
+    }
+  ]
 }

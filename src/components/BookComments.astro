@@ -1,12 +1,12 @@
 ---
 import { COMMENTS_REPOSITORY, commentIssueSearchUrl, commentIssueTerm } from '../lib/comments';
-interface Props { bookId: string; preview?: boolean }
-const { bookId, preview = false } = Astro.props;
+interface Props { bookId: string; preview?: boolean; sectionNumber: string }
+const { bookId, preview = false, sectionNumber } = Astro.props;
 const issueTerm = commentIssueTerm(bookId);
 const issueSearchUrl = commentIssueSearchUrl(issueTerm);
 ---
 <section class="book-comments" aria-labelledby="comments-heading" data-comments data-preview={preview ? 'true' : 'false'} data-book-id={bookId} data-issue-term={issueTerm} data-issue-search={issueSearchUrl} data-comments-repository={COMMENTS_REPOSITORY}>
-  <header class="comments-header"><h2 id="comments-heading"><span aria-hidden="true">03</span> 读者评论 <span class="comments-count" data-count aria-label="评论数">…</span></h2>{!preview && <button class="comments-write" type="button" data-write disabled>发表评论</button>}</header>
+  <header class="comments-header"><h2 id="comments-heading"><span aria-hidden="true">{sectionNumber}</span> 读者评论 <span class="comments-count" data-count aria-label="评论数">…</span></h2>{!preview && <button class="comments-write" type="button" data-write disabled>发表评论</button>}</header>
   {preview ? <p class="comments-status">本地预览不加载评论。</p> : <>
     <p class="comments-status" data-status role="status" aria-live="polite" hidden></p>
     <div class="comments-list" data-list></div>
