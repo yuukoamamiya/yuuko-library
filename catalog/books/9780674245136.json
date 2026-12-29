@@ -12,38 +12,49 @@
     "政治经济学",
     "维韦克·奇伯"
   ],
+  "categories": [
+    "politics-society"
+  ],
   "cover": "/covers/9780674245136/3bd45eceba8e89f472c38e17f425c0da1593f99fa80d77a4bf1dfc4cc605efae.jpg",
   "edition": {
     "kind": "ai-translation",
-    "model": "gemini 3.1 pro preview"
+    "model": "gemini 3.1 pro preview",
+    "proofreader": "GPT 6.3 Astra"
   },
+  "changelog": [
+    {
+      "date": "2026-11-06",
+      "note": "首次上架。"
+    },
+    {
+      "date": "2026-12-29",
+      "note": "由 GPT 6.3 Astra 校对译文，润色正文与注释，补入图 1.1、1.2，将术语说明独立成页并完善章节标题，补充正文注号与注释回链、可跳转索引，移除重复页眉与页码。"
+    }
+  ],
   "file": {
-    "sha256": "077359e2ab3da9420e4a5f0d57855af23e04430d535713da8c52d75c1068f003",
-    "bytes": 442342,
+    "sha256": "e7e1498a599fd68b8902021c268ede3ad4949d1c4f7b1d67285d35f69d1c688b",
+    "bytes": 396504,
     "filename": "阶级矩阵：文化转向之后的社会理论 - Vivek Chibber.epub"
   },
   "downloads": {
-    "r2Key": "books/class-matrix/077359e2ab3da9420e4a5f0d57855af23e04430d535713da8c52d75c1068f003.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/class-matrix/077359e2ab3da9420e4a5f0d57855af23e04430d535713da8c52d75c1068f003.epub",
+    "r2Key": "books/9780674245136/e7e1498a599fd68b8902021c268ede3ad4949d1c4f7b1d67285d35f69d1c688b.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9780674245136/e7e1498a599fd68b8902021c268ede3ad4949d1c4f7b1d67285d35f69d1c688b.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1Ea8o5TgP9Rc_BNTHYA_mLw",
-        "code": "h5x2",
-        "fileSha256": "077359e2ab3da9420e4a5f0d57855af23e04430d535713da8c52d75c1068f003",
-        "verifiedAt": "2026-11-06T10:51:33.753Z",
+        "url": "https://pan.baidu.com/s/1uQBAtigujBA5Vpgn7l4CMw",
+        "code": "crw8",
+        "fileSha256": "e7e1498a599fd68b8902021c268ede3ad4949d1c4f7b1d67285d35f69d1c688b",
+        "verifiedAt": "2026-12-29T14:58:01.057Z",
         "meta": {
-          "fsId": "934350464427519",
-          "shareId": "46543696606",
-          "path": "/yuuko-library/books/class-matrix/077359e2ab3da9420e4a5f0d57855af23e04430d535713da8c52d75c1068f003/阶级矩阵：文化转向之后的社会理论 - Vivek Chibber.epub",
+          "fsId": "615778746989366",
+          "shareId": "19696373477",
+          "path": "/yuuko-library/books/9780674245136/e7e1498a599fd68b8902021c268ede3ad4949d1c4f7b1d67285d35f69d1c688b/阶级矩阵：文化转向之后的社会理论 - Vivek Chibber.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "politics-society"
-  ]
+  "updatedAt": "2026-12-29T14:56:29.387Z"
 }
