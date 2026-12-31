@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "9789004754959",
+  "title": "马克思主义历史批判辞典：选编（第二卷）",
+  "authors": [
+    "Wolfgang Fritz Haug, Frigga Haug, Peter Jehle, Wolfgang Küttler, Oliver Walkenhorst"
+  ],
+  "description": "本书是《马克思主义历史批判辞典》（HKWM/HCDM）英文选编第二卷。该辞典由沃尔夫冈·弗里茨·豪格于 1983 年发起，已出版的九卷德文版汇聚全球八百余位学者。第二卷从全部辞条中精选英译，除马克思主义基本概念外，兼及女性主义、生态学与国际主义视角，收录社会运动史、理论流派以及文化、政治、哲学与美学论争等条目，呈现该辞典跨学科与多元立场的面貌。全书 2026 年由博睿出版社作为《历史唯物主义》丛书第 375 卷出版，并以开放获取方式发行。",
+  "subjects": [
+    "马克思主义",
+    "历史唯物主义",
+    "政治经济学批判",
+    "马克思主义文献学"
+  ],
+  "categories": [
+    "philosophy",
+    "political-economy"
+  ],
+  "cover": "/covers/9789004754959/6a8b3694e069ab84bcf1f9510ccb502981dc5343f3c4f0f13e7a921982997921.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 neon",
+    "proofreader": "GPT 6.3 Astra"
+  },
+  "file": {
+    "sha256": "5032b7651a32d945b297b68734926e1b6d5759e67dc4c3bce5117c2612cd87ec",
+    "bytes": 1083136,
+    "filename": "马克思主义历史批判辞典：选编（第二卷） - Wolfgang Fritz Haug, Frigga Haug, Peter Jehle, Wolfgang Küttler, Oliver Walkenhorst.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9789004754959/5032b7651a32d945b297b68734926e1b6d5759e67dc4c3bce5117c2612cd87ec.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9789004754959/5032b7651a32d945b297b68734926e1b6d5759e67dc4c3bce5117c2612cd87ec.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1NE4JaKl407xSwW1sjWf6dQ",
+        "code": "t0o0",
+        "fileSha256": "5032b7651a32d945b297b68734926e1b6d5759e67dc4c3bce5117c2612cd87ec",
+        "verifiedAt": "2026-12-31T10:43:25.467Z",
+        "meta": {
+          "fsId": "533707522259080",
+          "shareId": "5751792830",
+          "path": "/yuuko-library/books/9789004754959/5032b7651a32d945b297b68734926e1b6d5759e67dc4c3bce5117c2612cd87ec/马克思主义历史批判辞典：选编（第二卷） - Wolfgang Fritz Haug, Frigga Haug, Peter Jehle, Wolfgang Küttler, Oliver Walkenhorst.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-31T10:17:19.855Z",
+  "updatedAt": "2026-12-31T10:17:19.855Z"
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "9789004131347",
+  "title": "平等权利之间：马克思主义国际法理论",
+  "authors": [
+    "China Miéville"
+  ],
+  "description": "《平等权利之间：马克思主义国际法理论》是柴纳·米耶维（China Miéville）的学术专著，2005年由 Koninklijke Brill NV（莱顿与波士顿）精装出版，收入《历史唯物主义丛书》（Historical Materialism Book Series）第6卷。本书修订自作者在伦敦政治经济学院国际关系系完成的博士论文，获英国经济与社会研究理事会资助；作者亦任《历史唯物主义》期刊编委会成员，曾于2003年受邀参加《莱顿国际法杂志》在海牙主办的“马克思主义与国际法”研讨会。依据美国国会图书馆在版编目，本书主题归入“国际法与社会主义”，并附参考文献与索引。",
+  "subjects": [
+    "国际法",
+    "马克思主义",
+    "社会主义",
+    "历史唯物主义",
+    "国际关系"
+  ],
+  "categories": [
+    "politics-society"
+  ],
+  "cover": "/covers/9789004131347/3277857948a75d60fc6382c0a1beac96d86bcb6690f36c564127aea6370c1898.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 neon",
+    "proofreader": "GPT 6.3 Astra"
+  },
+  "file": {
+    "sha256": "6e683bd9e7e959d46a2cdebac3509c8d009fb8685956931019fa57d8bf8f693c",
+    "bytes": 1325152,
+    "filename": "平等权利之间：马克思主义国际法理论 - China Miéville.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9789004131347/6e683bd9e7e959d46a2cdebac3509c8d009fb8685956931019fa57d8bf8f693c.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9789004131347/6e683bd9e7e959d46a2cdebac3509c8d009fb8685956931019fa57d8bf8f693c.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1NvCKpblHLpKpzxK9cz_XIA",
+        "code": "z1eg",
+        "fileSha256": "6e683bd9e7e959d46a2cdebac3509c8d009fb8685956931019fa57d8bf8f693c",
+        "verifiedAt": "2026-12-31T10:41:45.841Z",
+        "meta": {
+          "fsId": "979072848492512",
+          "shareId": "37316015829",
+          "path": "/yuuko-library/books/9789004131347/6e683bd9e7e959d46a2cdebac3509c8d009fb8685956931019fa57d8bf8f693c/平等权利之间：马克思主义国际法理论 - China Miéville.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-31T10:17:19.855Z",
+  "updatedAt": "2026-12-31T10:17:19.855Z"
+}

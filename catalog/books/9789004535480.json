@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "9789004535480",
+  "title": "知识、意识形态、再生产：学校机器",
+  "authors": [
+    "Giacomo Clemente"
+  ],
+  "description": "本书是首部系统研究路易·阿尔都塞及其学派关于学校教育、阶级化教育形成与学校职能论题的专著。作者大量利用此前被阿尔都塞研究与批判教育学忽视的未刊文稿，指出对阿尔都塞与“斯宾诺莎小组”而言，教育形成与知识的位置是理解社会再生产机制真正动力的核心问题。据此，本书重新审视知识传递问题，并为变革性教育实践打开新的可能。原书 2025 年由博睿出版社出版，为《历史唯物主义》丛书第 346 卷，由法比奥·吉罗尼英译，沃伦·蒙塔格作序。",
+  "subjects": [
+    "阿尔都塞",
+    "意识形态批判",
+    "社会再生产",
+    "教育哲学",
+    "马克思主义"
+  ],
+  "categories": [
+    "philosophy",
+    "politics-society"
+  ],
+  "cover": "/covers/9789004535480/ed656939aaaffe62235b9b407b4e1e35ef84fee0a11ef35572b986d270b9ee5d.jpg",
+  "edition": {
+    "kind": "ai-translation",
+    "model": "gemini 4 neon",
+    "proofreader": "GPT 6.3 Astra"
+  },
+  "file": {
+    "sha256": "53be6492e8f0eb39f30323e44b2bf6096510eea4ebc2fbea5ece57e76a4f9f64",
+    "bytes": 654888,
+    "filename": "知识、意识形态、再生产：学校机器 - Giacomo Clemente.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9789004535480/53be6492e8f0eb39f30323e44b2bf6096510eea4ebc2fbea5ece57e76a4f9f64.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9789004535480/53be6492e8f0eb39f30323e44b2bf6096510eea4ebc2fbea5ece57e76a4f9f64.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1mGnIBI1m8wQB6DSgftWuVA",
+        "code": "haex",
+        "fileSha256": "53be6492e8f0eb39f30323e44b2bf6096510eea4ebc2fbea5ece57e76a4f9f64",
+        "verifiedAt": "2026-12-31T10:42:21.486Z",
+        "meta": {
+          "fsId": "601463012761873",
+          "shareId": "36343471745",
+          "path": "/yuuko-library/books/9789004535480/53be6492e8f0eb39f30323e44b2bf6096510eea4ebc2fbea5ece57e76a4f9f64/知识、意识形态、再生产：学校机器 - Giacomo Clemente.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-12-31T10:17:19.855Z",
+  "updatedAt": "2026-12-31T10:17:19.855Z"
+}
