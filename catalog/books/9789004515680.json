@@ -3,7 +3,10 @@
   "id": "9789004515680",
   "title": "马克思主义历史批判辞典：选编",
   "authors": [
-    "Wolfgang Fritz Haug, Frigga Haug, Peter Jehle, Wolfgang Küttler"
+    "Wolfgang Fritz Haug",
+    "Frigga Haug",
+    "Peter Jehle",
+    "Wolfgang Küttler"
   ],
   "description": "本书是《马克思主义历史批判辞典》（HKWM/HCDM）英文选编第一卷。原辞典由哲学家沃尔夫冈·弗里茨·豪格于 1983 年发起，德文版已出版九卷，全球八百余位学者参与撰稿。英文选编第一卷向英语读者介绍该辞典的广幅词条：既有关键马克思主义概念，也强调女性主义、生态学与国际主义视角，并涵盖社会运动史、理论流派以及文化、政治、哲学和美学论争。2023 年由博睿出版社出版，为《历史唯物主义》丛书第 294 卷。",
   "subjects": [
@@ -23,29 +26,29 @@
     "proofreader": "GPT 6.3 Astra"
   },
   "file": {
-    "sha256": "970081ec6c36582df6f93f40a657510637469d86c2e40823d270fb4302c60556",
-    "bytes": 1374256,
-    "filename": "马克思主义历史批判辞典：选编 - Wolfgang Fritz Haug, Frigga Haug, Peter Jehle, Wolfgang Küttler.epub"
+    "sha256": "cc17a6b9c703c553d93ee9599548e405e8a649eaf457a17d636d69a5dd2880c1",
+    "bytes": 1374285,
+    "filename": "马克思主义历史批判辞典：选编 - Wolfgang Fritz Haug & Frigga Haug & Peter Jehle & Wolfgang Küttler.epub"
   },
   "downloads": {
-    "r2Key": "books/9789004515680/970081ec6c36582df6f93f40a657510637469d86c2e40823d270fb4302c60556.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/9789004515680/970081ec6c36582df6f93f40a657510637469d86c2e40823d270fb4302c60556.epub",
+    "r2Key": "books/9789004515680/cc17a6b9c703c553d93ee9599548e405e8a649eaf457a17d636d69a5dd2880c1.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9789004515680/cc17a6b9c703c553d93ee9599548e405e8a649eaf457a17d636d69a5dd2880c1.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/14zOlUDUCUV0kL0n-rTf9bw",
-        "code": "ftil",
-        "fileSha256": "970081ec6c36582df6f93f40a657510637469d86c2e40823d270fb4302c60556",
-        "verifiedAt": "2026-12-31T10:42:56.187Z",
+        "url": "https://pan.baidu.com/s/18XPK2JzVO4DwZ69tMf5j9Q",
+        "code": "yufb",
+        "fileSha256": "cc17a6b9c703c553d93ee9599548e405e8a649eaf457a17d636d69a5dd2880c1",
+        "verifiedAt": "2026-12-31T11:49:03.275Z",
         "meta": {
-          "fsId": "27241281366685",
-          "shareId": "56414687724",
-          "path": "/yuuko-library/books/9789004515680/970081ec6c36582df6f93f40a657510637469d86c2e40823d270fb4302c60556/马克思主义历史批判辞典：选编 - Wolfgang Fritz Haug, Frigga Haug, Peter Jehle, Wolfgang Küttler.epub",
+          "fsId": "556488173449623",
+          "shareId": "12819770907",
+          "path": "/yuuko-library/books/9789004515680/cc17a6b9c703c553d93ee9599548e405e8a649eaf457a17d636d69a5dd2880c1/马克思主义历史批判辞典：选编 - Wolfgang Fritz Haug & Frigga Haug & Peter Jehle & Wolfgang Küttler.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-12-31T10:17:19.855Z",
-  "updatedAt": "2026-12-31T10:17:19.855Z"
+  "updatedAt": "2026-12-31T11:47:34.384Z"
 }
