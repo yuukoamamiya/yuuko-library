@@ -12,38 +12,49 @@
     "价值形式理论",
     "马克思主义"
   ],
+  "categories": [
+    "political-economy"
+  ],
   "cover": "/covers/9781583678947/d02089e911931eff036b4d7ffd11b7784cffc04cf93001f40795e3a4d8a1e745.jpg",
   "edition": {
     "kind": "ai-translation",
-    "model": "gemini 3.8 flash"
+    "model": "gemini 3.8 flash",
+    "proofreader": "GPT 6.3 Astra"
   },
+  "changelog": [
+    {
+      "date": "2026-11-06",
+      "note": "首次上架。"
+    },
+    {
+      "date": "2026-12-31",
+      "note": "由 GPT 6.3 Astra 校对译文，润色正文与注释，统一术语与标题层级，重排章节和附录文件，补全正文、目录与注释的跳转链接，并移除重复的空白页图片。"
+    }
+  ],
   "file": {
-    "sha256": "391e09924b3fbbe35bd1c80c77e9ac3da65646aacdb7145aa53f21c347f887d3",
-    "bytes": 1576494,
+    "sha256": "6cbe3ae778434d820f4ad05154def74a2b420a601388d7d545cdff655eb61b85",
+    "bytes": 650700,
     "filename": "如何阅读马克思的《资本论》 - Michael Heinrich.epub"
   },
   "downloads": {
-    "r2Key": "books/book-cbdd0776a9e3/391e09924b3fbbe35bd1c80c77e9ac3da65646aacdb7145aa53f21c347f887d3.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-cbdd0776a9e3/391e09924b3fbbe35bd1c80c77e9ac3da65646aacdb7145aa53f21c347f887d3.epub",
+    "r2Key": "books/9781583678947/6cbe3ae778434d820f4ad05154def74a2b420a601388d7d545cdff655eb61b85.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9781583678947/6cbe3ae778434d820f4ad05154def74a2b420a601388d7d545cdff655eb61b85.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1b7i0BGZIqwAw6fbFue1pPw",
-        "code": "bodb",
-        "fileSha256": "391e09924b3fbbe35bd1c80c77e9ac3da65646aacdb7145aa53f21c347f887d3",
-        "verifiedAt": "2026-11-06T11:02:45.644Z",
+        "url": "https://pan.baidu.com/s/1TESjTuhvXW32pIjdAYXzPw",
+        "code": "ayx4",
+        "fileSha256": "6cbe3ae778434d820f4ad05154def74a2b420a601388d7d545cdff655eb61b85",
+        "verifiedAt": "2026-12-31T12:55:43.198Z",
         "meta": {
-          "fsId": "628360150417796",
-          "shareId": "58378724690",
-          "path": "/yuuko-library/books/book-cbdd0776a9e3/391e09924b3fbbe35bd1c80c77e9ac3da65646aacdb7145aa53f21c347f887d3/如何阅读马克思的《资本论》 - Michael Heinrich.epub",
+          "fsId": "185585120093366",
+          "shareId": "54642999841",
+          "path": "/yuuko-library/books/9781583678947/6cbe3ae778434d820f4ad05154def74a2b420a601388d7d545cdff655eb61b85/如何阅读马克思的《资本论》 - Michael Heinrich.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "political-economy"
-  ]
+  "updatedAt": "2026-12-31T12:53:44.505Z"
 }

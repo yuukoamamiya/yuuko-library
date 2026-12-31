@@ -19,34 +19,9 @@
   "cover": "/covers/9783161530111/a1622b21d48ae17cd749788fbc7aaf5ea262fee10d812ab8f7024e1f4d989dad.jpg",
   "edition": {
     "kind": "ai-translation",
-    "model": "gemini 3.8 flash"
+    "model": "gemini 3.8 flash",
+    "proofreader": "GPT 6.3 Astra"
   },
-  "file": {
-    "sha256": "8d64c043a862b586e7de89967496fddbd162b799dabd15084aa5b930b163130e",
-    "bytes": 854858,
-    "filename": "逻辑空间的演化：论黑格尔非标准形而上学论文集 - Anton Friedrich Koch.epub"
-  },
-  "downloads": {
-    "r2Key": "books/9783161530111/8d64c043a862b586e7de89967496fddbd162b799dabd15084aa5b930b163130e.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/9783161530111/8d64c043a862b586e7de89967496fddbd162b799dabd15084aa5b930b163130e.epub",
-    "mirrors": {
-      "baidu": {
-        "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1c74vq1RAHZ9_hYy7GXQYow",
-        "code": "547l",
-        "fileSha256": "8d64c043a862b586e7de89967496fddbd162b799dabd15084aa5b930b163130e",
-        "verifiedAt": "2026-11-15T23:17:51.970Z",
-        "meta": {
-          "fsId": "360246079971740",
-          "shareId": "37270752440",
-          "path": "/yuuko-library/books/9783161530111/8d64c043a862b586e7de89967496fddbd162b799dabd15084aa5b930b163130e/逻辑空间的演化：论黑格尔非标准形而上学论文集 - Anton Friedrich Koch.epub",
-          "expiresAt": null
-        }
-      }
-    }
-  },
-  "publishedAt": "2026-11-12T10:14:55.321Z",
-  "updatedAt": "2026-11-15T23:13:31.471Z",
   "changelog": [
     {
       "date": "2026-11-12",
@@ -55,6 +30,36 @@
     {
       "date": "2026-11-16",
       "note": "整理「文献出处」的列表编号，去除重复序号。"
+    },
+    {
+      "date": "2026-12-31",
+      "note": "由 GPT 6.3 Astra 校对译文，润色正文与注释，统一术语与章节标题，重排论文与注释结构，更新目录及注释链接，移除重复的空白页图片。"
     }
-  ]
+  ],
+  "file": {
+    "sha256": "477d41c92e2267a9f1f81ae81ead7dc8beefcd45cc1600057da22a4b05ea7659",
+    "bytes": 843882,
+    "filename": "逻辑空间的演化：论黑格尔非标准形而上学论文集 - Anton Friedrich Koch.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783161530111/477d41c92e2267a9f1f81ae81ead7dc8beefcd45cc1600057da22a4b05ea7659.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783161530111/477d41c92e2267a9f1f81ae81ead7dc8beefcd45cc1600057da22a4b05ea7659.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1phVXPoGg7tviwvAHdGXW9A",
+        "code": "ydbv",
+        "fileSha256": "477d41c92e2267a9f1f81ae81ead7dc8beefcd45cc1600057da22a4b05ea7659",
+        "verifiedAt": "2026-12-31T12:56:09.456Z",
+        "meta": {
+          "fsId": "905880567210750",
+          "shareId": "68564364048",
+          "path": "/yuuko-library/books/9783161530111/477d41c92e2267a9f1f81ae81ead7dc8beefcd45cc1600057da22a4b05ea7659/逻辑空间的演化：论黑格尔非标准形而上学论文集 - Anton Friedrich Koch.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-11-12T10:14:55.321Z",
+  "updatedAt": "2026-12-31T12:53:44.505Z"
 }

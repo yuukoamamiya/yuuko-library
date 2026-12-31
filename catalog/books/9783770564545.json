@@ -18,34 +18,9 @@
   "cover": "/covers/9783770564545/242b1b6e0e3b60b7fa87f5ced5148b00dbb4028920a92acccd86b52f0d03e19f.jpg",
   "edition": {
     "kind": "ai-translation",
-    "model": "gemini 3.8 flash"
+    "model": "gemini 3.8 flash",
+    "proofreader": "GPT 6.3 Astra"
   },
-  "file": {
-    "sha256": "61a6b99b612067e8bda30ff0663df30bfda3d16633771c32e91fd4584d8dcd6f",
-    "bytes": 504307,
-    "filename": "黑格尔的“真正形而上学”概念 - Zhili Xiong.epub"
-  },
-  "downloads": {
-    "r2Key": "books/9783770564545/61a6b99b612067e8bda30ff0663df30bfda3d16633771c32e91fd4584d8dcd6f.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/9783770564545/61a6b99b612067e8bda30ff0663df30bfda3d16633771c32e91fd4584d8dcd6f.epub",
-    "mirrors": {
-      "baidu": {
-        "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1Ws25XAkk7Zj7qJYb66NEsQ",
-        "code": "ycj5",
-        "fileSha256": "61a6b99b612067e8bda30ff0663df30bfda3d16633771c32e91fd4584d8dcd6f",
-        "verifiedAt": "2026-11-17T10:44:38.942Z",
-        "meta": {
-          "fsId": "1079987059823055",
-          "shareId": "17762599652",
-          "path": "/yuuko-library/books/9783770564545/61a6b99b612067e8bda30ff0663df30bfda3d16633771c32e91fd4584d8dcd6f/黑格尔的“真正形而上学”概念 - Zhili Xiong.epub",
-          "expiresAt": null
-        }
-      }
-    }
-  },
-  "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-17T10:35:26.737Z",
   "changelog": [
     {
       "date": "2026-11-06",
@@ -54,6 +29,36 @@
     {
       "date": "2026-11-17",
       "note": "补上第 168、188、210 条等注释的跳转与回链。"
+    },
+    {
+      "date": "2026-12-31",
+      "note": "由 GPT 6.3 Astra 校对译文，润色正文与注释，统一「观念论」「映象」等术语与章节标题，补充原书出版信息与目录，调整章节及注释结构并更新跳转链接。"
     }
-  ]
+  ],
+  "file": {
+    "sha256": "4fdafe554bd3f88c6b2cbfa0961be4c351669936f89c3983a66c0f8184747a89",
+    "bytes": 489860,
+    "filename": "黑格尔的“真正形而上学”概念 - Zhili Xiong.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783770564545/4fdafe554bd3f88c6b2cbfa0961be4c351669936f89c3983a66c0f8184747a89.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783770564545/4fdafe554bd3f88c6b2cbfa0961be4c351669936f89c3983a66c0f8184747a89.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1Cm1akl_fqMNTKhmTL7Lx4w",
+        "code": "mjcl",
+        "fileSha256": "4fdafe554bd3f88c6b2cbfa0961be4c351669936f89c3983a66c0f8184747a89",
+        "verifiedAt": "2026-12-31T12:55:12.387Z",
+        "meta": {
+          "fsId": "746041925246258",
+          "shareId": "23889760021",
+          "path": "/yuuko-library/books/9783770564545/4fdafe554bd3f88c6b2cbfa0961be4c351669936f89c3983a66c0f8184747a89/黑格尔的“真正形而上学”概念 - Zhili Xiong.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-11-06T07:17:10.755Z",
+  "updatedAt": "2026-12-31T12:53:44.505Z"
 }
