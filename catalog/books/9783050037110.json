@@ -13,38 +13,49 @@
     "辩证法",
     "德国观念论"
   ],
+  "categories": [
+    "philosophy"
+  ],
   "cover": "/covers/9783050037110/b95193872040345a2a5e9af9e476d7d25a87879071d1740813182c4e284fd3d6.jpg",
   "edition": {
     "kind": "ai-translation",
-    "model": "gemini 3.8 flash"
+    "model": "gemini 3.8 flash",
+    "proofreader": "GPT 6.3 Astra"
   },
+  "changelog": [
+    {
+      "date": "2026-11-06",
+      "note": "首次上架。"
+    },
+    {
+      "date": "2026-12-31",
+      "note": "由 GPT 6.3 Astra 校对译文，润色正文与注释，统一「全面教学纲要」等术语，修订目录、章节编号与标题，并补上目录跳转链接。"
+    }
+  ],
   "file": {
-    "sha256": "8bdaffd58493f812ca5efa3ba3682a9434a1d89f6568221b9042d0e8592590b3",
-    "bytes": 601372,
+    "sha256": "ee0b072d13f853ebb2d7d2913a4529f0e1b47e17c4ec4d784ee5a3b109abde87",
+    "bytes": 601764,
     "filename": "黑格尔的《逻辑科学》 - Anton Koch & Friedrike Schick.epub"
   },
   "downloads": {
-    "r2Key": "books/book-513487b501ed/8bdaffd58493f812ca5efa3ba3682a9434a1d89f6568221b9042d0e8592590b3.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-513487b501ed/8bdaffd58493f812ca5efa3ba3682a9434a1d89f6568221b9042d0e8592590b3.epub",
+    "r2Key": "books/9783050037110/ee0b072d13f853ebb2d7d2913a4529f0e1b47e17c4ec4d784ee5a3b109abde87.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783050037110/ee0b072d13f853ebb2d7d2913a4529f0e1b47e17c4ec4d784ee5a3b109abde87.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1jju0KmJ1GTqZjE9kJZXqmA",
-        "code": "r337",
-        "fileSha256": "8bdaffd58493f812ca5efa3ba3682a9434a1d89f6568221b9042d0e8592590b3",
-        "verifiedAt": "2026-11-06T10:48:02.265Z",
+        "url": "https://pan.baidu.com/s/1g3dWKgnxaptJa2nHXaR3bQ",
+        "code": "2b57",
+        "fileSha256": "ee0b072d13f853ebb2d7d2913a4529f0e1b47e17c4ec4d784ee5a3b109abde87",
+        "verifiedAt": "2026-12-31T11:08:23.725Z",
         "meta": {
-          "fsId": "927527122260582",
-          "shareId": "66245066233",
-          "path": "/yuuko-library/books/book-513487b501ed/8bdaffd58493f812ca5efa3ba3682a9434a1d89f6568221b9042d0e8592590b3/黑格尔的《逻辑科学》 - Anton Koch & Friedrike Schick.epub",
+          "fsId": "22139554462190",
+          "shareId": "50605938136",
+          "path": "/yuuko-library/books/9783050037110/ee0b072d13f853ebb2d7d2913a4529f0e1b47e17c4ec4d784ee5a3b109abde87/黑格尔的《逻辑科学》 - Anton Koch & Friedrike Schick.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "philosophy"
-  ]
+  "updatedAt": "2026-12-31T11:01:07.614Z"
 }

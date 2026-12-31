@@ -12,39 +12,50 @@
     "政治哲学",
     "德国观念论"
   ],
+  "categories": [
+    "philosophy",
+    "politics-society"
+  ],
   "cover": "/covers/9783110495164/a3a320908c93ec6fa0bbdb75feafa7e787bb2f8231caae4293ed904f958ce33f.png",
   "edition": {
     "kind": "ai-translation",
-    "model": "gemini 3.8 flash"
+    "model": "gemini 3.8 flash",
+    "proofreader": "GPT 6.3 Astra"
   },
+  "changelog": [
+    {
+      "date": "2026-11-06",
+      "note": "首次上架。"
+    },
+    {
+      "date": "2026-12-31",
+      "note": "由 GPT 6.3 Astra 校对译文，润色正文与注释，统一「法权」等术语与缩写写法，修订目录编号与章节标题。"
+    }
+  ],
   "file": {
-    "sha256": "07885f9888146d3bb47971f6a57eef82c3229eb4a74c677dadaec44b186d7aab",
-    "bytes": 18074133,
+    "sha256": "74f6c9e4a52173a78df84b52efcffb90e442b1f1f4206a7c9e5dcd6520cbff23",
+    "bytes": 18072899,
     "filename": "黑格尔的《法哲学原理》 - Ludwig Siep.epub"
   },
   "downloads": {
-    "r2Key": "books/book-7321a5c127ad/07885f9888146d3bb47971f6a57eef82c3229eb4a74c677dadaec44b186d7aab.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-7321a5c127ad/07885f9888146d3bb47971f6a57eef82c3229eb4a74c677dadaec44b186d7aab.epub",
+    "r2Key": "books/9783110495164/74f6c9e4a52173a78df84b52efcffb90e442b1f1f4206a7c9e5dcd6520cbff23.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783110495164/74f6c9e4a52173a78df84b52efcffb90e442b1f1f4206a7c9e5dcd6520cbff23.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1IA82EfCKU4FG0LvtnRAyMQ",
-        "code": "tq2e",
-        "fileSha256": "07885f9888146d3bb47971f6a57eef82c3229eb4a74c677dadaec44b186d7aab",
-        "verifiedAt": "2026-11-06T10:47:18.334Z",
+        "url": "https://pan.baidu.com/s/1C1hb-ZoDV74PpdPUDTQVKg",
+        "code": "jjnt",
+        "fileSha256": "74f6c9e4a52173a78df84b52efcffb90e442b1f1f4206a7c9e5dcd6520cbff23",
+        "verifiedAt": "2026-12-31T11:07:14.779Z",
         "meta": {
-          "fsId": "452492890050628",
-          "shareId": "35700776244",
-          "path": "/yuuko-library/books/book-7321a5c127ad/07885f9888146d3bb47971f6a57eef82c3229eb4a74c677dadaec44b186d7aab/黑格尔的《法哲学原理》 - Ludwig Siep.epub",
+          "fsId": "213513864055427",
+          "shareId": "65763142124",
+          "path": "/yuuko-library/books/9783110495164/74f6c9e4a52173a78df84b52efcffb90e442b1f1f4206a7c9e5dcd6520cbff23/黑格尔的《法哲学原理》 - Ludwig Siep.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "philosophy",
-    "politics-society"
-  ]
+  "updatedAt": "2026-12-31T11:01:07.614Z"
 }

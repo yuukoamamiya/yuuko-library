@@ -12,38 +12,49 @@
     "哲学史",
     "文献考证"
   ],
+  "categories": [
+    "philosophy"
+  ],
   "cover": "/covers/9783476026101/22e8d3108b766e14ac8b14e4a50642f23795cc7a6c3b04156db64853bc694cce.jpg",
   "edition": {
     "kind": "ai-translation",
-    "model": "gemini 3.8 flash"
+    "model": "gemini 3.8 flash",
+    "proofreader": "GPT 6.3 Astra"
   },
+  "changelog": [
+    {
+      "date": "2026-11-06",
+      "note": "首次上架。"
+    },
+    {
+      "date": "2026-12-31",
+      "note": "由 GPT 6.3 Astra 校对译文，润色正文与注释，统一关键术语与人名译名，修订目录和章节标题，补充原版出版信息并补上目录跳转链接。"
+    }
+  ],
   "file": {
-    "sha256": "d62ff58e3a0c177afcc38b988ead697d2432d02d880f8531e71413ed1830ba1a",
-    "bytes": 1803282,
+    "sha256": "301cb6640511c7e18c7481ca1460ffc2c1f18e44f77d83bd79ef38cf0799acc4",
+    "bytes": 1810817,
     "filename": "黑格尔手册：生平·著作·学派 - Walter Jaeschke.epub"
   },
   "downloads": {
-    "r2Key": "books/book-93d06f6d7374/d62ff58e3a0c177afcc38b988ead697d2432d02d880f8531e71413ed1830ba1a.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-93d06f6d7374/d62ff58e3a0c177afcc38b988ead697d2432d02d880f8531e71413ed1830ba1a.epub",
+    "r2Key": "books/9783476026101/301cb6640511c7e18c7481ca1460ffc2c1f18e44f77d83bd79ef38cf0799acc4.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783476026101/301cb6640511c7e18c7481ca1460ffc2c1f18e44f77d83bd79ef38cf0799acc4.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1RiZg9JMsjiZ9mkZW9So8ng",
-        "code": "aqke",
-        "fileSha256": "d62ff58e3a0c177afcc38b988ead697d2432d02d880f8531e71413ed1830ba1a",
-        "verifiedAt": "2026-11-06T10:48:49.100Z",
+        "url": "https://pan.baidu.com/s/1LAW_-vo-26yfRD75yCiusA",
+        "code": "3jz2",
+        "fileSha256": "301cb6640511c7e18c7481ca1460ffc2c1f18e44f77d83bd79ef38cf0799acc4",
+        "verifiedAt": "2026-12-31T11:03:09.733Z",
         "meta": {
-          "fsId": "750510019578246",
-          "shareId": "49805428087",
-          "path": "/yuuko-library/books/book-93d06f6d7374/d62ff58e3a0c177afcc38b988ead697d2432d02d880f8531e71413ed1830ba1a/黑格尔手册：生平·著作·学派 - Walter Jaeschke.epub",
+          "fsId": "1081690940777037",
+          "shareId": "64423195938",
+          "path": "/yuuko-library/books/9783476026101/301cb6640511c7e18c7481ca1460ffc2c1f18e44f77d83bd79ef38cf0799acc4/黑格尔手册：生平·著作·学派 - Walter Jaeschke.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "philosophy"
-  ]
+  "updatedAt": "2026-12-31T11:01:07.614Z"
 }

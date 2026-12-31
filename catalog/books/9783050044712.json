@@ -12,39 +12,50 @@
     "艺术哲学",
     "德国观念论"
   ],
+  "categories": [
+    "philosophy",
+    "culture-media"
+  ],
   "cover": "/covers/9783050044712/928a43df1fb008d68894f079949dbc965d1101ea69a557061253016ff45a5c5e.jpg",
   "edition": {
     "kind": "ai-translation",
-    "model": "gemini 3.8 flash"
+    "model": "gemini 3.8 flash",
+    "proofreader": "GPT 6.3 Astra"
   },
+  "changelog": [
+    {
+      "date": "2026-11-06",
+      "note": "首次上架。"
+    },
+    {
+      "date": "2026-12-31",
+      "note": "由 GPT 6.3 Astra 校对译文，润色正文与注释，补充原版出版信息，将目录改为可跳转条目并补全作者署名，修订章节标题，移除重复的空白页图片。"
+    }
+  ],
   "file": {
-    "sha256": "4af5c76af428650bb4b9166dab4ef6ae2e83dbba84da5b508479ceb950a05e25",
-    "bytes": 579407,
+    "sha256": "4e256561e6875dbf9307d93d72162547b4326632b3ec3e2c47ea52ffee7ee537",
+    "bytes": 580740,
     "filename": "黑格尔的《美学讲演录》 - Birgit Sandkaulen-Bock.epub"
   },
   "downloads": {
-    "r2Key": "books/book-fd57f77e953e/4af5c76af428650bb4b9166dab4ef6ae2e83dbba84da5b508479ceb950a05e25.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/book-fd57f77e953e/4af5c76af428650bb4b9166dab4ef6ae2e83dbba84da5b508479ceb950a05e25.epub",
+    "r2Key": "books/9783050044712/4e256561e6875dbf9307d93d72162547b4326632b3ec3e2c47ea52ffee7ee537.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783050044712/4e256561e6875dbf9307d93d72162547b4326632b3ec3e2c47ea52ffee7ee537.epub",
     "mirrors": {
       "baidu": {
         "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1p5TlZa65v7qJCVLv4XxFYQ",
-        "code": "odfu",
-        "fileSha256": "4af5c76af428650bb4b9166dab4ef6ae2e83dbba84da5b508479ceb950a05e25",
-        "verifiedAt": "2026-11-06T10:48:18.939Z",
+        "url": "https://pan.baidu.com/s/1wOpQDYPpYVIefNJu2cphqw",
+        "code": "cki6",
+        "fileSha256": "4e256561e6875dbf9307d93d72162547b4326632b3ec3e2c47ea52ffee7ee537",
+        "verifiedAt": "2026-12-31T11:08:02.048Z",
         "meta": {
-          "fsId": "840932340766502",
-          "shareId": "30299711440",
-          "path": "/yuuko-library/books/book-fd57f77e953e/4af5c76af428650bb4b9166dab4ef6ae2e83dbba84da5b508479ceb950a05e25/黑格尔的《美学讲演录》 - Birgit Sandkaulen-Bock.epub",
+          "fsId": "418423301270541",
+          "shareId": "36107448511",
+          "path": "/yuuko-library/books/9783050044712/4e256561e6875dbf9307d93d72162547b4326632b3ec3e2c47ea52ffee7ee537/黑格尔的《美学讲演录》 - Birgit Sandkaulen-Bock.epub",
           "expiresAt": null
         }
       }
     }
   },
   "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-06T07:26:32.749Z",
-  "categories": [
-    "philosophy",
-    "culture-media"
-  ]
+  "updatedAt": "2026-12-31T11:01:07.614Z"
 }

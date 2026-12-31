@@ -18,34 +18,9 @@
   "cover": "/covers/9783787337040/f047a880b534581af7d60b0ea05c6a7456ec2112ebf0f0663882601aaefc7aa4.jpg",
   "edition": {
     "kind": "ai-translation",
-    "model": "gemini 3.8 flash"
+    "model": "gemini 3.8 flash",
+    "proofreader": "GPT 6.3 Astra"
   },
-  "file": {
-    "sha256": "41a62bc6c57d0502bdae058a00ac3191d379cd26c78b98e9b66d20df7c72dfef",
-    "bytes": 453896,
-    "filename": "黑格尔哲学 - Walter Jaeschke.epub"
-  },
-  "downloads": {
-    "r2Key": "books/9783787337040/41a62bc6c57d0502bdae058a00ac3191d379cd26c78b98e9b66d20df7c72dfef.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/9783787337040/41a62bc6c57d0502bdae058a00ac3191d379cd26c78b98e9b66d20df7c72dfef.epub",
-    "mirrors": {
-      "baidu": {
-        "provider": "baidu",
-        "url": "https://pan.baidu.com/s/1t8jU6N62ptVxscVgjbFtgw",
-        "code": "j52h",
-        "fileSha256": "41a62bc6c57d0502bdae058a00ac3191d379cd26c78b98e9b66d20df7c72dfef",
-        "verifiedAt": "2026-11-14T09:46:42.911Z",
-        "meta": {
-          "fsId": "164354397212592",
-          "shareId": "59246650018",
-          "path": "/yuuko-library/books/9783787337040/41a62bc6c57d0502bdae058a00ac3191d379cd26c78b98e9b66d20df7c72dfef/黑格尔哲学 - Walter Jaeschke.epub",
-          "expiresAt": null
-        }
-      }
-    }
-  },
-  "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-14T09:43:44.822Z",
   "changelog": [
     {
       "date": "2026-11-06",
@@ -54,6 +29,36 @@
     {
       "date": "2026-11-14",
       "note": "精简目录层级，调整部分跨页段落和注释的位置。"
+    },
+    {
+      "date": "2026-12-31",
+      "note": "由 GPT 6.3 Astra 校对译文，润色正文与注释，统一术语与注释标号，完善目录并补上跳转链接。"
     }
-  ]
+  ],
+  "file": {
+    "sha256": "bf41a89fb25270a0c2c8ff53bb04c105c6bb109482e253bfd0fdb0524ff21be9",
+    "bytes": 445951,
+    "filename": "黑格尔哲学 - Walter Jaeschke.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783787337040/bf41a89fb25270a0c2c8ff53bb04c105c6bb109482e253bfd0fdb0524ff21be9.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783787337040/bf41a89fb25270a0c2c8ff53bb04c105c6bb109482e253bfd0fdb0524ff21be9.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1VH7CN6ZnYl2m8hR8JvOKQw",
+        "code": "qsi9",
+        "fileSha256": "bf41a89fb25270a0c2c8ff53bb04c105c6bb109482e253bfd0fdb0524ff21be9",
+        "verifiedAt": "2026-12-31T11:02:33.905Z",
+        "meta": {
+          "fsId": "131787739265488",
+          "shareId": "63377295538",
+          "path": "/yuuko-library/books/9783787337040/bf41a89fb25270a0c2c8ff53bb04c105c6bb109482e253bfd0fdb0524ff21be9/黑格尔哲学 - Walter Jaeschke.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-11-06T07:17:10.755Z",
+  "updatedAt": "2026-12-31T11:01:07.614Z"
 }

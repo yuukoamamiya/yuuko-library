@@ -19,34 +19,9 @@
   "cover": "/covers/9783050042343/ca8aff60afbc8a0e645095f6a63f4b0ca5f91816ab12657da898b892c6172dff.jpg",
   "edition": {
     "kind": "ai-translation",
-    "model": "gemini 3.8 flash"
+    "model": "gemini 3.8 flash",
+    "proofreader": "GPT 6.3 Astra"
   },
-  "file": {
-    "sha256": "fcb99b8511f89c86fc540bb7fc44012506e6d5e990af8f2c7d3c3eca0e5039f7",
-    "bytes": 429393,
-    "filename": "黑格尔的《精神现象学》 - Dietmar Köhler & Otto Pöggeler.epub"
-  },
-  "downloads": {
-    "r2Key": "books/9783050042343/fcb99b8511f89c86fc540bb7fc44012506e6d5e990af8f2c7d3c3eca0e5039f7.epub",
-    "r2Url": "https://book.amamiyayuuko.com/books/9783050042343/fcb99b8511f89c86fc540bb7fc44012506e6d5e990af8f2c7d3c3eca0e5039f7.epub",
-    "mirrors": {
-      "baidu": {
-        "provider": "baidu",
-        "url": "https://pan.baidu.com/s/11jULI5Rayugf7H3VtIaPEg",
-        "code": "z6ej",
-        "fileSha256": "fcb99b8511f89c86fc540bb7fc44012506e6d5e990af8f2c7d3c3eca0e5039f7",
-        "verifiedAt": "2026-11-15T23:18:11.627Z",
-        "meta": {
-          "fsId": "979803406453067",
-          "shareId": "63135802752",
-          "path": "/yuuko-library/books/9783050042343/fcb99b8511f89c86fc540bb7fc44012506e6d5e990af8f2c7d3c3eca0e5039f7/黑格尔的《精神现象学》 - Dietmar Köhler & Otto Pöggeler.epub",
-          "expiresAt": null
-        }
-      }
-    }
-  },
-  "publishedAt": "2026-11-06T07:17:10.755Z",
-  "updatedAt": "2026-11-15T23:13:31.471Z",
   "changelog": [
     {
       "date": "2026-11-06",
@@ -55,6 +30,36 @@
     {
       "date": "2026-11-16",
       "note": "补上「论黑格尔对感性确知的刻画」和「黑格尔的良心辩证法」中缺失的注释跳转与回链。"
+    },
+    {
+      "date": "2026-12-31",
+      "note": "由 GPT 6.3 Astra 校对译文，润色正文与注释，统一「定言命令」「意识的形态」等术语，完善章节标题、目录与注释链接，并移除重复的空白页图片。"
     }
-  ]
+  ],
+  "file": {
+    "sha256": "0e5389a9b301bca8a04c6276e5d7a325309a03f757e02fa07f7721f4e60a05c8",
+    "bytes": 430847,
+    "filename": "黑格尔的《精神现象学》 - Dietmar Köhler & Otto Pöggeler.epub"
+  },
+  "downloads": {
+    "r2Key": "books/9783050042343/0e5389a9b301bca8a04c6276e5d7a325309a03f757e02fa07f7721f4e60a05c8.epub",
+    "r2Url": "https://book.amamiyayuuko.com/books/9783050042343/0e5389a9b301bca8a04c6276e5d7a325309a03f757e02fa07f7721f4e60a05c8.epub",
+    "mirrors": {
+      "baidu": {
+        "provider": "baidu",
+        "url": "https://pan.baidu.com/s/1VavGSdTqh_10isqWZuVNiA",
+        "code": "1lav",
+        "fileSha256": "0e5389a9b301bca8a04c6276e5d7a325309a03f757e02fa07f7721f4e60a05c8",
+        "verifiedAt": "2026-12-31T11:07:34.940Z",
+        "meta": {
+          "fsId": "359613425401082",
+          "shareId": "50662949319",
+          "path": "/yuuko-library/books/9783050042343/0e5389a9b301bca8a04c6276e5d7a325309a03f757e02fa07f7721f4e60a05c8/黑格尔的《精神现象学》 - Dietmar Köhler & Otto Pöggeler.epub",
+          "expiresAt": null
+        }
+      }
+    }
+  },
+  "publishedAt": "2026-11-06T07:17:10.755Z",
+  "updatedAt": "2026-12-31T11:01:07.614Z"
 }
